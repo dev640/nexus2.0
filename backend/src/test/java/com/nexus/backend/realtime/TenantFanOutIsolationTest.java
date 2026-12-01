@@ -8,6 +8,10 @@ import com.nexus.backend.dto.WhiteboardEvent;
 import com.nexus.backend.dto.WhiteboardNoteResponse;
 import com.nexus.backend.repository.ChatChannelMemberRepository;
 import com.nexus.backend.repository.ChatChannelRepository;
+import com.nexus.backend.domain.chat.ChatChannel;
+import com.nexus.backend.domain.chat.ChatChannelMember;
+import com.nexus.backend.dto.ChatEvent;
+import java.util.Optional;
 import com.nexus.backend.whiteboard.WhiteboardBroadcaster;
 import com.nexus.backend.whiteboard.WhiteboardSocketConfig;
 import com.nexus.backend.whiteboard.WhiteboardSocketHandler;
@@ -143,7 +147,39 @@ class TenantFanOutIsolationTest {
         assertThat(handler.onlineUserIds(null)).isEmpty();
     }
 
+    /**
+     * Membership alone is not enough: a member row that points into another
+     * company must not make that company's socket receive the channel.
+     */
+    @Test
+    void aChannelEventDoesNotReachAMemberConnectedUnderAnotherCompany() throws Exception {
+        ChatChannelMemberRepository members = mock(ChatChannelMemberRepository.class);
+        ChatChannelRepository channels = mock(ChatChannelRepository.class);
+        ChatChannel channel = mock(ChatChannel.class);
+        when(channel.getCompanyId()).thenReturn(COMPANY_A);
+        when(channels.findById(5L)).thenReturn(Optional.of(channel));
+        List<ChatChannelMember> rows = List.of(member(11L), member(22L));
+        when(members.findByChannelId(5L)).thenReturn(rows);
+        ChatSocketHandler handler = new ChatSocketHandler(members, channels, 65536, 120, 60);
+        Client a = chatClient(handler, 11L, COMPANY_A, "a");
+        Client b = chatClient(handler, 22L, COMPANY_B, "b");
+        a.frames().clear();
+        b.frames().clear();
+
+        handler.sendToChannel(5L,
+            new ChatEvent(ChatEvent.TYPING, 5L, null, null, 99L, "Ada", "general", null), null);
+
+        assertThat(a.frames()).hasSize(1);
+        assertThat(b.frames()).isEmpty();
+    }
+
     // -------------------------------------------------------------- fixtures
+
+    private static ChatChannelMember member(Long userId) {
+        ChatChannelMember member = mock(ChatChannelMember.class, org.mockito.Mockito.RETURNS_DEEP_STUBS);
+        when(member.getUser().getId()).thenReturn(userId);
+        return member;
+    }
 
     /** One socket and the frames it was sent. */
     private record Client(WebSocketSession session, List<String> frames) {
