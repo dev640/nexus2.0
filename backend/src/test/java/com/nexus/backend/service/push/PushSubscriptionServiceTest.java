@@ -122,6 +122,9 @@ class PushSubscriptionServiceTest {
         service.subscribe(new PushSubscriptionRequest(ENDPOINT, new PushSubscriptionRequest.Keys(P256DH, AUTH)));
 
         assertThat(someoneElses.getUser().getId()).isEqualTo(3L);
+        // Updated in place: deleting then saving the same row fails on a real database.
+        verify(subscriptionRepository).save(someoneElses);
+        verify(subscriptionRepository, never()).deleteByIdAndCompanyId(anyLong(), anyLong());
     }
 
     @Test

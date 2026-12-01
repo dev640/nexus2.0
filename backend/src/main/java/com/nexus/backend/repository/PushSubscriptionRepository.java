@@ -31,14 +31,6 @@ public interface PushSubscriptionRepository extends JpaRepository<PushSubscripti
     long countByUserIdAndCompanyId(Long userId, Long companyId);
 
     /**
-     * A user's subscriptions by endpoint, scoped to the caller's company. Used by
-     * the unsubscribe path so the same endpoint string from another company is not
-     * treated as this caller's.
-     */
-    Optional<PushSubscription> findByUserIdAndEndpointAndCompanyId(
-        Long userId, String endpoint, Long companyId);
-
-    /**
      * Rewritten to the caller's company, keeping the user and the endpoint. Used
      * when a browser re-files a subscription and the stored row currently belongs
      * to a different account under the same company.

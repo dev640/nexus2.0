@@ -72,16 +72,10 @@ public class PushSubscriptionService {
                 endpoint, companyId).orElseGet(PushSubscription::new);
 
         if (device.getId() == null) {
-            device.setUser(me);
             device.setCompanyId(companyId);
-        } else if (!device.getUser().getId().equals(me.getId())) {
-            Long previousOwnerId = device.getUser().getId();
-            if (!previousOwnerId.equals(me.getId())) {
-                pruneOtherOwner(previousOwnerId, endpoint);
-            }
-            device.setUser(me);
         }
-
+        // A known row is moved in place: the endpoint is unique, so it changes owner.
+        device.setUser(me);
         device.setEndpoint(endpoint);
         device.setP256dh(request.keys().p256dh().trim());
         device.setAuth(request.keys().auth().trim());
@@ -128,31 +122,6 @@ public class PushSubscriptionService {
         payload.put("tag", "nexus-push-test");
 
         return sender.sendToUser(me.getId(), me.getCompanyId(), payload);
-    }
-
-    /**
-     * Removes the subscription that currently belongs to this browser under a
-     * different user, so the re-registration path can create a clean one for the
-     * current account.
-     *
-     * <p>This is the cleanup for the normal re-register path above: when the
-     * browser re-files its subscription, {@code subscribe} reuses the existing row
-     * instead of deleting and re-inserting it. When the stored row is the caller's
-     * own but the caller is not the current account — i.e. the browser changed
-     * hands — the row is orphaned under the previous owner and has to be removed so
-     * the re-register can create a proper one.
-     *
-     * <p>The delete is company-scoped: a matching endpoint from another company is
-     * not this caller's orphan and must not be removed for this caller.
-     */
-    @Transactional
-    public void pruneOtherOwner(Long userId, String endpoint) {
-        User me = currentUser();
-        subscriptionRepository.findByUserIdAndEndpointAndCompanyId(
-                userId, endpoint, me.getCompanyId())
-            .filter(device -> !device.getUser().getId().equals(me.getId()))
-            .ifPresent(device -> subscriptionRepository.deleteByIdAndCompanyId(
-                device.getId(), me.getCompanyId()));
     }
 
     /**
