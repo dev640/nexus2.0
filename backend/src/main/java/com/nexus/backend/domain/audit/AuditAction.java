@@ -39,6 +39,9 @@ public enum AuditAction {
     COMPANY_REINSTATED,
 
     /** A SUPER_ADMIN created a company together with its first admin account. */
+    /** A sign-in was refused. The password is never recorded. */
+    LOGIN_FAILED,
+
     /** A SUPER_ADMIN edited a company profile. */
     COMPANY_UPDATED,
 

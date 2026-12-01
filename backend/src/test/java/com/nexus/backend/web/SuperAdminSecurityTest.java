@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * imported so the {@code @PreAuthorize} is exercised as wired, not a copy: an
  * ordinary ADMIN, who manages one company, must be refused every one of them.
  */
-@WebMvcTest(controllers = SuperAdminController.class)
+@WebMvcTest(controllers = {SuperAdminController.class, OperatorController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class SuperAdminSecurityTest {
 
@@ -51,6 +51,7 @@ class SuperAdminSecurityTest {
     @MockitoBean private SuperAdminService superAdminService;
     @MockitoBean private CompanySuspensionService suspensionService;
     @MockitoBean private CompanyService companyService;
+    @MockitoBean private com.nexus.backend.service.OperatorService operatorService;
 
     /** Every route on the controller. */
     private static final String[] ROUTES = {
@@ -63,6 +64,10 @@ class SuperAdminSecurityTest {
         "PATCH /api/admin/companies/1",
         "POST /api/admin/companies/1/admins",
         "POST /api/admin/companies/1/admins/2/reissue",
+        "GET /api/admin/audit",
+        "GET /api/admin/admin-password-resets",
+        "POST /api/admin/admin-password-resets/1/resolve",
+        "POST /api/admin/admin-password-resets/1/dismiss",
     };
 
     /** An ADMIN runs one company; letting them see across companies is the bug. */

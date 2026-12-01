@@ -46,4 +46,16 @@ public interface PasswordResetRequestRepository extends JpaRepository<PasswordRe
         ORDER BY r.requestedAt DESC
         """)
     List<PasswordResetRequest> findAllByCompanyIdWithUser(@Param("companyId") Long companyId);
+
+    /** Cross-company, for the operator only: requests filed by accounts holding a role. */
+    @Query("""
+        SELECT r FROM PasswordResetRequest r
+        JOIN FETCH r.user u
+        JOIN FETCH u.company
+        WHERE u.role = :role AND r.status = :status
+        ORDER BY r.requestedAt DESC
+        """)
+    List<PasswordResetRequest> findByUserRoleAndStatus(
+        @Param("role") com.nexus.backend.domain.user.UserRole role,
+        @Param("status") ResetRequestStatus status);
 }

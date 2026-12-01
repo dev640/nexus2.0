@@ -33,10 +33,11 @@ class UserServiceSuspensionTest {
     private final UserRepository userRepository = mock(UserRepository.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final JwtUtil jwtUtil = mock(JwtUtil.class);
+    private final AuditService auditService = mock(AuditService.class);
 
     private final UserService userService = new UserService(
         userRepository, passwordEncoder, jwtUtil,
-        mock(EmployeeCodeService.class), mock(AuditService.class), mock(CurrentTenant.class));
+        mock(EmployeeCodeService.class), auditService, mock(CurrentTenant.class));
 
     private static User account(String companyStatus) {
         User user = new User("Ada", "ada@nexus.com", "hash", UserRole.MEMBER);
@@ -46,6 +47,16 @@ class UserServiceSuspensionTest {
         company.setStatus(companyStatus);
         user.setCompany(company);
         return user;
+    }
+
+    @Test
+    void aRefusedSignInIsAuditedWithoutThePassword() {
+        assertThatThrownBy(() -> userService.login(new LoginRequest("ghost@nexus.com", "secret-pw")))
+            .isInstanceOf(ValidationException.class);
+
+        org.mockito.Mockito.verify(auditService).recordAs(null,
+            com.nexus.backend.domain.audit.AuditAction.LOGIN_FAILED, "User", null,
+            java.util.Map.of("email", "ghost@nexus.com", "reason", "bad_credentials"));
     }
 
     @Test

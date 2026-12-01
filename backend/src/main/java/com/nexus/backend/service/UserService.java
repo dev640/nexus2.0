@@ -101,13 +101,17 @@ public class UserService {
         // Company fetched with the account so suspension is checked here: a
         // suspended workspace must be refused at the door, not handed a token its
         // next request would be rejected with.
-        User user = userRepository.findByEmailWithCompany(request.email())
-            .orElseThrow(() -> new ValidationException("Invalid email or password"));
+        User user = userRepository.findByEmailWithCompany(request.email()).orElse(null);
 
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+        if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
+            // Same answer either way; only the trail knows whether the address exists.
+            recordFailedLogin(user, request.email(), "bad_credentials");
             throw new ValidationException("Invalid email or password");
         }
 
+        if (user.getCompany() != null && user.getCompany().isSuspended()) {
+            recordFailedLogin(user, request.email(), "company_suspended");
+        }
         refuseIfSuspended(user);
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getTokenVersion());
@@ -118,6 +122,12 @@ public class UserService {
             refreshToken,
             mapToResponse(user)
         );
+    }
+
+    /** Not transactional with the refusal, so the row survives the exception. */
+    private void recordFailedLogin(User user, String email, String reason) {
+        auditService.recordAs(user, AuditAction.LOGIN_FAILED, "User", user == null ? null : user.getId(),
+            Map.of("email", email.length() <= 255 ? email : email.substring(0, 255), "reason", reason));
     }
 
     /** Exchange a valid refresh token for a fresh access token. */
