@@ -69,7 +69,7 @@ describe('SUPER_ADMIN company API', () => {
 
     await apiListAdminCompanies()
     await apiListAdminAccounts(12)
-    await apiCreateCompany({ name: 'North', adminName: 'Ada', adminEmail: 'ada@example.test' })
+    await apiCreateCompany({ name: 'North', adminName: 'Ada', adminEmail: 'ada@example.test', contactPerson: 'Ada', contactEmail: 'ops@example.test', contactPhone: '1', country: 'India' })
     await apiSuspendCompany(12)
     await apiResumeCompany(12)
 
@@ -85,6 +85,10 @@ describe('SUPER_ADMIN company API', () => {
       name: 'North',
       adminName: 'Ada',
       adminEmail: 'ada@example.test',
+      contactPerson: 'Ada',
+      contactEmail: 'ops@example.test',
+      contactPhone: '1',
+      country: 'India',
     })
   })
 })

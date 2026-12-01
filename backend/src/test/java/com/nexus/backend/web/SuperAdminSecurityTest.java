@@ -59,6 +59,10 @@ class SuperAdminSecurityTest {
         "GET /api/admin/accounts",
         "POST /api/admin/companies/1/suspend",
         "POST /api/admin/companies/1/resume",
+        "GET /api/admin/companies/1",
+        "PATCH /api/admin/companies/1",
+        "POST /api/admin/companies/1/admins",
+        "POST /api/admin/companies/1/admins/2/reissue",
     };
 
     /** An ADMIN runs one company; letting them see across companies is the bug. */
@@ -70,7 +74,7 @@ class SuperAdminSecurityTest {
                     .request(org.springframework.http.HttpMethod.valueOf(parts[0]), parts[1])
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""
-                        {"name":"X Corp","adminName":"Ada","adminEmail":"ada@x.com"}
+                        {"name":"X Corp","adminName":"Ada","adminEmail":"ada@x.com","email":"ada@x.com","contactPerson":"Ada","contactEmail":"ops@x.com","contactPhone":"1","country":"India"}
                         """)
                     .with(SecurityMockMvcRequestPostProcessors.user("a@nexus.com").roles("ADMIN")))
                 .andExpect(result -> org.junit.jupiter.api.Assertions.assertEquals(
@@ -91,7 +95,7 @@ class SuperAdminSecurityTest {
         mockMvc.perform(post("/api/admin/companies")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"name":"X Corp","adminName":"Ada","adminEmail":"ada@x.com"}
+                    {"name":"X Corp","adminName":"Ada","adminEmail":"ada@x.com","email":"ada@x.com","contactPerson":"Ada","contactEmail":"ops@x.com","contactPhone":"1","country":"India"}
                     """)
                 .with(SecurityMockMvcRequestPostProcessors.user("root@nexus.com").roles("SUPER_ADMIN")))
             .andExpect(status().isCreated())

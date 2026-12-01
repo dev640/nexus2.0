@@ -42,6 +42,9 @@ class CompanyServiceTest {
     @Mock
     private AuditService auditService;
 
+    @Mock
+    private com.nexus.backend.repository.UserRepository userRepository;
+
     @InjectMocks
     private CompanyService service;
 
@@ -66,7 +69,7 @@ class CompanyServiceTest {
             .thenReturn(provisioned);
 
         var response = service.create(new CreateCompanyRequest(
-            " Acme ", " Ada Admin ", " Ada@Example.com "));
+            " Acme ", " Ada Admin ", " Ada@Example.com ", "Ada", "ops@acme.test", "+91 1", "India"));
 
         ArgumentCaptor<Company> companyCaptor = ArgumentCaptor.forClass(Company.class);
         verify(companyRepository).save(companyCaptor.capture());
@@ -90,11 +93,44 @@ class CompanyServiceTest {
     }
 
     @Test
+    void editingKeepsOmittedFieldsAndRefusesToBlankARequiredOne() {
+        Company company = new Company("Acme");
+        company.setCountry("India");
+        company.setCity("Pune");
+        when(companyRepository.findById(51L)).thenReturn(Optional.of(company));
+
+        service.update(51L, new com.nexus.backend.dto.UpdateCompanyRequest(
+            null, null, null, null, null, "", null, null, null, null, null, null));
+
+        assertThat(company.getName()).isEqualTo("Acme");
+        assertThat(company.getCountry()).isEqualTo("India");
+        assertThat(company.getCity()).isNull();
+        assertThatThrownBy(() -> service.update(51L, new com.nexus.backend.dto.UpdateCompanyRequest(
+            null, null, null, null, null, null, " ", null, null, null, null, null)))
+            .isInstanceOf(ValidationException.class)
+            .hasMessage("Country is required");
+    }
+
+    @Test
+    void credentialsAreReissuedOnlyForAnAdminOfThatCompany() {
+        User member = new User("Mo", "mo@acme.test", "x", UserRole.MEMBER);
+        when(userRepository.findByIdAndCompanyId(7L, 51L)).thenReturn(Optional.of(member));
+        when(userRepository.findByIdAndCompanyId(8L, 51L)).thenReturn(Optional.empty());
+
+        for (long userId : new long[] {7L, 8L}) {
+            assertThatThrownBy(() -> service.reissueAdminCredentials(51L, userId))
+                .isInstanceOf(com.nexus.backend.exception.ResourceNotFoundException.class);
+        }
+
+        verify(adminAccountService, never()).issueNewPassword(any());
+    }
+
+    @Test
     void duplicateCompanyNameIsRefusedCaseInsensitively() {
         when(companyRepository.findByNameIgnoreCase("acme")).thenReturn(Optional.of(new Company("Acme")));
 
         assertThatThrownBy(() -> service.create(new CreateCompanyRequest(
-            " acme ", "Ada Admin", "ada@example.com")))
+            " acme ", "Ada Admin", "ada@example.com", "Ada", "ops@acme.test", "+91 1", "India")))
             .isInstanceOf(ValidationException.class)
             .hasMessage("A workspace with that name already exists");
 
@@ -106,7 +142,7 @@ class CompanyServiceTest {
     @Test
     void blankCompanyNameIsRefusedBeforePersistence() {
         assertThatThrownBy(() -> service.create(new CreateCompanyRequest(
-            "  ", "Ada Admin", "ada@example.com")))
+            "  ", "Ada Admin", "ada@example.com", "Ada", "ops@acme.test", "+91 1", "India")))
             .isInstanceOf(ValidationException.class);
 
         verify(companyRepository, never()).save(any());
@@ -121,7 +157,7 @@ class CompanyServiceTest {
             "duplicate", new SQLException("violates ux_companies_name_lower", "23505")));
 
         assertThatThrownBy(() -> service.create(new CreateCompanyRequest(
-            "Acme", "Ada Admin", "ada@example.com")))
+            "Acme", "Ada Admin", "ada@example.com", "Ada", "ops@acme.test", "+91 1", "India")))
             .isInstanceOf(ValidationException.class)
             .hasMessage("A workspace with that name already exists");
 
@@ -143,7 +179,7 @@ class CompanyServiceTest {
             .thenThrow(new DuplicateEmailException());
 
         Throwable thrown = catchThrowable(() -> service.create(new CreateCompanyRequest(
-            "Acme", "Ada Admin", "ada@example.com")));
+            "Acme", "Ada Admin", "ada@example.com", "Ada", "ops@acme.test", "+91 1", "India")));
         assertThat(thrown)
             .isInstanceOf(DuplicateEmailException.class)
             .hasMessage(DuplicateEmailException.MESSAGE);

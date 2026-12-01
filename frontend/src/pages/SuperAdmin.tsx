@@ -16,6 +16,15 @@ import { useAppStore } from '../store/useAppStore'
 
 type View = 'companies' | 'accounts' | 'create'
 
+const EMPTY_CONTACT = { contactPerson: '', contactEmail: '', contactPhone: '', country: '' }
+
+const CONTACT_FIELDS = [
+  ['contactPerson', 'Contact person', 'text', 100],
+  ['contactEmail', 'Contact email', 'email', 255],
+  ['contactPhone', 'Contact phone', 'tel', 50],
+  ['country', 'Country', 'text', 100],
+] as const
+
 export function SuperAdmin() {
   const navigate = useNavigate()
   const logout = useAppStore((state) => state.logout)
@@ -33,6 +42,7 @@ export function SuperAdmin() {
   const [companyName, setCompanyName] = useState('')
   const [adminName, setAdminName] = useState('')
   const [adminEmail, setAdminEmail] = useState('')
+  const [contact, setContact] = useState(EMPTY_CONTACT)
   const [created, setCreated] = useState<ApiCreatedCompany | null>(null)
 
   async function refreshCompanies() {
@@ -96,11 +106,13 @@ export function SuperAdmin() {
         name: companyName.trim(),
         adminName: adminName.trim(),
         adminEmail: adminEmail.trim(),
+        ...contact,
       })
       setCreated(result)
       setCompanyName('')
       setAdminName('')
       setAdminEmail('')
+      setContact(EMPTY_CONTACT)
       await refreshCompanies()
     } catch (cause) {
       setError(apiErrorMessage(cause, 'Could not create the company'))
@@ -305,6 +317,12 @@ export function SuperAdmin() {
                 First admin email
                 <input required type="email" value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} className="rounded-md border border-line px-3 py-2 outline-none focus:border-ink" />
               </label>
+              {CONTACT_FIELDS.map(([key, label, type, maxLength]) => (
+                <label key={key} className="grid gap-1 text-sm">
+                  {label}
+                  <input required type={type} maxLength={maxLength} value={contact[key]} onChange={(event) => setContact({ ...contact, [key]: event.target.value })} className="rounded-md border border-line px-3 py-2 outline-none focus:border-ink" />
+                </label>
+              ))}
               <button type="submit" disabled={working} className="flex items-center justify-center gap-2 justify-self-start rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-50 sm:col-span-2">
                 <Building2 size={16} />
                 {working ? 'Creating...' : 'Create company'}

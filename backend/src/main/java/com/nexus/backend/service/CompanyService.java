@@ -3,7 +3,13 @@ package com.nexus.backend.service;
 import com.nexus.backend.domain.audit.AuditAction;
 import com.nexus.backend.domain.company.Company;
 import com.nexus.backend.domain.user.UserRole;
+import com.nexus.backend.dto.AddCompanyAdminRequest;
+import com.nexus.backend.dto.CompanyDetailResponse;
 import com.nexus.backend.dto.CreateCompanyRequest;
+import com.nexus.backend.dto.CreatedUserResponse;
+import com.nexus.backend.dto.UpdateCompanyRequest;
+import com.nexus.backend.exception.ResourceNotFoundException;
+import com.nexus.backend.repository.UserRepository;
 import com.nexus.backend.dto.CreatedCompanyResponse;
 import com.nexus.backend.exception.DuplicateEmailException;
 import com.nexus.backend.exception.ValidationException;
@@ -16,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.SQLException;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Creates a company and its first administrator as one audited operation. */
 @Service
@@ -27,11 +34,15 @@ public class CompanyService {
     private final AdminAccountService adminAccountService;
     private final AuditService auditService;
 
+    private final UserRepository userRepository;
+
     public CompanyService(
+        UserRepository userRepository,
         CompanyRepository companyRepository,
         AdminAccountService adminAccountService,
         AuditService auditService
     ) {
+        this.userRepository = userRepository;
         this.companyRepository = companyRepository;
         this.adminAccountService = adminAccountService;
         this.auditService = auditService;
@@ -54,6 +65,10 @@ public class CompanyService {
         }
 
         Company company = new Company(companyName);
+        company.setContactPerson(required(request.contactPerson(), "Contact person"));
+        company.setContactEmail(required(request.contactEmail(), "Contact email"));
+        company.setContactPhone(required(request.contactPhone(), "Contact phone"));
+        company.setCountry(required(request.country(), "Country"));
         Company savedCompany;
         try {
             savedCompany = companyRepository.save(company);
@@ -87,6 +102,95 @@ public class CompanyService {
             admin.getRole(),
             provisioned.password()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public CompanyDetailResponse get(Long id) {
+        return CompanyDetailResponse.from(find(id));
+    }
+
+    @Transactional
+    public CompanyDetailResponse update(Long id, UpdateCompanyRequest request) {
+        Company company = find(id);
+        if (request.name() != null) {
+            String name = request.name().trim();
+            if (name.length() < 2) {
+                throw new ValidationException("Name must be between 2 and 200 characters");
+            }
+            company.setName(name);
+        }
+        if (request.contactPerson() != null) {
+            company.setContactPerson(required(request.contactPerson(), "Contact person"));
+        }
+        if (request.contactEmail() != null) {
+            company.setContactEmail(required(request.contactEmail(), "Contact email"));
+        }
+        if (request.contactPhone() != null) {
+            company.setContactPhone(required(request.contactPhone(), "Contact phone"));
+        }
+        if (request.country() != null) {
+            company.setCountry(required(request.country(), "Country"));
+        }
+        optional(request.legalName(), company::setLegalName);
+        optional(request.registrationNo(), company::setRegistrationNo);
+        optional(request.industry(), company::setIndustry);
+        optional(request.address(), company::setAddress);
+        optional(request.city(), company::setCity);
+        optional(request.website(), company::setWebsite);
+        optional(request.companySize(), company::setCompanySize);
+        try {
+            // Flushed here so a unique-index refusal is answered as one, not as a 500 at commit.
+            companyRepository.saveAndFlush(company);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ValidationException("That company name or registration number is already used");
+        }
+        auditService.record(AuditAction.COMPANY_UPDATED, "Company", id, Map.of("name", company.getName()));
+        return CompanyDetailResponse.from(company);
+    }
+
+    /** Adds another administrator; the generated password is returned once. */
+    @Transactional
+    public CreatedUserResponse addAdmin(Long companyId, AddCompanyAdminRequest request) {
+        find(companyId);
+        var provisioned = adminAccountService.provisionUser(
+            companyId, request.name().trim(), normalizeEmail(request.email()), UserRole.ADMIN, null);
+        var admin = provisioned.user();
+        auditService.record(AuditAction.USER_CREATED, "User", admin.getId(),
+            Map.of("email", admin.getEmail(), "role", UserRole.ADMIN.name(),
+                "companyId", companyId, "via", "operator"));
+        return new CreatedUserResponse(
+            admin.getId(), admin.getName(), admin.getEmail(), admin.getRole(), provisioned.password());
+    }
+
+    /** Issues a company admin a new password. Other roles are reset by their own admin. */
+    @Transactional
+    public CreatedUserResponse reissueAdminCredentials(Long companyId, Long userId) {
+        var admin = userRepository.findByIdAndCompanyId(userId, companyId)
+            .filter(user -> user.getRole() == UserRole.ADMIN)
+            .orElseThrow(() -> new ResourceNotFoundException("Company admin", "id", userId));
+        String password = adminAccountService.issueNewPassword(admin);
+        auditService.record(AuditAction.ADMIN_CREDENTIALS_REISSUED, "User", admin.getId(),
+            Map.of("email", admin.getEmail(), "companyId", companyId));
+        return new CreatedUserResponse(
+            admin.getId(), admin.getName(), admin.getEmail(), admin.getRole(), password);
+    }
+
+    private Company find(Long id) {
+        return companyRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Company", "id", id));
+    }
+
+    private static String required(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw new ValidationException(field + " is required");
+        }
+        return value.trim();
+    }
+
+    private static void optional(String value, Consumer<String> setter) {
+        if (value != null) {
+            setter.accept(value.isBlank() ? null : value.trim());
+        }
     }
 
     private static String normalizeEmail(String email) {

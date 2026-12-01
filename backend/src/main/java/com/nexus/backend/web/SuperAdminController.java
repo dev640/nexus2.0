@@ -1,5 +1,10 @@
 package com.nexus.backend.web;
 
+import com.nexus.backend.dto.AddCompanyAdminRequest;
+import com.nexus.backend.dto.CompanyDetailResponse;
+import com.nexus.backend.dto.CreatedUserResponse;
+import com.nexus.backend.dto.UpdateCompanyRequest;
+import org.springframework.web.bind.annotation.PatchMapping;
 import com.nexus.backend.dto.AdminAccountResponse;
 import com.nexus.backend.dto.CompanyAdminResponse;
 import com.nexus.backend.dto.CreateCompanyRequest;
@@ -105,4 +110,43 @@ public class SuperAdminController {
         suspensionService.resume(id);
         return ResponseEntity.ok().build();
     }
+
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @GetMapping("/companies/{id}")
+    public ResponseEntity<CompanyDetailResponse> getCompany(@PathVariable Long id) {
+        return ResponseEntity.ok(companyService.get(id));
+    }
+
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PatchMapping("/companies/{id}")
+    public ResponseEntity<CompanyDetailResponse> updateCompany(
+        @PathVariable Long id,
+        @Valid @RequestBody UpdateCompanyRequest request
+    ) {
+        return ResponseEntity.ok(companyService.update(id, request));
+    }
+
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PostMapping("/companies/{id}/admins")
+    public ResponseEntity<CreatedUserResponse> addAdmin(
+        @PathVariable Long id,
+        @Valid @RequestBody AddCompanyAdminRequest request
+    ) {
+        return oneTimePassword(companyService.addAdmin(id, request));
+    }
+
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PostMapping("/companies/{id}/admins/{userId}/reissue")
+    public ResponseEntity<CreatedUserResponse> reissueAdminCredentials(
+        @PathVariable Long id,
+        @PathVariable Long userId
+    ) {
+        return oneTimePassword(companyService.reissueAdminCredentials(id, userId));
+    }
+
+    /** A response carrying a password must never be cached. */
+    private static ResponseEntity<CreatedUserResponse> oneTimePassword(CreatedUserResponse body) {
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(body);
+    }
 }
+

@@ -117,19 +117,25 @@ class TwoCompanyIsolationTest {
         assertThat(post("/api/admin/companies", alphaAdmin.token(), Map.of(
             "name", "Forbidden Company",
             "adminName", "Forbidden Admin",
-            "adminEmail", "forbidden@company-phase.test"))
+            "adminEmail", "forbidden@company-phase.test",
+            "contactPerson", "Ops", "contactEmail", "ops@company-phase.test",
+            "contactPhone", "1", "country", "India"))
             .statusCode()).isEqualTo(403);
 
         HttpResponse<String> duplicate = post("/api/admin/companies", superAdminToken, Map.of(
             "name", "aLPHa wORKS",
             "adminName", "Another Admin",
-            "adminEmail", "another-admin@company-phase.test"));
+            "adminEmail", "another-admin@company-phase.test",
+            "contactPerson", "Ops", "contactEmail", "ops@company-phase.test",
+            "contactPhone", "1", "country", "India"));
         assertThat(duplicate.statusCode()).isEqualTo(400);
 
         HttpResponse<String> duplicateAdminEmail = post("/api/admin/companies", superAdminToken, Map.of(
             "name", "Gamma Confidential",
             "adminName", "Another Admin",
-            "adminEmail", "alpha-admin@company-phase.test"));
+            "adminEmail", "alpha-admin@company-phase.test",
+            "contactPerson", "Ops", "contactEmail", "ops@company-phase.test",
+            "contactPhone", "1", "country", "India"));
         assertThat(duplicateAdminEmail.statusCode()).isEqualTo(409);
         assertThat(duplicateAdminEmail.body()).doesNotContain("alpha-admin@company-phase.test")
             .doesNotContain("Alpha Works");
@@ -167,7 +173,11 @@ class TwoCompanyIsolationTest {
         HttpResponse<String> response = post("/api/admin/companies", token, Map.of(
             "name", company,
             "adminName", adminName,
-            "adminEmail", adminEmail));
+            "adminEmail", adminEmail,
+            "contactPerson", adminName,
+            "contactEmail", adminEmail,
+            "contactPhone", "+91 0000000000",
+            "country", "India"));
 
         assertThat(response.statusCode()).isEqualTo(201);
         assertThat(response.headers().firstValue("Location").orElse(null)).isEqualTo("/api/admin/companies");

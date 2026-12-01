@@ -108,6 +108,10 @@ describe('SUPER_ADMIN operator surface', () => {
     fireEvent.change(screen.getByLabelText('Company name'), { target: { value: 'South Company' } })
     fireEvent.change(screen.getByLabelText('First admin name'), { target: { value: 'Grace Hopper' } })
     fireEvent.change(screen.getByLabelText('First admin email'), { target: { value: 'grace@south.test' } })
+    fireEvent.change(screen.getByLabelText('Contact person'), { target: { value: 'Grace Hopper' } })
+    fireEvent.change(screen.getByLabelText('Contact email'), { target: { value: 'ops@south.test' } })
+    fireEvent.change(screen.getByLabelText('Contact phone'), { target: { value: '12345' } })
+    fireEvent.change(screen.getByLabelText('Country'), { target: { value: 'India' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create company' }))
 
     expect(await screen.findByText('one-time-secret')).toBeTruthy()
@@ -115,6 +119,10 @@ describe('SUPER_ADMIN operator surface', () => {
       name: 'South Company',
       adminName: 'Grace Hopper',
       adminEmail: 'grace@south.test',
+      contactPerson: 'Grace Hopper',
+      contactEmail: 'ops@south.test',
+      contactPhone: '12345',
+      country: 'India',
     })
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss initial password' }))
     expect(screen.queryByText('one-time-secret')).toBeNull()

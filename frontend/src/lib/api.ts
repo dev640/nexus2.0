@@ -508,6 +508,10 @@ export interface ApiCreateCompanyInput {
   name: string
   adminName: string
   adminEmail: string
+  contactPerson: string
+  contactEmail: string
+  contactPhone: string
+  country: string
 }
 
 export interface ApiCreatedCompany {

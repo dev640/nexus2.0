@@ -16,5 +16,22 @@ public record CreateCompanyRequest(
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email should be valid")
-    String adminEmail
+    String adminEmail,
+
+    @NotBlank(message = "Contact person is required")
+    @Size(max = 100, message = "Contact person must not exceed 100 characters")
+    String contactPerson,
+
+    @NotBlank(message = "Contact email is required")
+    @Email(message = "Contact email should be valid")
+    @Size(max = 255, message = "Contact email must not exceed 255 characters")
+    String contactEmail,
+
+    @NotBlank(message = "Contact phone is required")
+    @Size(max = 50, message = "Contact phone must not exceed 50 characters")
+    String contactPhone,
+
+    @NotBlank(message = "Country is required")
+    @Size(max = 100, message = "Country must not exceed 100 characters")
+    String country
 ) {}
