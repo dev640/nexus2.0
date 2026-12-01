@@ -91,4 +91,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     @Query("select u.company.id, count(u) from User u where u.company is not null group by u.company.id")
     List<Object[]> countGroupedByCompany();
+
+    /** Operator bootstrap only: whether any account already holds the role. */
+    boolean existsByRole(com.nexus.backend.domain.user.UserRole role);
 }

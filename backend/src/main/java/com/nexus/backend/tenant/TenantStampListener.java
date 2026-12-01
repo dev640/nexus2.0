@@ -1,5 +1,7 @@
 package com.nexus.backend.tenant;
 
+import com.nexus.backend.domain.user.User;
+import com.nexus.backend.domain.user.UserRole;
 import jakarta.persistence.PrePersist;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,6 +29,10 @@ public class TenantStampListener {
     @PrePersist
     public void stampCompanyOnCreate(Object entity) {
         if (!(entity instanceof TenantAware tenant)) {
+            return;
+        }
+        // The one account that belongs to no company (chk_users_company_by_role).
+        if (entity instanceof User user && user.getRole() == UserRole.SUPER_ADMIN) {
             return;
         }
         if (tenant.getCompanyId() != null) {

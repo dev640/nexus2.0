@@ -10,6 +10,7 @@ import com.nexus.backend.dto.CreateUserRequest;
 import com.nexus.backend.dto.CreatedUserResponse;
 import com.nexus.backend.dto.UserResponse;
 import com.nexus.backend.exception.ResourceNotFoundException;
+import com.nexus.backend.exception.ValidationException;
 import com.nexus.backend.repository.UserRepository;
 import com.nexus.backend.security.NexusUserPrincipal;
 import com.nexus.backend.service.AdminAccountService;
@@ -228,6 +229,15 @@ public class UserController {
         UserRole previous = user.getRole();
         if (previous == payload.role()) {
             return ResponseEntity.ok(toResponse(user));
+        }
+        if (payload.role() == UserRole.SUPER_ADMIN) {
+            throw new ValidationException("SUPER_ADMIN cannot be assigned from a company account");
+        }
+        // ponytail: count-then-save, two admins demoting each other at once can race; lock the company row if that matters
+        if (previous == UserRole.ADMIN
+            && userRepository.countByRoleAndCompanyId(UserRole.ADMIN, currentTenant.require()) <= 1) {
+            throw new ValidationException(
+                "Cannot demote the only remaining admin, promote another member first");
         }
         user.setRole(payload.role());
         User saved = userRepository.save(user);
