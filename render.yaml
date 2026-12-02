@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: nexus-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: NEXUS_JWT_SECRET
+        sync: false
+      - key: NEXUS_CORS_ALLOWED_ORIGINS
+        value: https://nexus-2-0-omega.vercel.app
+      - key: NEXUS_SUPABASE_URL
+        sync: false
+      - key: NEXUS_SUPABASE_USE_JWKS
+        value: true
+      - key: NEXUS_SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: NEXUS_SUPABASE_AUDIENCE
+        value: authenticated
+      - key: NEXUS_SUPABASE_ISSUER
+        sync: false
+      - key: SUPERADMIN_EMAIL
+        sync: false
+      - key: SUPERADMIN_PASSWORD
+        sync: false
