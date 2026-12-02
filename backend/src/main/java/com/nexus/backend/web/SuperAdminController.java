@@ -1,6 +1,7 @@
 package com.nexus.backend.web;
 
 import com.nexus.backend.dto.AddCompanyAdminRequest;
+import com.nexus.backend.dto.AuditLogResponse;
 import com.nexus.backend.dto.CompanyDetailResponse;
 import com.nexus.backend.dto.CreatedUserResponse;
 import com.nexus.backend.dto.UpdateCompanyRequest;
@@ -9,6 +10,7 @@ import com.nexus.backend.dto.AdminAccountResponse;
 import com.nexus.backend.dto.CompanyAdminResponse;
 import com.nexus.backend.dto.CreateCompanyRequest;
 import com.nexus.backend.dto.CreatedCompanyResponse;
+import com.nexus.backend.service.AuditService;
 import com.nexus.backend.service.CompanyService;
 import com.nexus.backend.service.CompanySuspensionService;
 import com.nexus.backend.service.SuperAdminService;
@@ -52,15 +54,18 @@ public class SuperAdminController {
     private final CompanySuspensionService suspensionService;
     private final SuperAdminService superAdminService;
     private final CompanyService companyService;
+    private final AuditService auditService;
 
     public SuperAdminController(
         CompanySuspensionService suspensionService,
         SuperAdminService superAdminService,
-        CompanyService companyService
+        CompanyService companyService,
+        AuditService auditService
     ) {
         this.suspensionService = suspensionService;
         this.superAdminService = superAdminService;
         this.companyService = companyService;
+        this.auditService = auditService;
     }
 
     /** Every company with its suspension status and account count. */
@@ -111,6 +116,11 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
+    /** A response carrying a password must never be cached. */
+    private static ResponseEntity<CreatedUserResponse> oneTimePassword(CreatedUserResponse body) {
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(body);
+    }
+
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     @GetMapping("/companies/{id}")
     public ResponseEntity<CompanyDetailResponse> getCompany(@PathVariable Long id) {
@@ -144,9 +154,16 @@ public class SuperAdminController {
         return oneTimePassword(companyService.reissueAdminCredentials(id, userId));
     }
 
-    /** A response carrying a password must never be cached. */
-    private static ResponseEntity<CreatedUserResponse> oneTimePassword(CreatedUserResponse body) {
-        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(body);
+    /** Audit log: newest first, optional companyId filter, page and size (max 100). */
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @GetMapping("/audit")
+    public ResponseEntity<List<AuditLogResponse>> auditLog(
+        @RequestParam(required = false) Long companyId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "100") int size
+    ) {
+        List<AuditLogResponse> entries = auditService.listByCompany(companyId, page, size);
+        return ResponseEntity.ok(entries);
     }
 }
 

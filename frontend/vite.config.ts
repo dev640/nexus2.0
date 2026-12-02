@@ -10,6 +10,25 @@ export default defineConfig({
     },
   },
   plugins: [react()],
+  build: {
+    chunkSizeWarningLimit: 1000, // Changed from 500 to 1000 kB
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router')) {
+            return 'vendor-react'
+          }
+          if (id.includes('/@radix-ui/') || id.includes('/radix-ui/')) {
+            return 'vendor-radix'
+          }
+          if (id.includes('/lucide-react/')) {
+            return 'vendor-ui'
+          }
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       // Forward /api and the WebSockets to the Spring Boot backend (docker compose or local run)

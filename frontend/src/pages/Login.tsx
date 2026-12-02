@@ -176,6 +176,15 @@ export function Login() {
               palak@nexus.com — password <span className="font-mono">password123</span>
             </p>
           )}
+          <div className="mt-4 border-t border-line bg-paper px-6 py-6">
+            <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-mute">Contact</h2>
+            <p className="text-sm text-mute">
+              Need help? Contact the team at <a href="mailto:support@nexus.app" className="text-ink hover:text-black">support@nexus.app</a>.
+            </p>
+            <p className="mt-2 text-xs text-mute">
+              For admin access, ask an existing admin to invite you, or raise a support ticket through the platform.
+            </p>
+          </div>
           <div className="mt-2 flex justify-end text-xs text-mute">
             <button
               type="button"

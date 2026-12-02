@@ -1,5 +1,6 @@
 package com.nexus.backend.service;
 
+import com.nexus.backend.dto.AuditLogResponse;
 import com.nexus.backend.domain.audit.AuditAction;
 import com.nexus.backend.domain.audit.AuditLog;
 import com.nexus.backend.domain.user.User;
@@ -17,6 +18,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -127,5 +129,19 @@ public class AuditService {
             return null;
         }
         return address.length() <= MAX_IP_LENGTH ? address : address.substring(0, MAX_IP_LENGTH);
+    }
+
+    /** List audit entries, optionally filtered by company, paginated. */
+    public List<AuditLogResponse> listByCompany(Long companyId, int page, int size) {
+        int safeSize = Math.min(size, 100);
+        org.springframework.data.domain.Pageable pageable =
+            org.springframework.data.domain.PageRequest.of(page, safeSize);
+        List<AuditLog> logs;
+        if (companyId != null) {
+            logs = auditLogRepository.findByCompanyIdOrderByIdDesc(companyId, pageable);
+        } else {
+            logs = auditLogRepository.findAllByOrderByIdDesc(pageable);
+        }
+        return logs.stream().map(AuditLogResponse::fromEntity).toList();
     }
 }
