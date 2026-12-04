@@ -39,6 +39,20 @@ public class AiService {
             List<RetrievedContext> context,
             List<com.nexus.backend.domain.ai.AiMessage> conversation,
             Consumer<String> onDelta) {
+        return ask(question, context, conversation, null, onDelta);
+    }
+
+    /**
+     * Same question with a live company briefing attached. The briefing is
+     * additive: it never replaces the permission-filtered context, so a user
+     * still cannot see another company's records through it.
+     */
+    public AiAnswer ask(
+            String question,
+            List<RetrievedContext> context,
+            List<com.nexus.backend.domain.ai.AiMessage> conversation,
+            String companyBriefing,
+            Consumer<String> onDelta) {
 
         if (!engine.isConfigured()) {
             String content = promptBuilder.fallbackAnswer(question, context);
@@ -49,7 +63,7 @@ public class AiService {
         StringBuilder partial = new StringBuilder();
         try {
             String full = engine.streamAnswer(
-                promptBuilder.messages(question, context, conversation),
+                promptBuilder.messages(question, context, conversation, companyBriefing),
                 delta -> {
                     partial.append(delta);
                     onDelta.accept(delta);

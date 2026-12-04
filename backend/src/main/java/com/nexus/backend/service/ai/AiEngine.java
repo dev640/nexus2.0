@@ -29,6 +29,11 @@ public interface AiEngine {
     /** Model used for embeddings. */
     String embeddingModel();
 
+    /** True when the engine can produce a one-shot (non-streaming) completion. */
+    default boolean supportsCompletion() {
+        return isConfigured();
+    }
+
     /**
      * Streams an answer token by token through {@code onDelta} and returns the
      * full accumulated text.
@@ -36,6 +41,17 @@ public interface AiEngine {
      * @throws AiEngineException on timeout, rate limit, auth or provider errors
      */
     String streamAnswer(List<Message> messages, Consumer<String> onDelta);
+
+    /**
+     * One non-streaming completion, returned as text.
+     *
+     * <p>Used where the caller needs a machine-readable reply rather than prose
+     * on screen — the admin action planner asks for a single JSON object and
+     * must wait for all of it before deciding anything.
+     *
+     * @throws AiEngineException on timeout, rate limit, auth or provider errors
+     */
+    String complete(List<Message> messages);
 
     /**
      * Embeds a batch of texts. Order of the returned vectors matches the input.

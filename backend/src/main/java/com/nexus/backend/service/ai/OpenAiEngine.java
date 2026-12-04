@@ -126,6 +126,33 @@ public class OpenAiEngine implements AiEngine {
     }
 
     @Override
+    public String complete(List<Message> messages) {
+        requireConfigured();
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("model", model);
+        payload.put("messages", messages);
+        // Deterministic: the planner's job is to classify a request, not to be
+        // creative about it.
+        payload.put("temperature", 0);
+        payload.put("stream", false);
+
+        HttpResponse<InputStream> response = send("/chat/completions", json(payload), "application/json");
+        try (InputStream in = response.body()) {
+            JsonNode root = mapper.readTree(in);
+            // Reasoning models put their scratch work in a sibling field; only
+            // content is the answer, and only content is ever used here.
+            String content = root.path("choices").path(0).path("message").path("content").asText("");
+            if (content.isBlank()) {
+                throw new AiEngineException(Kind.UNAVAILABLE, "the AI returned an empty completion");
+            }
+            return content;
+        } catch (IOException e) {
+            throw new AiEngineException(Kind.UNAVAILABLE, "unreadable AI response", e);
+        }
+    }
+
+    @Override
     public List<float[]> embed(List<String> texts) {
         requireConfigured();
         List<float[]> vectors = new ArrayList<>(texts.size());

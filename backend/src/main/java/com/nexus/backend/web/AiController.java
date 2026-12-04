@@ -12,9 +12,11 @@ import com.nexus.backend.dto.AiReindexResponse;
 import com.nexus.backend.dto.AiSourceResponse;
 import com.nexus.backend.exception.ResourceNotFoundException;
 import com.nexus.backend.exception.ValidationException;
+import com.nexus.backend.service.ai.AiActionService;
 import com.nexus.backend.service.ai.AiEngine;
 import com.nexus.backend.service.ai.AiEngineException;
 import com.nexus.backend.service.ai.AiService;
+import com.nexus.backend.service.ai.CompanySnapshot;
 import com.nexus.backend.service.ai.ConversationService;
 import com.nexus.backend.service.ai.PermissionService;
 import com.nexus.backend.service.ai.RetrievalService;
@@ -44,6 +46,7 @@ import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -74,6 +77,8 @@ public class AiController {
     private final RetrievalService retrievalService;
     private final AiService aiService;
     private final AiEngine engine;
+    private final CompanySnapshot companySnapshot;
+    private final AiActionService aiActionService;
     private final KnowledgeIndexService knowledgeIndexService;
     private final VectorIndex vectorIndex;
     private final CurrentTenant currentTenant;
@@ -86,6 +91,8 @@ public class AiController {
             RetrievalService retrievalService,
             AiService aiService,
             AiEngine engine,
+            CompanySnapshot companySnapshot,
+            AiActionService aiActionService,
             KnowledgeIndexService knowledgeIndexService,
             VectorIndex vectorIndex,
             CurrentTenant currentTenant) {
@@ -94,6 +101,8 @@ public class AiController {
         this.retrievalService = retrievalService;
         this.aiService = aiService;
         this.engine = engine;
+        this.companySnapshot = companySnapshot;
+        this.aiActionService = aiActionService;
         this.knowledgeIndexService = knowledgeIndexService;
         this.vectorIndex = vectorIndex;
         this.currentTenant = currentTenant;
@@ -230,7 +239,16 @@ public class AiController {
                 conversationService.saveUserMessage(conversationId, user, question);
             }
 
-            List<RetrievedContext> context = retrievalService.retrieve(question, projectId, user);
+            // An admin command runs before retrieval: it needs no context, and an
+            // operator who asked for a change should not pay for a retrieval pass
+            // first. Everyone else — and every non-command message — falls through
+            // to the normal grounded answer below.
+            Optional<AiActionService.Outcome> outcome =
+                aiActionService.executeIfRequested(user, question);
+
+            List<RetrievedContext> context = outcome.isPresent()
+                ? List.of()
+                : retrievalService.retrieve(question, projectId, user);
             List<AiSourceResponse> sources = toSources(context);
 
             Map<String, Object> meta = new HashMap<>();
@@ -238,7 +256,27 @@ public class AiController {
             meta.put("sources", sources);
             send(emitter, "meta", meta);
 
-            AiService.AiAnswer answer = aiService.ask(question, context, history,
+            if (outcome.isPresent()) {
+                String result = outcome.get().markdown();
+                send(emitter, "delta", Map.of("text", result));
+                var savedAction = conversationService.saveAssistantMessage(
+                    conversationId, result, sources, "action", engine.answerModel());
+
+                Map<String, Object> actionDone = new HashMap<>();
+                actionDone.put("messageId", savedAction.getId().toString());
+                actionDone.put("conversationId", conversationId.toString());
+                actionDone.put("mode", "action");
+                actionDone.put("model", engine.answerModel() == null ? "" : engine.answerModel());
+                send(emitter, "done", actionDone);
+                emitter.complete();
+
+                log.info("ai.action userId={} conversationId={} ok={} durationMs={}",
+                    user.getId(), conversationId, outcome.get().ok(),
+                    System.currentTimeMillis() - started);
+                return;
+            }
+
+            AiService.AiAnswer answer = aiService.ask(question, context, history, companyBriefing(),
                 delta -> send(emitter, "delta", Map.of("text", delta)));
 
             var saved = conversationService.saveAssistantMessage(
@@ -283,6 +321,16 @@ public class AiController {
             emitter.complete();
         } catch (Exception ignored) {
             // Already completed.
+        }
+    }
+
+    /** The live company briefing, or nothing when it cannot be built. */
+    private String companyBriefing() {
+        try {
+            return companySnapshot.briefing();
+        } catch (RuntimeException e) {
+            log.debug("Company briefing unavailable: {}", e.getMessage());
+            return "";
         }
     }
 

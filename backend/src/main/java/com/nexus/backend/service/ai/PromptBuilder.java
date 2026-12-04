@@ -41,6 +41,10 @@ public class PromptBuilder {
         - Preserve important numbers, dates, names and technical details exactly as they appear.
         - Clearly distinguish what is known from what is uncertain.
         - The context was already filtered to the current user's permissions; only reference material from it.
+        - The COMPANY BRIEFING, when present, is live company-wide data (projects, sprints, tasks, members).
+          Prefer it over the context for counts, totals, status and ownership questions, and never contradict it.
+        - You cannot change Nexus data while answering. Never claim that you created, updated or deleted
+          anything; if asked, say an admin can do it from Projects, Sprints, Board or Wiki.
         - Answer naturally and conversationally in Markdown (use code blocks and tables when they help).
         - Stay focused on the question; do not quote the entire context back.
         """;
@@ -48,8 +52,19 @@ public class PromptBuilder {
     /** All messages for one engine call: system + history + the new question. */
     public List<AiEngine.Message> messages(
             String question, List<RetrievedContext> context, List<AiMessage> history) {
+        return messages(question, context, history, null);
+    }
+
+    /**
+     * Same package plus the company briefing, so the model can answer questions
+     * about the company as a whole (totals, ownership, what is at risk) rather
+     * than only what retrieval happened to rank highest.
+     */
+    public List<AiEngine.Message> messages(
+            String question, List<RetrievedContext> context, List<AiMessage> history,
+            String companyBriefing) {
         List<AiEngine.Message> out = new ArrayList<>();
-        out.add(AiEngine.Message.system(systemMessage(context)));
+        out.add(AiEngine.Message.system(systemMessage(context, companyBriefing)));
 
         for (AiMessage message : usableHistory(history)) {
             String content = truncate(message.getContent(), HISTORY_MESSAGE_CHARS);
@@ -106,7 +121,15 @@ public class PromptBuilder {
 
     /** System prompt containing only the retrieved context package. */
     public String systemMessage(List<RetrievedContext> context) {
+        return systemMessage(context, null);
+    }
+
+    /** System prompt with the live company briefing ahead of the context. */
+    public String systemMessage(List<RetrievedContext> context, String companyBriefing) {
         StringBuilder sb = new StringBuilder(SYSTEM_TEMPLATE);
+        if (companyBriefing != null && !companyBriefing.isBlank()) {
+            sb.append('\n').append(companyBriefing.trim()).append('\n');
+        }
         sb.append("\nCONTEXT (Nexus knowledge, most relevant first):\n");
 
         if (context == null || context.isEmpty()) {
