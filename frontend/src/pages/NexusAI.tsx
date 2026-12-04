@@ -246,7 +246,7 @@ export function NexusAI() {
                 : 'border-line bg-paper text-mute'
             }`}
           >
-            {status.configured ? `OpenAI · ${status.model}` : 'Context mode'}
+            {status.configured ? `AI · ${status.model}` : 'Context mode'}
           </span>
         )}
         {status && (
@@ -348,7 +348,7 @@ export function NexusAI() {
                   <div className="flex items-center justify-between gap-3 border-t border-line/70 px-3 py-2 text-[11px] text-mute">
                     <span>
                       {message.mode === 'openai'
-                        ? `Nexus AI · ${message.model ?? 'OpenAI'}`
+                        ? `Nexus AI · ${message.model ?? 'AI'}`
                         : 'Context-only answer'}
                     </span>
                     <div className="flex items-center gap-3">

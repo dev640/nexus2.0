@@ -4,6 +4,7 @@ import com.nexus.backend.security.ApiAuthenticationEntryPoint;
 import com.nexus.backend.security.JwtAuthenticationFilter;
 import com.nexus.backend.security.MustChangePasswordFilter;
 import com.nexus.backend.security.SuspendedCompanyFilter;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -60,6 +61,14 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                    // An SSE answer (SseEmitter) completes on an ASYNC dispatch, and
+                    // OncePerRequestFilter skips that dispatch, so the JWT filter does
+                    // not run again and the security context is empty. Re-authorizing
+                    // the continuation of an already-authorized request therefore
+                    // denied it — the stream died with 403 after the response was
+                    // committed, and the browser saw neither an answer nor an error.
+                    // ERROR is the container's error page for that same request.
+                    .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                     .requestMatchers("/api/auth/**", "/api/health", "/actuator/**", "/ws/**").permitAll()
                     .anyRequest().authenticated()
                 )
