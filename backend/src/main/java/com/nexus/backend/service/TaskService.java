@@ -271,6 +271,7 @@ public class TaskService {
                 assignee.getRole(),
                 assignee.getSupabaseId() != null ? assignee.getSupabaseId().toString() : null,
                 assignee.getEmployeeCode(),
+                assignee.getDesignation(),
                 // Reported as it is rather than defaulted to false: an untrue value
                 // here would be the field silently disagreeing with the account it
                 // describes, which is worse than a colleague seeing it.

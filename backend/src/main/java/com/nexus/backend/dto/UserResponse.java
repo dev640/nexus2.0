@@ -10,6 +10,8 @@ public record UserResponse(
     String supabaseId,
     /** Human-facing employee code (NX-0007). Avatar bytes are never sent. */
     String employeeCode,
+    /** The person's title as the admin entered it, or null when unset. */
+    String designation,
     /**
      * True when the account is still on a password an admin issued.
      *

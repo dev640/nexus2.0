@@ -39,6 +39,7 @@ export function Admin() {
   const [newName, setNewName] = useState('')
   const [newEmail, setNewEmail] = useState('')
   const [newRole, setNewRole] = useState<ApiUserRole>('MEMBER')
+  const [newDesignation, setNewDesignation] = useState('')
   const [creating, setCreating] = useState(false)
   const [createdPassword, setCreatedPassword] = useState<{ email: string; password: string } | null>(null)
 
@@ -92,6 +93,7 @@ export function Admin() {
         name: newName.trim(),
         email: newEmail.trim(),
         role: newRole,
+        designation: newDesignation.trim() || undefined,
       })
       if (created.password) {
         setCreatedPassword({ email: created.email, password: created.password })
@@ -99,6 +101,7 @@ export function Admin() {
       setNewName('')
       setNewEmail('')
       setNewRole('MEMBER')
+      setNewDesignation('')
       // Pull the new member into the roster.
       void loadWorkspace()
     } catch (err) {
@@ -197,21 +200,35 @@ export function Admin() {
                 />
               </div>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-mute">
-                Role
-              </label>
-              <select
-                value={newRole}
-                onChange={(e) => setNewRole(e.target.value as ApiUserRole)}
-                className="w-full max-w-xs rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
-              >
-                {assignableRoles.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-mute">
+                  Role
+                </label>
+                <select
+                  value={newRole}
+                  onChange={(e) => setNewRole(e.target.value as ApiUserRole)}
+                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                >
+                  {assignableRoles.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-mute">
+                  Designation
+                </label>
+                <input
+                  value={newDesignation}
+                  onChange={(e) => setNewDesignation(e.target.value)}
+                  maxLength={100}
+                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                  placeholder="Backend Engineer"
+                />
+              </div>
             </div>
             <button
               type="submit"
@@ -312,6 +329,9 @@ export function Admin() {
                   <UserAvatar memberId={m.id} name={m.name} initials={m.initials} />
                   <span>
                     {m.name}
+                    {m.designation && (
+                      <span className="ml-2 text-xs text-mute">{m.designation}</span>
+                    )}
                     {m.employeeCode && (
                       <span className="ml-2 font-mono text-xs text-mute">{m.employeeCode}</span>
                     )}

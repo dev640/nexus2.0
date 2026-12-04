@@ -104,7 +104,7 @@ class UserAvatarEndpointTest {
         // The listing is company-scoped at the service, so the stub is the
         // service's company-scoped result rather than the repository's findAll.
         lenient().when(userService.findAll()).thenReturn(List.of(new UserResponse(
-            ID, ada.getName(), ada.getEmail(), ada.getRole(), null, "NX-0007", false)));
+            ID, ada.getName(), ada.getEmail(), ada.getRole(), null, "NX-0007", null, false)));
         lenient().when(avatarRepository.save(any(UserAvatar.class))).thenAnswer(call -> {
             UserAvatar saved = call.getArgument(0);
             stored.set(saved);

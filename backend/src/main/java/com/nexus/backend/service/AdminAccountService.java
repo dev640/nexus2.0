@@ -100,7 +100,7 @@ public class AdminAccountService {
 
         ProvisionedUser provisioned;
         try {
-            provisioned = provisionUser(companyId, name, email, role, request.password());
+            provisioned = provisionUser(companyId, name, email, role, request.password(), request.designation());
         } catch (DuplicateEmailException ex) {
             // Keep the established /api/users response unchanged. The global
             // SUPER_ADMIN provisioning path keeps the conflict status instead.
@@ -135,6 +135,23 @@ public class AdminAccountService {
         String email,
         UserRole role,
         String suppliedPassword
+    ) {
+        return provisionUser(companyId, name, email, role, suppliedPassword, null);
+    }
+
+    /**
+     * As above, with the free-text title the admin typed. Kept as an overload so
+     * the operator-only paths that create a company admin are not forced to pass
+     * a designation they do not collect.
+     */
+    @Transactional
+    ProvisionedUser provisionUser(
+        Long companyId,
+        String name,
+        String email,
+        UserRole role,
+        String suppliedPassword,
+        String designation
     ) {
         String normalizedEmail = normalize(email);
         if (userRepository.findByEmail(normalizedEmail).isPresent()
@@ -171,6 +188,7 @@ public class AdminAccountService {
         user.setRole(role);
         user.setCompanyId(companyId);
         user.setEmployeeCode(employeeCodeService.nextCode(companyId));
+        user.setDesignation(blankToNull(designation));
         // A password the admin chose is one the person already knows; a generated
         // one must be replaced by its owner on first use.
         user.setMustChangePassword(generatedPassword);

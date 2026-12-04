@@ -16,6 +16,8 @@ export interface Member {
   utilization: number
   /** Human-facing code from the backend (NX-0007), when it has one. */
   employeeCode?: string
+  /** Their title as an admin entered it ("Backend Engineer"), when set. */
+  designation?: string
 }
 
 export interface Task {

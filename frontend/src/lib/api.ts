@@ -277,6 +277,8 @@ export interface ApiUser {
   role: ApiUserRole
   /** Human-facing code (NX-0007). Always present on rows created after V11. */
   employeeCode?: string | null
+  /** Free-text title an admin typed at provisioning ("Backend Engineer"). */
+  designation?: string | null
   /**
    * True while the account is still on a password an admin issued, which the
    * server refuses to serve the workspace until its owner replaces. Optional so
@@ -436,6 +438,8 @@ export interface ApiCreateUserInput {
   /** Omit to have the server generate one. */
   password?: string
   role?: ApiUserRole
+  /** Their title on the team, typed by the admin. Optional free text. */
+  designation?: string
 }
 
 export interface ApiCreatedUser {

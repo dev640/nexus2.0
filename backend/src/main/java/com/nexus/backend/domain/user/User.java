@@ -53,6 +53,14 @@ public class User implements TenantAware {
     private String employeeCode;
 
     /**
+     * The person's title as their team writes it ("Backend Engineer"). Free text
+     * an admin enters, and never read by an access rule — {@link #role} is what
+     * decides permission, so this can say anything.
+     */
+    @Column(length = 100)
+    private String designation;
+
+    /**
      * The company this account belongs to. Deliberately a relation rather than
      * a bare id: the account's company is read on nearly every request (to scope
      * data) and its name is shown in the UI. Null only for SUPER_ADMIN, which is
@@ -114,6 +122,9 @@ public class User implements TenantAware {
 
     public String getEmployeeCode() { return employeeCode; }
     public void setEmployeeCode(String employeeCode) { this.employeeCode = employeeCode; }
+
+    public String getDesignation() { return designation; }
+    public void setDesignation(String designation) { this.designation = designation; }
 
     public Company getCompany() { return company; }
     public void setCompany(Company company) { this.company = company; }

@@ -22,6 +22,7 @@ export function mapUser(u: ApiUser): Member {
     role: u.role,
     utilization: 0,
     employeeCode: u.employeeCode ?? undefined,
+    designation: u.designation ?? undefined,
   }
 }
 

@@ -131,7 +131,7 @@ public class PasswordChangeService {
             jwtUtil.generateRefreshToken(user.getEmail(), user.getTokenVersion()),
             new UserResponse(
                 user.getId(), user.getName(), user.getEmail(), user.getRole(), null,
-                user.getEmployeeCode(), user.isMustChangePassword())
+                user.getEmployeeCode(), user.getDesignation(), user.isMustChangePassword())
         );
     }
 

@@ -237,6 +237,7 @@ public class UserService {
             user.getRole(),
             user.getSupabaseId() != null ? user.getSupabaseId().toString() : null,
             user.getEmployeeCode(),
+            user.getDesignation(),
             user.isMustChangePassword()
         );
     }

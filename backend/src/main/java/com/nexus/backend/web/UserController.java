@@ -280,6 +280,7 @@ public class UserController {
             u.getRole(),
             u.getSupabaseId() != null ? u.getSupabaseId().toString() : null,
             u.getEmployeeCode(),
+            u.getDesignation(),
             u.isMustChangePassword()
         );
     }

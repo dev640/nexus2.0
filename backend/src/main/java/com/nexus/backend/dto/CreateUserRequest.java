@@ -28,5 +28,18 @@ public record CreateUserRequest(
     String password,
 
     /** Defaults to MEMBER when absent, so admins cannot accidentally self-promote by omission. */
-    UserRole role
-) {}
+    UserRole role,
+
+    /**
+     * The person's title, typed by the admin ("Backend Engineer"). Optional and
+     * free text: it is shown next to their name, and never read by an access
+     * rule — {@code role} is what grants permission.
+     */
+    @Size(max = 100, message = "Designation must not exceed 100 characters")
+    String designation
+) {
+    /** For callers that were written before designations existed (tests, seeding). */
+    public CreateUserRequest(String name, String email, String password, UserRole role) {
+        this(name, email, password, role, null);
+    }
+}

@@ -222,7 +222,7 @@ class ProjectTaskServiceTest {
 
         var response = taskService.findById(6L);
 
-        assertThat(response.assignee()).isEqualTo(new UserResponse(3L, "Vidhi", "vidhi@nexus.com", UserRole.MEMBER, null, null, false));
+        assertThat(response.assignee()).isEqualTo(new UserResponse(3L, "Vidhi", "vidhi@nexus.com", UserRole.MEMBER, null, null, null, false));
     }
 
     @Test
