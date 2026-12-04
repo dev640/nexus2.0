@@ -177,6 +177,12 @@ public class OpenAiEngine implements AiEngine {
         try {
             HttpResponse<InputStream> response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
             if (response.statusCode() != 200) {
+                // The status alone cannot tell a retired model from an unsupported
+                // region or a malformed request, and the operator has no other way
+                // to see the provider's reason. The body is logged server-side,
+                // capped and flattened, and never returned to the caller.
+                log.warn("AI provider returned {} for {}: {}",
+                    response.statusCode(), path, providerReason(response.body()));
                 throw classify(response.statusCode());
             }
             return response;
@@ -191,9 +197,29 @@ public class OpenAiEngine implements AiEngine {
     }
 
     /**
+     * The provider's own error text, for the server log only.
+     *
+     * <p>Bounded and flattened so one hostile or enormous body cannot fill the
+     * log, and never included in an exception message: it can echo request
+     * content, which here would be workspace knowledge.
+     */
+    private static String providerReason(InputStream body) {
+        if (body == null) return "(no body)";
+        try (InputStream in = body) {
+            byte[] bytes = in.readNBytes(600);
+            String text = new String(bytes, StandardCharsets.UTF_8)
+                .replaceAll("\\s+", " ")
+                .trim();
+            return text.isEmpty() ? "(empty body)" : text;
+        } catch (IOException e) {
+            return "(unreadable body: " + e.getClass().getSimpleName() + ")";
+        }
+    }
+
+    /**
      * Maps an HTTP status to a classified error. Only the status is kept: the
      * provider's error body may echo the request (and therefore workspace
-     * context), so it is deliberately not logged or propagated.
+     * context), so it is deliberately not propagated.
      */
     private AiEngineException classify(int status) {
         String detail = "AI request failed with HTTP " + status;
