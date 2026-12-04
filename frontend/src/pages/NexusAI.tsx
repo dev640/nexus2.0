@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Copy, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
 import {
   apiAiKnowledgeStatus,
+  apiAiReindex,
   apiDeleteAiConversation,
   apiGetAiConversation,
   apiGetAnalyticsOverview,
@@ -17,6 +18,7 @@ import {
   type ApiAnalyticsOverview,
 } from '../lib/api'
 import { Markdown } from '../components/ai/Markdown'
+import { useAppStore } from '../store/useAppStore'
 
 const sourceTypeLabel: Record<string, string> = {
   WIKI_PAGE: 'Wiki page',
@@ -52,8 +54,15 @@ export function NexusAI() {
   const [streamText, setStreamText] = useState<string | null>(null)
   const [streamSources, setStreamSources] = useState<AiSource[]>([])
   const [error, setError] = useState('')
+  const [reindexing, setReindexing] = useState(false)
+  const [reindexNote, setReindexNote] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [analytics, setAnalytics] = useState<ApiAnalyticsOverview | null>(null)
+
+  // Index maintenance is a company-scoped admin action: the endpoint refuses
+  // every other role, so the button is only offered where it can succeed.
+  const currentUser = useAppStore((s) => s.currentUser)
+  const isAdmin = currentUser?.role === 'ADMIN'
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
@@ -98,6 +107,32 @@ export function NexusAI() {
     }
   }
 
+  /**
+   * Rebuilds this company's knowledge index.
+   *
+   * Records created before indexing existed (or whose changes predate a
+   * deployment) leave the index empty, and retrieval can then cite nothing. The
+   * server reconciles every source record and re-embeds it, so this is the one
+   * action that makes answers grounded in existing data.
+   */
+  async function rebuildIndex() {
+    if (reindexing || busy) return
+    setReindexing(true)
+    setReindexNote('')
+    setError('')
+    try {
+      const result = await apiAiReindex(true)
+      setReindexNote(
+        `Indexed ${result.reindexed} of ${result.sources} sources · ${result.vectors} vectors`,
+      )
+      setStatus(await apiAiKnowledgeStatus())
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not rebuild the knowledge index'))
+    } finally {
+      setReindexing(false)
+    }
+  }
+
   function newChat() {
     if (busy) return
     setActiveId(null)
@@ -107,8 +142,7 @@ export function NexusAI() {
     setStreamSources([])
   }
 
-  async function deleteConversation(id: string) {
-    try {
+  async function deleteConversation(id: string) {    try {
       await apiDeleteAiConversation(id)
       if (activeId === id) newChat()
       refreshConversations()
@@ -253,6 +287,21 @@ export function NexusAI() {
           <span className="normal-case tracking-normal text-mute">
             {status.indexedChunks} indexed chunks · {status.vectorsLoaded} vectors
           </span>
+        )}
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => void rebuildIndex()}
+            disabled={reindexing || busy}
+            title="Re-index this company's projects, tasks, sprints, wiki pages and notes"
+            className="flex items-center gap-1 rounded-full border border-line px-2 py-0.5 normal-case tracking-normal text-mute hover:text-ink disabled:opacity-50"
+          >
+            <RefreshCw size={11} className={reindexing ? 'animate-spin' : undefined} />
+            {reindexing ? 'Indexing…' : 'Rebuild index'}
+          </button>
+        )}
+        {reindexNote && (
+          <span className="normal-case tracking-normal text-mute">{reindexNote}</span>
         )}
       </div>
       <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
