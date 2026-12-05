@@ -4,6 +4,7 @@ import { Login } from './pages/Login'
 import { Landing } from './pages/Landing'
 import { ChangePassword } from './pages/ChangePassword'
 import { useAppStore } from './store/useAppStore'
+import { IntroLoader } from './components/ui/IntroLoader'
 
 // The marketing site is the entry point for every visitor, so Landing and Login
 // stay in the initial bundle and paint immediately. The workspace is only ever
@@ -48,36 +49,18 @@ const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m
  * rather than the app flashing white.
  */
 function RouteFallback() {
-  return (
-    <div className="flex h-screen w-full items-center justify-center bg-paper" role="status" aria-label="Loading">
-      <div className="h-0.5 w-24 overflow-hidden rounded-full bg-line">
-        <div className="h-full w-1/2 animate-pulse bg-ink/40" />
-      </div>
-    </div>
-  )
+  return <IntroLoader autoExit message="Loading the next view." />
 }
 
-function App() {
-  const isAuthenticated = useAppStore((s) => s.isAuthenticated)
-  const isBootstrapped = useAppStore((s) => s.isBootstrapped)
-  const userRole = useAppStore((s) => s.userRole)
-  // Read as `=== true` rather than truthy: the flag is absent from a profile
-  // served by an older server, and "unknown" must not mean "gated".
-  const mustChangePassword = useAppStore((s) => s.currentUser?.mustChangePassword === true)
-  const bootstrapFromStoredToken = useAppStore((s) => s.bootstrapFromStoredToken)
-
-  useEffect(() => {
-    void bootstrapFromStoredToken()
-  }, [bootstrapFromStoredToken])
-
-  // A Supabase session is not visible to `isAuthenticated`'s initial value, which
-  // only reads the stored Nexus token. Rendering the public routes during that
-  // window sent deep links (e.g. a refresh on /admin) to the catch-all and then
-  // to "/", losing the requested page. Wait for the session to be resolved first.
-  if (!isBootstrapped) {
-    return null
-  }
-
+function AppRoutes({
+  isAuthenticated,
+  mustChangePassword,
+  userRole,
+}: {
+  isAuthenticated: boolean
+  mustChangePassword: boolean
+  userRole: string | null
+}) {
   // Before every route rather than as one of them: this account cannot reach a
   // single workspace endpoint (the server refuses them), so the shell, the pages
   // and the chat socket would each render as a failure. It takes over the whole
@@ -161,6 +144,33 @@ function App() {
         />
       </Routes>
     </Suspense>
+  )
+}
+
+function App() {
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated)
+  const isBootstrapped = useAppStore((s) => s.isBootstrapped)
+  const userRole = useAppStore((s) => s.userRole)
+  // Read as `=== true` rather than truthy: the flag is absent from a profile
+  // served by an older server, and "unknown" must not mean "gated".
+  const mustChangePassword = useAppStore((s) => s.currentUser?.mustChangePassword === true)
+  const bootstrapFromStoredToken = useAppStore((s) => s.bootstrapFromStoredToken)
+
+  useEffect(() => {
+    void bootstrapFromStoredToken()
+  }, [bootstrapFromStoredToken])
+
+  return (
+    <>
+      <IntroLoader visible={!isBootstrapped} />
+      {isBootstrapped ? (
+        <AppRoutes
+          isAuthenticated={isAuthenticated}
+          mustChangePassword={mustChangePassword}
+          userRole={userRole}
+        />
+      ) : null}
+    </>
   )
 }
 

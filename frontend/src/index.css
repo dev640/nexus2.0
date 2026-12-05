@@ -8,6 +8,7 @@
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
   --color-ink: #111111;
   --color-black: #000000;
@@ -89,6 +90,202 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+@layer components {
+  /* -------------------------------------------------------- intro loader */
+  .nexus-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    background: #191e29;
+    color: #ededed;
+  }
+
+  .nexus-intro__panel {
+    position: absolute;
+    inset: 0;
+    background: #191e29;
+    transform: translate3d(0, 0, 0);
+    transition: transform 650ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .nexus-intro.is-exiting .nexus-intro__panel {
+    transform: translate3d(0, -100%, 0);
+  }
+
+  .nexus-intro__brand {
+    position: absolute;
+    top: 28px;
+    left: 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+  }
+
+  .nexus-intro__brand > span {
+    font-family: "Geist Variable", "Inter", system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .nexus-intro__brand i {
+    color: rgb(237 237 237 / 38%);
+    font-style: normal;
+  }
+
+  .nexus-intro__brand small {
+    color: rgb(237 237 237 / 55%);
+    font-size: inherit;
+    letter-spacing: inherit;
+  }
+
+  .nexus-intro__index {
+    position: absolute;
+    top: 30px;
+    right: 28px;
+    color: rgb(237 237 237 / 55%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    transition: opacity 420ms ease, transform 650ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .nexus-intro__wordmark {
+    position: absolute;
+    top: 50%;
+    right: 28px;
+    left: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ededed;
+    font-family: "Geist Variable", "Inter", system-ui, sans-serif;
+    font-size: clamp(5rem, 23vw, 19rem);
+    font-weight: 300;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+    transform: translateY(-56%);
+    transition: opacity 420ms ease, transform 650ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .nexus-intro__wordmark span {
+    display: block;
+    opacity: 0;
+    transform: translateY(32%);
+    animation: nexus-loader-letter-in 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes nexus-loader-letter-in {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nexus-intro__message {
+    position: absolute;
+    bottom: 82px;
+    left: 28px;
+    display: grid;
+    gap: 7px;
+    max-width: 300px;
+    transition: opacity 420ms ease, transform 650ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .nexus-intro__message span {
+    color: rgb(237 237 237 / 55%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+  }
+
+  .nexus-intro__message strong {
+    font-family: "Geist Variable", "Inter", system-ui, sans-serif;
+    font-size: clamp(1rem, 1.5vw, 1.3rem);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+  }
+
+  .nexus-intro.is-exiting .nexus-intro__message,
+  .nexus-intro.is-exiting .nexus-intro__brand,
+  .nexus-intro.is-exiting .nexus-intro__index {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  .nexus-intro.is-exiting .nexus-intro__wordmark {
+    opacity: 0;
+    transform: translateY(-64%);
+  }
+
+  .nexus-intro__counter {
+    position: absolute;
+    right: 28px;
+    bottom: 44px;
+    display: flex;
+    align-items: flex-end;
+    color: #ededed;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.78;
+    transition: opacity 420ms ease, transform 650ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .nexus-intro__value {
+    min-width: 2.4ch;
+    font-size: clamp(3.8rem, 9vw, 7rem);
+    font-weight: 300;
+    letter-spacing: -0.08em;
+    text-align: right;
+  }
+
+  .nexus-intro__percent {
+    margin: 0 0 0.12em 0.35em;
+    color: rgb(237 237 237 / 55%);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+  }
+
+  .nexus-intro.is-exiting .nexus-intro__counter {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  .nexus-intro__track {
+    position: absolute;
+    right: 28px;
+    bottom: 28px;
+    left: 28px;
+    height: 1px;
+    overflow: hidden;
+    background: rgb(237 237 237 / 20%);
+  }
+
+  .nexus-intro__fill {
+    position: relative;
+    height: 100%;
+    background: #ededed;
+    transition: width 120ms linear;
+  }
+
+  .nexus-intro__fill::after {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 5px;
+    height: 5px;
+    background: #ededed;
+    content: "";
+    transform: translate(50%, -50%);
+  }
 }
 
 @keyframes marquee {
