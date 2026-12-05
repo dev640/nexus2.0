@@ -17,6 +17,7 @@ import '@fontsource/inter/latin-700.css'
 // silently falls back to the system sans. As JS imports Vite fingerprints each
 // woff2 and rewrites the URL — the same path the Inter imports above take.
 import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/geist'
 import '@fontsource-variable/noto-serif'
 import './index.css'
 import App from './App.tsx'

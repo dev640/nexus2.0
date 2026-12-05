@@ -1,46 +1,53 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 /*---break---
    */
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-body: "Source Serif 4", "Noto Serif Variable", Georgia, serif;
+  --font-display: "Geist Variable", "Inter", system-ui, sans-serif;
 
-  --color-ink: #111111;
+  --color-ink: #1e1e1e;
   --color-black: #000000;
-  --color-paper: #f5f4f0;
+  --color-paper: #f9f4ed;
+  --color-shell: #eae1d3;
   --color-white: #ffffff;
-  --color-line: #e7e6e2;
+  --color-line: #d1d1d1;
+  --color-line-strong: #b5b5b5;
   /**
    * Secondary text. Was #8a8a86, which measured 3.15:1 on paper and 3.47:1 on
    * white — below the 4.5:1 WCAG AA floor for normal text, and it carries small
    * uppercase labels across the whole app. This value clears AA on both
-   * backgrounds (4.86:1 and 5.35:1) while staying visibly secondary.
+   * backgrounds while staying visibly secondary.
    */
-  --color-mute: #6b6b67;
+  --color-mute: #5d5d5d;
 
-  --color-accent: #c6ff4a;
+  --color-accent: #fff546;
+  --color-accent-soft: #fffbc7;
 
   /*
    * Semantic colours are darkened from their 500-weight defaults for the same
    * reason: each is used as small text on white or paper as well as a fill.
-   * The originals failed AA as text (success 2.28:1, warning 2.15:1, danger
-   * 3.76:1, info 3.68:1 on white). Fills only get easier to read against the
-   * white text they carry.
    */
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
   --color-info: #1d4ed8;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  --shadow-panel: 0 1px 0 rgb(30 30 30 / 0.03), 0 20px 48px -34px rgb(30 30 30 / 0.32);
+  --shadow-lift: 0 2px 4px rgb(30 30 30 / 0.05), 0 28px 60px -36px rgb(30 30 30 / 0.38);
+  --shadow-pop: 0 32px 80px -24px rgb(30 30 30 / 0.35);
 }
 
 :root {
@@ -82,17 +89,81 @@
 
 body {
   margin: 0;
-  background: var(--color-paper);
+  background-color: var(--color-paper);
+  background-image: none;
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-variant-ligatures: common-ligatures contextual;
 }
 
 * {
   box-sizing: border-box;
 }
 
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Slim, unobtrusive scrollbars so dense boards and tables stop looking like
+   browser chrome sitting inside the app. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
 @layer components {
+  /* ------------------------------------------------ page frame and headers */
+  .page {
+    @apply mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-14;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
   /* -------------------------------------------------------- intro loader */
   .nexus-intro {
     position: fixed;
@@ -129,7 +200,7 @@ body {
   }
 
   .nexus-intro__brand > span {
-    font-family: "Geist Variable", "Inter", system-ui, sans-serif;
+    font-family: var(--font-display);
     font-size: 0.95rem;
     font-weight: 500;
     letter-spacing: -0.03em;
@@ -166,7 +237,7 @@ body {
     align-items: center;
     justify-content: space-between;
     color: #ededed;
-    font-family: "Geist Variable", "Inter", system-ui, sans-serif;
+    font-family: var(--font-display);
     font-size: clamp(5rem, 23vw, 19rem);
     font-weight: 300;
     letter-spacing: -0.08em;
@@ -208,7 +279,7 @@ body {
   }
 
   .nexus-intro__message strong {
-    font-family: "Geist Variable", "Inter", system-ui, sans-serif;
+    font-family: var(--font-display);
     font-size: clamp(1rem, 1.5vw, 1.3rem);
     font-weight: 300;
     letter-spacing: -0.025em;
@@ -285,6 +356,134 @@ body {
     background: #ededed;
     content: "";
     transform: translate(50%, -50%);
+  }
+
+  .page-head {
+    @apply mb-8 flex flex-col gap-5 border-b border-line pb-7 md:flex-row md:items-end md:justify-between md:gap-8;
+  }
+
+  .page-lede {
+    @apply mt-3 max-w-2xl text-[15px] leading-relaxed text-mute;
+  }
+
+  /* --------------------------------------------------------- surfaces */
+  .panel {
+    @apply relative rounded-2xl border border-line bg-white shadow-panel;
+  }
+
+  .panel-flat {
+    @apply relative rounded-2xl border border-line bg-white;
+  }
+
+  .panel-title {
+    @apply flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-mute;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+
+  .panel-title::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-ink);
+  }
+
+  .panel-title-accent::before {
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 32%, transparent);
+  }
+
+  /* --------------------------------------------------------- controls */
+  .field {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition-shadow;
+  }
+
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-mute) 75%, transparent);
+  }
+
+  .field:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+
+  .field:disabled {
+    @apply opacity-60;
+  }
+
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-all hover:bg-black hover:shadow-lift disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-paper disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-sm {
+    @apply px-2 py-1 text-[11px];
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-all hover:brightness-95 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  /* ------------------------------------------------------------ tabs */
+  .tabs {
+    @apply inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-white/80 p-1 shadow-panel;
+  }
+
+  .tab {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-mute transition-colors hover:text-ink;
+  }
+
+  .tab[data-active="true"] {
+    @apply bg-ink text-white;
+  }
+
+  /* ----------------------------------------------------------- tables */
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .table thead th {
+    @apply border-b border-line bg-paper/70 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-mute;
+  }
+
+  .table tbody td {
+    @apply border-b border-line/70 px-4 py-3 align-middle;
+  }
+
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .table tbody tr {
+    @apply transition-colors;
+  }
+
+  .table tbody tr:hover {
+    @apply bg-paper/60;
+  }
+
+  /* ------------------------------------------------------------ misc */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2 py-0.5 text-[11px] font-medium text-mute;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    @apply text-[2rem] leading-none font-medium tracking-tight text-ink;
+  }
+
+  .list-row {
+    @apply flex items-center justify-between gap-3 border-b border-line/80 py-3 text-sm last:border-0;
+  }
+
+  .nav-shell {
+    @apply flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors;
   }
 }
 
@@ -425,8 +624,8 @@ body {
 /*---break---
    */
 @theme inline {
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", "Inter", sans-serif;
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -474,6 +673,9 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
   }
   html {
     @apply font-sans;
