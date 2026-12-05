@@ -27,7 +27,7 @@ function AlertToast({ id, title, body, link }: AppAlert) {
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex w-80 items-start gap-3 rounded-lg border border-line bg-white p-3 shadow-lg"
+      className="pointer-events-auto flex w-80 items-start gap-3 rounded-lg panel p-3 shadow-lg"
     >
       <button
         type="button"

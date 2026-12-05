@@ -138,9 +138,9 @@ export function AICopilot() {
   const latestSprint = data?.velocity.perSprint[data.velocity.perSprint.length - 1]
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-2 text-xs font-medium uppercase tracking-widest text-mute">Intelligence</div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+    <div className="page">
+      <div className="mb-2 eyebrow">Intelligence</div>
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">
         AI Copilot
       </h1>
 
@@ -148,8 +148,8 @@ export function AICopilot() {
         <div className="mt-6 border border-red-200 bg-red-50 p-4 text-sm text-red-700">{loadError}</div>
       )}
 
-      <div className="mt-10 flex flex-col gap-6 lg:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col border border-line bg-white">
+      <div className="mt-8 flex flex-col gap-6 lg:flex-row">
+        <div className="flex min-w-0 flex-1 flex-col panel">
           <div ref={scrollRef} className="flex h-[440px] flex-col gap-3 overflow-y-auto p-6">
             {!data && !loadError && <p className="text-sm text-mute">Loading project data…</p>}
             {messages.map((m) => (
@@ -189,12 +189,12 @@ export function AICopilot() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about sprints, blockers, workload..."
-                className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                className="field"
               />
               <button
                 type="submit"
                 disabled={!data}
-                className="shrink-0 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+                className="shrink-0 btn-ink disabled:opacity-60"
               >
                 Send
               </button>
@@ -210,8 +210,8 @@ export function AICopilot() {
         </div>
 
         <div className="flex w-full shrink-0 flex-col gap-4 lg:w-72">
-          <div className="border border-line bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+          <div className="panel p-5">
+            <h2 className="mb-3 panel-title">
               Detected Risks
             </h2>
             {risks.length === 0 ? (
@@ -228,8 +228,8 @@ export function AICopilot() {
             )}
           </div>
 
-          <div className="border border-line bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+          <div className="panel p-5">
+            <h2 className="mb-3 panel-title">
               Sprint Progress
             </h2>
             {!latestSprint ? (
@@ -259,8 +259,8 @@ export function AICopilot() {
             )}
           </div>
 
-          <div className="border border-line bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+          <div className="panel p-5">
+            <h2 className="mb-3 panel-title">
               Team Capacity
             </h2>
             {teamLoad.length === 0 ? (

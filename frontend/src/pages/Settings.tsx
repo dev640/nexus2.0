@@ -206,17 +206,15 @@ export function Settings() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">
-        Preferences
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+    <div className="page">
+      <div className="eyebrow">Preferences</div>
+      <h1 className="page-title mt-2 text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">
         Settings
       </h1>
 
-      <div className="mt-10 flex max-w-2xl flex-col gap-8">
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+      <div className="mt-8 flex max-w-3xl flex-col gap-6">
+        <section className="panel p-6">
+          <h2 className="mb-4 panel-title">
             Profile
           </h2>
           <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
@@ -268,7 +266,7 @@ export function Settings() {
                 <input
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                  className="field"
                 />
               </div>
               <div>
@@ -286,7 +284,7 @@ export function Settings() {
             <div className="flex items-center gap-3">
               <button
                 type="submit"
-                className="self-start rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+                className="self-start btn-ink"
               >
                 Save Changes
               </button>
@@ -296,8 +294,8 @@ export function Settings() {
           </form>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Password
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -314,8 +312,8 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Members
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -338,7 +336,7 @@ export function Settings() {
                   <select
                     value={m.role}
                     onChange={(e) => void changeUserRole(m.id, e.target.value as ApiUserRole)}
-                    className="rounded-md border border-line px-2 py-1 text-xs outline-none focus:border-ink"
+                    className="field w-auto px-2 py-1 text-xs"
                     aria-label={`Role for ${m.name}`}
                   >
                     {assignableRoles.map((r) => (
@@ -355,8 +353,8 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Task Defaults
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -375,8 +373,8 @@ export function Settings() {
           </select>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Notifications
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -397,8 +395,8 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Device Alerts
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -432,7 +430,7 @@ export function Settings() {
               type="button"
               onClick={() => void handleEnableAlerts()}
               disabled={pushBusy || pushOn || permission === 'unsupported'}
-              className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-40"
+              className="btn-ink disabled:opacity-40"
             >
               {pushOn ? 'Notifications on for this device' : 'Enable notifications'}
             </button>
@@ -441,7 +439,7 @@ export function Settings() {
                 type="button"
                 onClick={() => void handleDisableAlerts()}
                 disabled={pushBusy}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper disabled:opacity-40"
+                className="btn-quiet px-4 py-2 text-sm disabled:opacity-40"
               >
                 Turn off on this device
               </button>
@@ -450,14 +448,14 @@ export function Settings() {
               type="button"
               onClick={() => void handleTestPush()}
               disabled={pushBusy}
-              className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper disabled:opacity-40"
+              className="btn-quiet px-4 py-2 text-sm disabled:opacity-40"
             >
               Send a test notification
             </button>
             <button
               type="button"
               onClick={() => emitAlert('Nexus', 'Test alert — this is what new activity looks like.')}
-              className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+              className="btn-quiet px-4 py-2 text-sm"
             >
               Test in-app alert
             </button>
@@ -469,7 +467,7 @@ export function Settings() {
         </section>
 
         <section className="border border-danger/30 bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-danger">
+          <h2 className="mb-1 panel-title text-danger">
             Danger Zone
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -487,7 +485,7 @@ export function Settings() {
               </button>
               <button
                 onClick={() => setConfirmingReset(false)}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+                className="btn-quiet px-4 py-2 text-sm"
               >
                 Cancel
               </button>

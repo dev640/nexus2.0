@@ -63,13 +63,16 @@ export function Sprints() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">Delivery</div>
+    <div className="page">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="eyebrow mb-2">Delivery</div>
+          <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Sprints</h1>
+        </div>
         {canManage ? (
           <button
             onClick={() => openNewSprint(undefined)}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             + New Sprint
           </button>
@@ -82,9 +85,8 @@ export function Sprints() {
           </span>
         )}
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Sprints</h1>
 
-      <div className="mt-10 flex flex-col gap-8">
+      <div className="mt-8 flex flex-col gap-8">
         {projects.map((project) => {
           const projectSprints = sprints
             .filter((s) => s.projectId === project.id)
@@ -133,12 +135,12 @@ export function Sprints() {
                       <div
                         key={sprint.id}
                         id={`sprint-${sprint.id}`}
-                        className={`border border-line bg-white p-4 transition-shadow sm:p-6 lg:p-8 ${
+                        className={`panel p-4 transition-shadow sm:p-6 lg:p-8 ${
                           highlightId === sprint.id ? 'ring-2 ring-accent' : ''
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <div className="text-xs font-semibold uppercase tracking-widest text-mute">
+                          <div className="panel-title">
                             Sprint {sprint.number}
                           </div>
                           <div className="flex items-center gap-2">

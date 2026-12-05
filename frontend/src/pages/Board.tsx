@@ -67,14 +67,17 @@ export function Board() {
   }
 
   return (
-    <div className="flex h-full flex-col py-6 lg:py-8">
-      <div className="mb-1 flex items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">
-          Delivery
-        </div>          {canManage ? (
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-4 pt-8 pb-6 sm:px-6 sm:pt-10 lg:px-8">
+        <div>
+          <div className="eyebrow mb-2">Delivery</div>
+          <h1 className="page-title text-[2.35rem] sm:text-5xl">Board</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          {canManage ? (
             <button
               onClick={() => openNewTask('BACKLOG')}
-              className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+              className="btn-ink"
             >
               + New Task
             </button>
@@ -86,19 +89,22 @@ export function Board() {
               + New Task
             </span>
           )}
+        </div>
       </div>
-      <h1 className="px-4 text-3xl font-semibold tracking-tight text-ink sm:px-6 lg:px-8">Board</h1>
 
-      <div className="mt-6 flex flex-1 gap-4 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8">
+      <div className="flex flex-1 gap-4 overflow-x-auto px-4 pb-6 sm:px-6 lg:px-8">
         {columns.map((col) => {
           const colTasks = tasks.filter((t) => t.status === col.key)
           return (
-    <div key={col.key} className="flex w-64 shrink-0 flex-col">
-      <div className="mb-2 flex items-center justify-between px-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-mute">
+    <div key={col.key} className="flex w-[268px] shrink-0 flex-col rounded-2xl border border-line/70 bg-white/45 p-2">
+      <div className="mb-2 flex items-center justify-between px-2 pt-1">
+        <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/70">
+          <span className="h-1.5 w-1.5 rounded-full bg-line-strong" aria-hidden="true" />
           {col.label}
         </span>
-        <span className="text-xs text-mute">{colTasks.length}</span>
+        <span className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] font-semibold text-mute">
+          {colTasks.length}
+        </span>
       </div>
       <div className="flex flex-col gap-2">
         {colTasks.map((t) => {
@@ -106,7 +112,7 @@ export function Board() {
           return (
             <div
               key={t.id}
-              className="rounded-md border border-line bg-white p-3 text-sm"
+              className="panel p-3 text-sm transition-shadow hover:shadow-lift"
             >
               <div className="mb-1 flex items-center justify-between">
                 <span className="font-mono text-xs text-mute">{t.id}</span>
@@ -144,6 +150,7 @@ export function Board() {
                 </div>
               )}
 
+              <LabelChips labels={t.labels} max={2} className="mb-2" />
               <div className="mb-2 flex items-center justify-between">
                 <span className={`text-xs font-medium ${priorityColor[t.priority]}`}>
                   {t.priority}
@@ -177,34 +184,6 @@ export function Board() {
                   {statusLabel[t.status]}
                 </span>
               )}
-                      <LabelChips labels={t.labels} max={2} className="mb-2" />
-                      <div className="mb-2 flex items-center justify-between">
-                        <span className={`text-xs font-medium ${priorityColor[t.priority]}`}>
-                          {t.priority}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-mute">{t.storyPoints} pt</span>
-                          {assignee && (
-                            <UserAvatar
-                              memberId={assignee.id}
-                              name={assignee.name}
-                              initials={assignee.initials}
-                              size="xs"
-                            />
-                          )}
-                        </div>
-                      </div>
-                      <select
-                        value={t.status}
-                        onChange={(e) => updateTaskStatus(t.id, e.target.value as TaskStatus)}
-                        className="w-full rounded border border-line bg-paper px-1.5 py-1 text-xs text-mute outline-none"
-                      >
-                        {columns.map((c) => (
-                          <option key={c.key} value={c.key}>
-                            {c.label}
-                          </option>
-                        ))}
-                      </select>
                     </div>
                   )
                 })}

@@ -269,8 +269,8 @@ export function NexusAI() {
   const isLastIndex = messages.length - 1
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-2 flex flex-wrap items-center gap-3 text-xs font-medium uppercase tracking-widest text-mute">
+    <div className="page nexus-ai-page">
+      <div className="nexus-ai-kicker mb-2 flex flex-wrap items-center gap-3 eyebrow">
         <span>Intelligence</span>
         {status && (
           <span
@@ -304,17 +304,17 @@ export function NexusAI() {
           <span className="normal-case tracking-normal text-mute">{reindexNote}</span>
         )}
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+      <h1 className="page-title nexus-ai-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">
         Nexus AI
       </h1>
-      <p className="mt-2 max-w-2xl text-sm text-mute">
+      <p className="nexus-ai-lede mt-2 max-w-2xl text-sm text-mute">
         Ask anything about your workspace. Answers are grounded in your permission-filtered Nexus
         knowledge — every project, sprint, task, wiki page and note in your company — together with
         live totals, and generated server-side.
       </p>
 
       {error && (
-        <div className="mt-4 flex items-start justify-between gap-3 border border-danger/40 bg-danger/5 p-3 text-sm text-danger">
+        <div className="nexus-ai-error mt-4 flex items-start justify-between gap-3 rounded-2xl border border-danger/40 bg-danger/5 p-3 text-sm text-danger">
           <span>{error}</span>
           <button onClick={() => setError('')} aria-label="Dismiss error">
             <X size={14} />
@@ -322,17 +322,17 @@ export function NexusAI() {
         </div>
       )}
 
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row">
+      <div className="nexus-ai-layout mt-8 flex flex-col gap-4 lg:flex-row">
         {/* Conversations */}
-        <div className="hidden w-56 shrink-0 flex-col border border-line bg-white lg:flex">
+        <div className="nexus-ai-history flex w-full shrink-0 flex-col panel lg:w-56">
           <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-            <span className="text-xs font-semibold uppercase tracking-widest text-mute">
+            <span className="panel-title">
               Chats
             </span>
             <button
               onClick={newChat}
               disabled={busy}
-              className="flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs text-ink hover:bg-paper disabled:opacity-50"
+              className="btn-quiet btn-sm"
             >
               <Plus size={12} /> New
             </button>
@@ -367,10 +367,10 @@ export function NexusAI() {
         </div>
 
         {/* Chat */}
-        <div className="flex min-w-0 flex-1 flex-col border border-line bg-white">
-          <div ref={scrollRef} className="flex h-[520px] flex-col gap-3 overflow-y-auto p-6">
+        <div className="nexus-ai-chat flex min-w-0 flex-1 flex-col panel">
+          <div ref={scrollRef} className="nexus-ai-messages flex h-[520px] flex-col gap-3 overflow-y-auto p-6">
             {messages.length === 0 && !streamText && (
-              <div className="mr-auto max-w-[85%] rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-ink">
+              <div className="nexus-ai-welcome mr-auto max-w-[85%] rounded-2xl border border-ink/10 bg-ink px-4 py-3 text-sm leading-relaxed text-white shadow-lift">
                 <div className="mb-1 flex items-center gap-1.5 font-medium">
                   <Sparkles size={14} /> Ask your Nexus workspace anything
                 </div>
@@ -383,14 +383,14 @@ export function NexusAI() {
               message.role === 'USER' ? (
                 <div
                   key={message.id}
-                  className="max-w-[85%] self-end rounded-lg bg-ink px-4 py-2.5 text-sm leading-relaxed text-white"
+                  className="max-w-[85%] self-end rounded-2xl bg-ink px-4 py-2.5 text-sm leading-relaxed text-white shadow-lift"
                 >
                   {message.content}
                 </div>
               ) : (
                 <div
                   key={message.id}
-                  className="mr-auto w-full max-w-[92%] border border-accent/40 bg-accent/10"
+                  className="mr-auto w-full max-w-[92%] overflow-hidden rounded-2xl border border-accent/50 bg-accent/10"
                 >
                   <div className="px-4 py-3">
                     <Markdown>{message.content}</Markdown>
@@ -430,7 +430,7 @@ export function NexusAI() {
                         {message.sources.map((source, sourceIndex) => (
                           <li
                             key={`${source.type}-${source.sourceId}`}
-                            className="border border-line bg-white px-2 py-0.5 text-[11px] text-ink"
+                            className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] text-ink"
                             title={source.updatedAt ? `Updated ${source.updatedAt}` : undefined}
                           >
                             [{sourceIndex + 1}] {sourceLabel(source)}: {source.title}
@@ -444,7 +444,7 @@ export function NexusAI() {
             )}
 
             {streamText !== null && (
-              <div className="mr-auto w-full max-w-[92%] border border-accent/40 bg-accent/10">
+              <div className="mr-auto w-full max-w-[92%] overflow-hidden rounded-2xl border border-accent/50 bg-accent/10">
                 <div className="px-4 py-3">
                   <Markdown>{streamText}</Markdown>
                 </div>
@@ -457,7 +457,7 @@ export function NexusAI() {
                       {streamSources.map((source, sourceIndex) => (
                         <li
                           key={`${source.type}-${source.sourceId}`}
-                          className="border border-line bg-white px-2 py-0.5 text-[11px] text-ink"
+                          className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] text-ink"
                         >
                           [{sourceIndex + 1}] {sourceLabel(source)}: {source.title}
                         </li>
@@ -469,20 +469,20 @@ export function NexusAI() {
             )}
 
             {busy && streamText === null && (
-              <div className="mr-auto rounded-lg border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-mute">
+              <div className="mr-auto rounded-2xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-mute">
                 Searching your Nexus knowledge…
               </div>
             )}
           </div>
 
-          <div className="border-t border-line p-4">
+          <div className="nexus-ai-composer border-t border-line p-4">
             <div className="mb-3 flex flex-wrap gap-2">
               {suggestedPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   onClick={() => void send(prompt)}
                   disabled={busy}
-                  className="rounded-full border border-line px-3 py-1 text-xs text-mute hover:bg-paper disabled:opacity-50"
+                  className="rounded-full border border-line bg-paper px-3 py-1 text-xs text-mute transition-colors hover:border-line-strong hover:bg-white disabled:opacity-50"
                 >
                   {prompt}
                 </button>
@@ -500,12 +500,12 @@ export function NexusAI() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about projects, documents, tasks, what changed..."
                 maxLength={2000}
-                className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                className="field"
               />
               <button
                 type="submit"
                 disabled={busy || input.trim().length === 0}
-                className="shrink-0 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+                className="shrink-0 btn-ink disabled:opacity-60"
               >
                 {busy ? 'Working…' : 'Send'}
               </button>
@@ -526,9 +526,9 @@ export function NexusAI() {
         </div>
 
         {/* Workspace pulse (preserves the Copilot side panels) */}
-        <div className="flex w-full shrink-0 flex-col gap-4 lg:w-72">
-          <div className="border border-line bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+        <div className="nexus-ai-pulse flex w-full shrink-0 flex-col gap-4 lg:w-72">
+          <div className="nexus-ai-pulse-card panel p-5">
+            <h2 className="mb-3 panel-title">
               Detected Risks
             </h2>
             {risks.length === 0 ? (
@@ -545,8 +545,8 @@ export function NexusAI() {
             )}
           </div>
 
-          <div className="border border-line bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+          <div className="nexus-ai-pulse-card nexus-ai-pulse-card--dark panel p-5">
+            <h2 className="mb-3 panel-title">
               Sprint Progress
             </h2>
             {!latestSprint ? (
@@ -579,8 +579,8 @@ export function NexusAI() {
             )}
           </div>
 
-          <div className="border border-line bg-white p-5">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+          <div className="nexus-ai-pulse-card panel p-5">
+            <h2 className="mb-3 panel-title">
               Team Capacity
             </h2>
             {teamLoad.length === 0 ? (

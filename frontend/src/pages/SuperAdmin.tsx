@@ -164,7 +164,7 @@ export function SuperAdmin() {
           </button>
         </div>
 
-        <nav aria-label="Platform administration views" className="mt-6 flex border-b border-line">
+        <nav aria-label="Platform administration views" className="tabs mt-6">
           {([
             ['companies', 'Companies', Building2],
             ['accounts', 'Accounts', Users],
@@ -174,14 +174,11 @@ export function SuperAdmin() {
               key={key}
               type="button"
               aria-current={view === key ? 'page' : undefined}
+              data-active={view === key}
               onClick={() => setView(key)}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm ${
-                view === key
-                  ? 'border-ink font-medium text-ink'
-                  : 'border-transparent text-mute hover:text-ink'
-              }`}
+              className="tab"
             >
-              <Icon size={16} />
+              <Icon size={15} strokeWidth={1.75} />
               {label}
             </button>
           ))}
@@ -200,7 +197,7 @@ export function SuperAdmin() {
             ) : companies.length === 0 ? (
               <p className="py-8 text-sm text-mute">No companies found.</p>
             ) : (
-              <div className="divide-y divide-line border-y border-line bg-white">
+              <div className="panel divide-y divide-line overflow-hidden">
                 {companies.map((company) => (
                   <article key={company.id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5">
                     <div className="min-w-0">
@@ -258,7 +255,7 @@ export function SuperAdmin() {
               <select
                 value={companyFilter}
                 onChange={(event) => setCompanyFilter(event.target.value)}
-                className="min-w-0 flex-1 rounded-md border border-line bg-white px-3 py-2 outline-none focus:border-ink"
+                className="field min-w-0 flex-1"
               >
                 <option value="">All companies</option>
                 {companies.map((company) => (
@@ -270,7 +267,7 @@ export function SuperAdmin() {
               <p role="status" className="py-8 text-sm text-mute">Loading accounts...</p>
             ) : (
               <div className="overflow-x-auto border-y border-line bg-white">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <table className="table min-w-[680px]">
                   <thead>
                     <tr className="border-b border-line text-xs uppercase text-mute">
                       <th className="px-4 py-3 font-medium">Account</th>
@@ -323,7 +320,7 @@ export function SuperAdmin() {
                   <input required type={type} maxLength={maxLength} value={contact[key]} onChange={(event) => setContact({ ...contact, [key]: event.target.value })} className="rounded-md border border-line px-3 py-2 outline-none focus:border-ink" />
                 </label>
               ))}
-              <button type="submit" disabled={working} className="flex items-center justify-center gap-2 justify-self-start rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-50 sm:col-span-2">
+              <button type="submit" disabled={working} className="flex items-center justify-center gap-2 justify-self-start btn-ink disabled:opacity-50 sm:col-span-2">
                 <Building2 size={16} />
                 {working ? 'Creating...' : 'Create company'}
               </button>

@@ -26,7 +26,7 @@ export function NewTeamModal({ open, onClose }: { open: boolean; onClose: () => 
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
             placeholder="Platform Engineering"
           />
         </div>
@@ -34,13 +34,13 @@ export function NewTeamModal({ open, onClose }: { open: boolean; onClose: () => 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+            className="btn-quiet px-4 py-2 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             Create Team
           </button>

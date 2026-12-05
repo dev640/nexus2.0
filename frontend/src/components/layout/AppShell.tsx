@@ -7,6 +7,16 @@ import { AlertToasts } from './AlertToasts'
 import { useDeviceAlerts } from '../../hooks/useDeviceAlerts'
 import { setAlertNavigator } from '../../lib/deviceAlerts'
 import { useAppStore } from '../../store/useAppStore'
+import { adminNavItem } from './navIcons'
+import { primaryNav, secondaryNav } from '../../lib/nav'
+
+/** The label of the page currently on screen, for the workspace top bar. */
+function pageLabel(pathname: string): string {
+  if (pathname === '/') return 'Home'
+  const all = [...primaryNav, ...secondaryNav, adminNavItem]
+  const match = all.find((item) => item.path !== '/' && pathname.startsWith(item.path))
+  return match?.label ?? 'Home'
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   // Mounted here rather than on a page: an alert about a task, a wiki page or a
@@ -33,14 +43,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [mobileNavOpen])
 
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+
   return (
     <div className="flex h-screen w-full flex-col bg-paper lg:flex-row">
-      <header className="flex shrink-0 items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
+      <header className="flex shrink-0 items-center justify-between border-b border-line bg-white/85 px-4 py-3 backdrop-blur-md lg:hidden">
         <img src="/logo-wordmark.png" alt="Nexus" className="h-7 w-auto" />
         <button
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open menu"
-          className="rounded-md border border-line p-2 text-ink hover:bg-paper"
+          className="rounded-lg border border-line p-2 text-ink transition-colors hover:bg-paper"
         >
           <Menu size={18} strokeWidth={1.5} />
         </button>
@@ -49,6 +65,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
 
       <main key={location.pathname} className="animate-page-in flex-1 overflow-y-auto">
+        <div className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b border-line/70 bg-paper/85 px-8 py-3 backdrop-blur-md lg:flex">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-display text-[15px] tracking-tight text-mute">Nexus</span>
+            <span className="text-line-strong">/</span>
+            <span className="font-medium text-ink">{pageLabel(location.pathname)}</span>
+          </div>
+          <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-mute">
+            {today}
+          </span>
+        </div>
+
         {syncError && (
           <div className="flex items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
             <TriangleAlert size={14} strokeWidth={1.5} />

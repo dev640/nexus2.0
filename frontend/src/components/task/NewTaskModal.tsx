@@ -99,7 +99,7 @@ export function NewTaskModal({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
             placeholder="Integrate payment API"
           />
         </div>
@@ -111,7 +111,7 @@ export function NewTaskModal({
           <select
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -128,7 +128,7 @@ export function NewTaskModal({
           <select
             value={sprintId}
             onChange={(e) => setSprintId(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           >
             <option value="">Backlog (no sprint)</option>
             {projectSprints.map((s) => (
@@ -147,7 +147,7 @@ export function NewTaskModal({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             >
               {statuses.map((s) => (
                 <option key={s} value={s}>
@@ -163,7 +163,7 @@ export function NewTaskModal({
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             >
               {priorities.map((p) => (
                 <option key={p} value={p}>
@@ -184,7 +184,7 @@ export function NewTaskModal({
               min={0}
               value={storyPoints}
               onChange={(e) => setStoryPoints(Number(e.target.value))}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
           <div>
@@ -195,7 +195,7 @@ export function NewTaskModal({
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value)}
               disabled={!canAssign}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink disabled:bg-paper disabled:text-mute"
+              className="field disabled:bg-paper disabled:text-mute"
             >
               <option value="">Unassigned</option>
               {members.map((m) => (
@@ -215,13 +215,13 @@ export function NewTaskModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+            className="btn-quiet px-4 py-2 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             Create Task
           </button>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PageHeader, Tabs } from '../components/ui/surface'
 import {
   apiListAdminAccounts,
   apiListAdminCompanies,
@@ -120,34 +121,24 @@ export function Audit() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">
-        Administration
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-        Audit
-      </h1>
-      <p className="mt-3 max-w-2xl text-base text-mute">
-        Platform administration audit trail and account management
-      </p>
+    <div className="page">
+      <PageHeader
+        eyebrow="Administration"
+        title="Audit"
+        description="Platform administration audit trail and account management."
+      />
 
-      <nav aria-label="Audit views" className="mt-6 flex border-b border-line">
-        {['audit-log', 'password-resets', 'companies', 'accounts'].map((v, i) => (
-          <button
-            key={v}
-            type="button"
-            aria-current={view === v ? 'page' : undefined}
-            onClick={() => handleViewChange(v as View)}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm ${
-              view === v
-                ? 'border-ink font-medium text-ink'
-                : 'border-transparent text-mute hover:text-ink'
-            }`}
-          >
-            {['Audit Log', 'Password Resets', 'Companies', 'Accounts'][i]}
-          </button>
-        ))}
-      </nav>
+      <Tabs<View>
+        label="Audit views"
+        value={view}
+        onChange={handleViewChange}
+        items={[
+          { value: 'audit-log', label: 'Audit log' },
+          { value: 'password-resets', label: 'Password resets' },
+          { value: 'companies', label: 'Companies' },
+          { value: 'accounts', label: 'Accounts' },
+        ]}
+      />
 
       {error && (
         <p role="alert" className="mt-5 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -160,8 +151,8 @@ export function Audit() {
           {auditEntries.length === 0 ? (
             <p role="status" className="py-8 text-sm text-mute">No audit entries found.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[800px] border-collapse text-sm">
+            <div className="panel overflow-x-auto">
+              <table className="table min-w-[800px]">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase text-mute">
                     <th className="px-4 py-3 font-medium">ID</th>
@@ -220,8 +211,8 @@ export function Audit() {
           {resetRequests.length === 0 ? (
             <p role="status" className="py-8 text-sm text-mute">No open password reset requests.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] border-collapse text-sm">
+            <div className="panel overflow-x-auto">
+              <table className="table min-w-[600px]">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase text-mute">
                     <th className="px-4 py-3 font-medium">ID</th>
@@ -276,7 +267,7 @@ export function Audit() {
           ) : companies.length === 0 ? (
             <p className="py-8 text-sm text-mute">No companies found.</p>
           ) : (
-            <div className="divide-y divide-line border-y border-line bg-white">
+            <div className="panel divide-y divide-line overflow-hidden">
               {companies.map((company) => (
                 <article key={company.id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5">
                   <div className="min-w-0">
@@ -305,7 +296,7 @@ export function Audit() {
             <select
               value={companyFilter}
               onChange={(event) => setCompanyFilter(event.target.value)}
-              className="min-w-0 flex-1 rounded-md border border-line bg-white px-3 py-2 outline-none focus:border-ink"
+              className="field min-w-0 flex-1"
             >
               <option value="">All companies</option>
               {companies.map((company) => (
@@ -318,8 +309,8 @@ export function Audit() {
           {loading ? (
             <p role="status" className="py-8 text-sm text-mute">Loading accounts...</p>
           ) : (
-            <div className="overflow-x-auto border-y border-line bg-white">
-              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <div className="panel overflow-x-auto">
+              <table className="table min-w-[680px]">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase text-mute">
                     <th className="px-4 py-3 font-medium">Account</th>

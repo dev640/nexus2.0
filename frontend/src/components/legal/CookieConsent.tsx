@@ -28,7 +28,7 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Analytics consent"
-      className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-2xl rounded-lg border border-line bg-white p-4 shadow-[0_20px_50px_-20px_rgba(17,17,17,0.35)] sm:flex sm:items-center sm:gap-5 sm:p-5"
+      className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-2xl rounded-lg panel p-4 shadow-[0_20px_50px_-20px_rgba(17,17,17,0.35)] sm:flex sm:items-center sm:gap-5 sm:p-5"
     >
       <p className="text-sm leading-relaxed text-ink/80">
         We keep only what is needed to sign you in. Analytics, if you allow it, is cookieless and

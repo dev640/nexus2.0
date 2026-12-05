@@ -89,9 +89,9 @@ export function Whiteboard() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">Collaboration</div>
+        <div className="eyebrow">Collaboration</div>
         <div className="flex items-center gap-3">
           <span
             className={`flex items-center gap-1.5 text-xs ${live ? 'text-success' : 'text-mute'}`}
@@ -120,7 +120,7 @@ export function Whiteboard() {
           )}
         </div>
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">
         Whiteboard
       </h1>
 

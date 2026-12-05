@@ -10,7 +10,7 @@ const priorities: TaskPriority[] = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
 
 const fieldLabel = 'mb-1 block text-xs font-medium uppercase tracking-wide text-mute'
 const field =
-  'w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink'
+  'field'
 
 export function EditTaskModal({
   taskId,
@@ -296,7 +296,7 @@ export function EditTaskModal({
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(false)}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+                className="btn-quiet px-4 py-2 text-sm"
               >
                 Cancel
               </button>
@@ -313,14 +313,14 @@ export function EditTaskModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+                className="btn-quiet px-4 py-2 text-sm"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+                className="btn-ink disabled:opacity-60"
               >
                 {saving ? 'Saving…' : 'Save changes'}
               </button>

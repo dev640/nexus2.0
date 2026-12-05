@@ -102,7 +102,7 @@ export function EditSprintModal({ sprintId, onClose }: Props) {
             autoFocus
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -114,7 +114,7 @@ export function EditSprintModal({ sprintId, onClose }: Props) {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
           <div>
@@ -125,7 +125,7 @@ export function EditSprintModal({ sprintId, onClose }: Props) {
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
         </div>
@@ -139,7 +139,7 @@ export function EditSprintModal({ sprintId, onClose }: Props) {
               min={0}
               value={committedPoints}
               onChange={(e) => setCommittedPoints(e.target.value)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
           <div>
@@ -149,7 +149,7 @@ export function EditSprintModal({ sprintId, onClose }: Props) {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as ApiSprintStatus)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             >
               {statuses.map((s) => (
                 <option key={s} value={s}>
@@ -199,14 +199,14 @@ export function EditSprintModal({ sprintId, onClose }: Props) {
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+                className="btn-quiet px-4 py-2 text-sm"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+                className="btn-ink"
               >
                 {busy ? 'Saving…' : 'Save Changes'}
               </button>

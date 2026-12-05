@@ -25,15 +25,15 @@ export function Backlog() {
   const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="mb-1 flex items-center justify-between">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">
+        <div className="eyebrow">
           Delivery
         </div>
         {canManage ? (
           <button
             onClick={() => setModalOpen(true)}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             + New Task
           </button>
@@ -46,9 +46,9 @@ export function Backlog() {
           </span>
         )}
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Backlog</h1>
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Backlog</h1>
 
-      <div className="mt-10 overflow-x-auto border border-line bg-white">
+      <div className="mt-10 overflow-x-auto panel">
         <div className="min-w-[720px] grid grid-cols-[100px_1fr_120px_100px_100px_140px_80px] border-b border-line bg-paper px-4 py-2 text-xs font-semibold uppercase tracking-wide text-mute">
           <span>ID</span>
           <span>Title</span>

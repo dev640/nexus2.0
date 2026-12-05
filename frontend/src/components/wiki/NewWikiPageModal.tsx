@@ -44,7 +44,7 @@ export function NewWikiPageModal({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
             placeholder="Deployment Runbook"
           />
         </div>
@@ -56,7 +56,7 @@ export function NewWikiPageModal({
           <select
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           >
             <option value="">General</option>
             {projects.map((p) => (
@@ -72,13 +72,13 @@ export function NewWikiPageModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+            className="btn-quiet px-4 py-2 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             Create Page
           </button>

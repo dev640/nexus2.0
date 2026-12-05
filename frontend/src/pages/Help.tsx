@@ -41,13 +41,13 @@ export function Help() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-2 text-xs font-medium uppercase tracking-widest text-mute">Support</div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Help</h1>
+    <div className="page">
+      <div className="eyebrow">Support</div>
+      <h1 className="page-title mt-2 text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Help</h1>
 
-      <div className="mt-10 flex flex-col gap-6 lg:flex-row">
-        <div className="min-w-0 flex-1 border border-line bg-white p-6 sm:p-8">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+      <div className="mt-8 flex flex-col gap-6 lg:flex-row">
+        <div className="min-w-0 flex-1 panel p-6 sm:p-8">
+          <h2 className="mb-4 panel-title">
             Frequently Asked Questions
           </h2>
           <div className="flex flex-col divide-y divide-line">
@@ -69,8 +69,8 @@ export function Help() {
           </div>
         </div>
 
-        <div className="w-full shrink-0 border border-line bg-white p-6 lg:w-72">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <div className="w-full shrink-0 panel p-6 lg:w-72">
+          <h2 className="mb-4 panel-title">
             Contact
           </h2>
           <div className="flex flex-col gap-4">

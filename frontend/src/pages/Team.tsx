@@ -17,23 +17,23 @@ export function Team() {
   const [modalOpen, setModalOpen] = useState(false)
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="mb-1 flex items-center justify-between">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">
+        <div className="eyebrow">
           Organization
         </div>
         <button
           onClick={() => setModalOpen(true)}
-          className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+          className="btn-ink"
         >
           + New Team
         </button>
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Team</h1>
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Team</h1>
 
-      <div className="mt-12 flex flex-col gap-6">
+      <div className="mt-8 flex flex-col gap-6">
         {teams.length === 0 && (
-          <div className="border border-line bg-white p-8 text-sm text-mute">
+          <div className="panel p-8 text-sm text-mute">
             No teams yet. Create one to start assigning members and projects.
           </div>
         )}
@@ -52,7 +52,7 @@ export function Team() {
             : 0
 
           return (
-            <div key={team.id} className="border border-line bg-white p-4 sm:p-6 lg:p-8">
+            <div key={team.id} className="panel p-4 sm:p-6 lg:p-8">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{team.name}</h2>
@@ -78,7 +78,7 @@ export function Team() {
 
               <div className="mt-6 grid grid-cols-1 gap-6 border-t border-line pt-6 sm:grid-cols-2 sm:gap-8">
                 <div>
-                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+                  <h3 className="mb-3 panel-title">
                     Members
                   </h3>
                   <div className="flex flex-col gap-2">
@@ -109,7 +109,7 @@ export function Team() {
                     <select
                       value=""
                       onChange={(e) => e.target.value && addMemberToTeam(team.id, e.target.value)}
-                      className="mt-3 w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                      className="mt-3 field"
                     >
                       <option value="">+ Add member</option>
                       {availableMembers.map((m) => (
@@ -122,7 +122,7 @@ export function Team() {
                 </div>
 
                 <div>
-                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+                  <h3 className="mb-3 panel-title">
                     Assigned Projects
                   </h3>
                   <div className="flex flex-col gap-2">
@@ -146,7 +146,7 @@ export function Team() {
                     <select
                       value=""
                       onChange={(e) => e.target.value && assignProjectToTeam(team.id, e.target.value)}
-                      className="mt-3 w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                      className="mt-3 field"
                     >
                       <option value="">+ Assign project</option>
                       {availableProjects.map((p) => (

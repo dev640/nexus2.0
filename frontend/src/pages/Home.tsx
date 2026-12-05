@@ -225,14 +225,12 @@ export function Home() {
   const focusRows = [...myFocus, ...myBlocked.filter((t) => !isInFlight(t))]
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-widest text-mute">
-        <span>Overview</span>
-        <span className="rounded-full border border-line px-2 py-0.5 text-[10px] font-semibold text-ink/70">
-          {userRole}
-        </span>
+    <div className="page home-page">
+      <div className="home-kicker flex flex-wrap items-center gap-3">
+        <span className="eyebrow">Overview</span>
+        <span className="chip">{userRole}</span>
       </div>
-      <h1 className="text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
+      <h1 className="page-title home-hero-title mt-2 text-[2.6rem] sm:text-6xl lg:text-[4.15rem]">
         {greeting}
         {name ? (
           <>
@@ -243,25 +241,43 @@ export function Home() {
           '.'
         )}
       </h1>
-      <p className="mt-3 text-base text-mute">
+      <p className="home-hero-lede mt-4 max-w-2xl text-[15px] leading-relaxed text-mute">
         {isManager
           ? 'Here is where the workspace stands and what needs your attention.'
           : 'Here is what needs your attention.'}
       </p>
 
+      <dl className="home-stat-grid mt-9 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+        {[
+          { label: 'Open tasks', value: myOpen.length },
+          { label: 'In review', value: myTasks.filter((t) => t.status === 'IN_REVIEW').length },
+          { label: 'Blocked', value: myBlocked.length },
+          { label: 'Sprint complete', value: `${sprintPct}%` },
+        ].map((stat) => (
+          <div key={stat.label} className="home-stat-card bg-white px-5 py-4">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute">
+              {stat.label}
+            </dt>
+            <dd className="mt-1.5 font-display text-3xl font-medium tracking-tight text-ink">
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
       {/* A VIEWER can read every page and is refused every write, so the page
           says so up front instead of showing controls that would 403. */}
       {!canWrite && (
-        <div className="mt-6 border border-line bg-white p-4 text-sm text-mute">
+        <div className="home-notice mt-6 panel p-4 text-sm text-mute">
           <span className="font-medium text-ink">Read-only access.</span> You can browse the whole
           workspace, but creating and editing is disabled for the VIEWER role.
         </div>
       )}
 
-      <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-        <section className="col-span-2 border border-line bg-white p-6">
+      <div className="home-primary-grid mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+        <section className="home-focus-card col-span-2 panel p-6">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-mute">
+            <h2 className="panel-title">
               Your Focus
             </h2>
             {currentUser && (
@@ -291,7 +307,7 @@ export function Home() {
           </Link>
         </section>
 
-        <section className="border border-line bg-ink p-6 text-white">
+        <section className="home-sprint-card rounded-[28px] border-0 bg-ink p-6 text-white shadow-pop">
           <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-white/50">
             Sprint Health
           </h2>
@@ -331,8 +347,8 @@ export function Home() {
         </section>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-        <section className="col-span-2 border border-accent/40 bg-accent/10 p-6">
+      <div className="home-brief-grid mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+        <section className="home-brief-card col-span-2 rounded-[28px] border border-accent/40 bg-accent/10 p-6 shadow-panel">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink/60">
             Your Brief
           </h2>
@@ -350,8 +366,8 @@ export function Home() {
           </Link>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="home-panel panel p-6">
+          <h2 className="mb-4 panel-title">
             Your Inbox
           </h2>
           <div className="flex flex-col gap-3 text-sm">
@@ -377,13 +393,13 @@ export function Home() {
         </section>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+      <div className="home-secondary-grid mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
         {/* Team load and every task's priority are what a manager opens the
             overview for; for everyone else the same space answers "what have I
             been touching" and "what of mine is urgent". */}
         {isManager ? (
-          <section className="col-span-2 border border-line bg-white p-6">
-            <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+          <section className="home-panel col-span-2 panel p-6">
+            <h2 className="mb-1 panel-title">
               Team Load
             </h2>
             <p className="mb-4 text-xs text-mute">
@@ -414,8 +430,8 @@ export function Home() {
             )}
           </section>
         ) : (
-          <section className="col-span-2 border border-line bg-white p-6">
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+          <section className="home-panel col-span-2 panel p-6">
+            <h2 className="mb-4 panel-title">
               Your Recent Activity
             </h2>
             {myActivity.length === 0 ? (
@@ -436,8 +452,8 @@ export function Home() {
           </section>
         )}
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="home-panel panel p-6">
+          <h2 className="mb-4 panel-title">
             {isManager ? 'Workspace Priority' : 'Your Priority'}
           </h2>
           {priorityRows.length === 0 ? (
@@ -463,9 +479,9 @@ export function Home() {
       </div>
 
       {isManager && (
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-          <section className="col-span-2 border border-line bg-white p-6">
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <div className="home-secondary-grid mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+          <section className="home-panel col-span-2 panel p-6">
+            <h2 className="mb-4 panel-title">
               Workspace Activity
             </h2>
             {workspaceActivity.length === 0 ? (
@@ -485,8 +501,8 @@ export function Home() {
             )}
           </section>
 
-          <section className="border border-line bg-white p-6">
-            <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+          <section className="home-panel panel p-6">
+            <h2 className="mb-1 panel-title">
               {isAdmin ? 'Admin' : 'Team'}
             </h2>
             <p className="mb-4 text-sm text-mute">

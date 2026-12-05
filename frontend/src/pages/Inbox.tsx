@@ -82,31 +82,34 @@ export function Inbox() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">
+          <div className="mb-1 eyebrow">
             Notifications
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Inbox</h1>
+          <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Inbox</h1>
         </div>
         <button
           onClick={() => setCompose({ recipientId: '', subject: '' })}
-          className="shrink-0 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+          className="shrink-0 btn-ink"
         >
           + New message
         </button>
       </div>
 
-      <div className="mt-6 flex gap-1 border-b border-line">
+      <div className="tabs mt-6">
         <button
+          data-active={view === 'NOTIFICATIONS'}
           onClick={() => setView('NOTIFICATIONS')}
-          className={`px-4 py-2 text-sm font-medium ${
-            view === 'NOTIFICATIONS' ? 'border-b-2 border-ink text-ink' : 'text-mute hover:text-ink'
-          }`}
+          className="tab"
         >
           Notifications
-          {unreadCount > 0 && <span className="ml-2 text-xs text-mute">{unreadCount}</span>}
+          {unreadCount > 0 && (
+            <span className="rounded-full bg-ink/5 px-1.5 py-0.5 text-[10px] font-semibold leading-none">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
         </button>
         <button
           onClick={() => {
@@ -115,12 +118,15 @@ export function Inbox() {
             // refresh rather than relying on the load done at sign-in.
             void loadMessages()
           }}
-          className={`px-4 py-2 text-sm font-medium ${
-            view === 'MAIL' ? 'border-b-2 border-ink text-ink' : 'text-mute hover:text-ink'
-          }`}
+          data-active={view === 'MAIL'}
+          className="tab"
         >
           Mail
-          {unreadMail > 0 && <span className="ml-2 text-xs text-mute">{unreadMail}</span>}
+          {unreadMail > 0 && (
+            <span className="rounded-full bg-ink/5 px-1.5 py-0.5 text-[10px] font-semibold leading-none">
+              {unreadMail > 99 ? '99+' : unreadMail}
+            </span>
+          )}
         </button>
       </div>
 
@@ -138,23 +144,20 @@ export function Inbox() {
             )}
           </div>
 
-          <div className="mt-4 flex gap-1 overflow-x-auto border-b border-line">
+          <div className="tabs mt-4 max-w-full overflow-x-auto">
             {tabs.map((t) => (
               <button
                 key={t.key}
+                data-active={tab === t.key}
                 onClick={() => setTab(t.key)}
-                className={`shrink-0 px-4 py-2 text-sm font-medium ${
-                  tab === t.key
-                    ? 'border-b-2 border-ink text-ink'
-                    : 'text-mute hover:text-ink'
-                }`}
+                className="tab shrink-0"
               >
                 {t.label}
               </button>
             ))}
           </div>
 
-          <div className="mt-4 border border-line bg-white">
+          <div className="mt-4 panel">
             {visible.length === 0 && (
               <div className="p-8 text-sm text-mute">Nothing here.</div>
             )}
@@ -204,14 +207,13 @@ export function Inbox() {
         </>
       ) : (
         <>
-          <div className="mt-4 flex gap-1">
+          <div className="tabs mt-4">
             {(['received', 'sent'] as Box[]).map((b) => (
               <button
                 key={b}
+                data-active={box === b}
                 onClick={() => setBox(b)}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                  box === b ? 'bg-ink text-white' : 'border border-line text-mute hover:text-ink'
-                }`}
+                className="tab"
               >
                 {b === 'received' ? 'Received' : 'Sent'}
                 {b === 'received' && unreadMail > 0 && (
@@ -223,7 +225,7 @@ export function Inbox() {
             ))}
           </div>
 
-          <div className="mt-4 border border-line bg-white">
+          <div className="mt-4 panel">
             {mail.length === 0 && (
               <div className="p-8 text-sm text-mute">
                 {box === 'received'

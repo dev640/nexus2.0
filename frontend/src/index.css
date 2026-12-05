@@ -485,6 +485,200 @@ select {
   .nav-shell {
     @apply flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors;
   }
+
+  /* --------------------------------------------------- overview redesign */
+  .home-page {
+    --overview-radius: 28px;
+  }
+
+  .home-page .home-kicker,
+  .nexus-ai-page .nexus-ai-kicker {
+    align-items: center;
+  }
+
+  .home-page .home-hero-title {
+    max-width: 11ch;
+    font-size: clamp(3.25rem, 7vw, 6.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.075em;
+  }
+
+  .home-page .home-hero-lede,
+  .nexus-ai-page .nexus-ai-lede {
+    font-size: 1rem;
+  }
+
+  .home-page .home-stat-grid {
+    gap: 0.75rem;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .home-page .home-stat-card {
+    min-height: 6.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .home-page .home-stat-card dd {
+    font-size: 2.55rem;
+  }
+
+  .home-page .home-notice {
+    border-radius: 18px;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .home-page .home-focus-card,
+  .home-page .home-panel {
+    border-radius: var(--overview-radius);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .home-page .home-focus-card {
+    min-height: 22rem;
+  }
+
+  .home-page .home-sprint-card {
+    min-height: 22rem;
+  }
+
+  .home-page .home-brief-card {
+    min-height: 13rem;
+  }
+
+  .home-page .home-sprint-card h2,
+  .home-page .home-brief-card h2 {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .home-page .home-sprint-card > div {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* -------------------------------------------------------- AI workspace */
+  .nexus-ai-page {
+    --ai-radius: 28px;
+  }
+
+  .nexus-ai-page .nexus-ai-title {
+    font-size: clamp(3rem, 6vw, 5.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.075em;
+  }
+
+  .nexus-ai-page .nexus-ai-error {
+    box-shadow: var(--shadow-panel);
+  }
+
+  .nexus-ai-layout {
+    align-items: stretch;
+  }
+
+  .nexus-ai-history,
+  .nexus-ai-chat,
+  .nexus-ai-pulse-card {
+    border-radius: var(--ai-radius);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .nexus-ai-history {
+    overflow: hidden;
+    background: rgb(255 255 255 / 82%);
+  }
+
+  .nexus-ai-history > div:first-child {
+    min-height: 4.5rem;
+    padding: 1.25rem 1.1rem;
+  }
+
+  .nexus-ai-history > div:last-child {
+    padding: 0.75rem;
+  }
+
+  .nexus-ai-chat {
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .nexus-ai-messages {
+    min-height: 32.5rem;
+    background:
+      radial-gradient(circle at 92% 6%, rgb(255 245 70 / 24%), transparent 22rem),
+      linear-gradient(180deg, #ffffff 0%, #fdfbf8 100%);
+  }
+
+  .nexus-ai-welcome {
+    max-width: min(34rem, 85%);
+  }
+
+  .nexus-ai-composer {
+    background: #fff;
+  }
+
+  .nexus-ai-pulse {
+    min-width: 0;
+  }
+
+  .nexus-ai-pulse-card--dark {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .nexus-ai-pulse-card--dark .panel-title,
+  .nexus-ai-pulse-card--dark .text-mute {
+    color: rgb(255 255 255 / 62%);
+  }
+
+  .nexus-ai-pulse-card--dark .panel-title::before {
+    background: var(--color-accent);
+  }
+
+  .nexus-ai-pulse-card--dark .text-ink {
+    color: #fff;
+  }
+
+  @media (max-width: 1023px) {
+    .home-page .home-hero-title,
+    .nexus-ai-page .nexus-ai-title {
+      max-width: none;
+    }
+
+    .nexus-ai-history {
+      display: flex;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .home-page .home-hero-title {
+      font-size: clamp(3rem, 16vw, 4.5rem);
+    }
+
+    .home-page .home-stat-card {
+      min-height: 6rem;
+      padding: 1rem;
+    }
+
+    .home-page .home-stat-card dd {
+      font-size: 2rem;
+    }
+
+    .nexus-ai-page .nexus-ai-title {
+      font-size: clamp(3rem, 16vw, 4.5rem);
+    }
+
+    .nexus-ai-messages {
+      min-height: 28rem;
+      padding: 1rem;
+    }
+  }
 }
 
 @keyframes marquee {

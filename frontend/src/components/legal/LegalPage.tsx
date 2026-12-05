@@ -30,7 +30,7 @@ export function LegalPage({
       </header>
 
       <main className="mx-auto max-w-3xl px-6 py-12">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
+        <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">{title}</h1>
         <p className="mt-3 text-sm text-mute">Last updated {updated}</p>
         <div className="mt-10 flex flex-col gap-9">{children}</div>
       </main>

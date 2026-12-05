@@ -144,19 +144,17 @@ export function Admin() {
   const selfMemberId = currentUser?.id != null ? `u-${currentUser.id}` : null
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">
-        Administration
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+    <div className="page">
+      <div className="eyebrow">Administration</div>
+      <h1 className="page-title mt-2 text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">
         Admin
       </h1>
-      <p className="mt-3 max-w-2xl text-base text-mute">
+      <p className="page-lede">
         Create accounts, manage what people can do, and issue passwords. There is no
         public signup — everyone enters through here.
       </p>
 
-      <div className="mt-10 flex max-w-2xl flex-col gap-8">
+      <div className="mt-8 flex max-w-3xl flex-col gap-6">
         {error && (
           <p className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
@@ -164,8 +162,8 @@ export function Admin() {
         )}
 
         {/* ---------------------------------------------- create an account */}
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Create an account
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -182,7 +180,7 @@ export function Admin() {
                   required
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                  className="field"
                   placeholder="Ada Lovelace"
                 />
               </div>
@@ -195,7 +193,7 @@ export function Admin() {
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                  className="field"
                   placeholder="ada@nexus.com"
                 />
               </div>
@@ -208,7 +206,7 @@ export function Admin() {
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as ApiUserRole)}
-                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                  className="field"
                 >
                   {assignableRoles.map((r) => (
                     <option key={r} value={r}>
@@ -225,7 +223,7 @@ export function Admin() {
                   value={newDesignation}
                   onChange={(e) => setNewDesignation(e.target.value)}
                   maxLength={100}
-                  className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                  className="field"
                   placeholder="Backend Engineer"
                 />
               </div>
@@ -233,7 +231,7 @@ export function Admin() {
             <button
               type="submit"
               disabled={creating}
-              className="self-start rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+              className="self-start btn-ink disabled:opacity-60"
             >
               {creating ? 'Creating…' : 'Create account'}
             </button>
@@ -253,8 +251,8 @@ export function Admin() {
         </section>
 
         {/* -------------------------------------------- password reset queue */}
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Password requests
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -283,7 +281,7 @@ export function Admin() {
                       type="button"
                       onClick={() => void handleResolve(r.id)}
                       disabled={busyRequest === r.id}
-                      className="rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-black disabled:opacity-60"
+                      className="btn-ink px-3 py-1.5 text-xs"
                     >
                       {busyRequest === r.id ? 'Working…' : 'Generate new password'}
                     </button>
@@ -313,8 +311,8 @@ export function Admin() {
         </section>
 
         {/* --------------------------------------------------------- roles */}
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-1 panel-title">
             Access
           </h2>
           <p className="mb-4 text-sm text-mute">
@@ -349,7 +347,7 @@ export function Admin() {
                       <button
                         onClick={() => setConfirmRemoveId(null)}
                         disabled={pendingId === m.id}
-                        className="rounded-md border border-line px-2 py-1 text-xs hover:bg-paper"
+                        className="btn-quiet btn-sm"
                       >
                         Cancel
                       </button>
@@ -379,7 +377,7 @@ export function Admin() {
                         value={m.role}
                         disabled={pendingId === m.id}
                         onChange={(e) => void handleRoleChange(m.id, e.target.value as ApiUserRole)}
-                        className="rounded-md border border-line px-2 py-1 text-xs outline-none focus:border-ink disabled:opacity-50"
+                        className="field w-auto px-2 py-1 text-xs disabled:opacity-50"
                         aria-label={`Role for ${m.name}`}
                       >
                         {assignableRoles.map((r) => (

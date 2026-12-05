@@ -86,9 +86,9 @@ export function MyWork() {
   const urgentCount = myTasks.filter((t) => t.priority === 'URGENT' && t.status !== 'DONE').length
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">Personal</div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">My Work</h1>
+    <div className="page">
+      <div className="mb-1 eyebrow">Personal</div>
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">My Work</h1>
 
       {!currentUser ? (
         <p className="mt-8 text-sm text-mute">Sign in to see the work assigned to you.</p>
@@ -120,9 +120,9 @@ export function MyWork() {
             {buckets.map((bucket) => {
               const rows = myTasks.filter((t) => bucket.match(t.status))
               return (
-                <section key={bucket.key} className="border border-line bg-white p-6">
+                <section key={bucket.key} className="panel p-6">
                   <div className="mb-2 flex items-center justify-between">
-                    <h2 className="text-xs font-semibold uppercase tracking-widest text-mute">
+                    <h2 className="panel-title">
                       {bucket.title}
                     </h2>
                     <span className="text-xs text-mute">{rows.length}</span>

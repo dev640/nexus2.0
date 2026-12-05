@@ -97,7 +97,7 @@ export function ChangePasswordForm({
           onChange={(e) => setCurrent(e.target.value)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'change-password-error' : undefined}
-          className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+          className="field"
         />
       </div>
       <div>
@@ -117,7 +117,7 @@ export function ChangePasswordForm({
           onChange={(e) => setNext(e.target.value)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'change-password-error' : undefined}
-          className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+          className="field"
         />
         <p className="mt-1 text-xs text-mute">At least {MIN_LENGTH} characters.</p>
       </div>
@@ -138,7 +138,7 @@ export function ChangePasswordForm({
           onChange={(e) => setConfirm(e.target.value)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'change-password-error' : undefined}
-          className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+          className="field"
         />
       </div>
       {error && (
@@ -149,7 +149,7 @@ export function ChangePasswordForm({
       <MagneticButton
         type="submit"
         disabled={busy}
-        className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+        className="btn-ink disabled:opacity-60"
       >
         {busy ? 'Please wait…' : submitLabel}
       </MagneticButton>

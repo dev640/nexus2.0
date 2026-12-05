@@ -48,7 +48,7 @@ export function NewSprintModal({
           <select
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -66,7 +66,7 @@ export function NewSprintModal({
             autoFocus
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
             placeholder="Launch the billing foundation."
           />
         </div>
@@ -80,7 +80,7 @@ export function NewSprintModal({
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
           <div>
@@ -91,7 +91,7 @@ export function NewSprintModal({
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
         </div>
@@ -105,7 +105,7 @@ export function NewSprintModal({
             min={0}
             value={committedPoints}
             onChange={(e) => setCommittedPoints(Number(e.target.value))}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           />
         </div>
 
@@ -114,13 +114,13 @@ export function NewSprintModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+            className="btn-quiet px-4 py-2 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             Create Sprint
           </button>

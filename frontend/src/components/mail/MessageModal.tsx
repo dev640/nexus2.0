@@ -81,7 +81,7 @@ export function MessageModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             Close
           </button>

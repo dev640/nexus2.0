@@ -42,7 +42,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
             placeholder="AI Commerce Platform"
           />
         </div>
@@ -54,7 +54,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
             placeholder="What are you building?"
           />
         </div>
@@ -65,7 +65,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           <select
             value={teamId}
             onChange={(e) => setTeamId(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           >
             <option value="">No team</option>
             {teams.map((t) => (
@@ -80,13 +80,13 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+            className="btn-quiet px-4 py-2 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             Create Project
           </button>

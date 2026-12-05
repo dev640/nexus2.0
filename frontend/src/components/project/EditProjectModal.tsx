@@ -75,7 +75,7 @@ export function EditProjectModal({ projectId, onClose }: Props) {
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           />
         </div>
         <div>
@@ -86,7 +86,7 @@ export function EditProjectModal({ projectId, onClose }: Props) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           />
         </div>
         <div>
@@ -96,7 +96,7 @@ export function EditProjectModal({ projectId, onClose }: Props) {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as ApiProjectStatus)}
-            className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+            className="field"
           >
             {statuses.map((s) => (
               <option key={s} value={s}>
@@ -142,14 +142,14 @@ export function EditProjectModal({ projectId, onClose }: Props) {
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+                className="btn-quiet px-4 py-2 text-sm"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+                className="btn-ink"
               >
                 {busy ? 'Saving…' : 'Save Changes'}
               </button>

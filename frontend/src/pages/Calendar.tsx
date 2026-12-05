@@ -69,9 +69,9 @@ export function Calendar() {
   })
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">Schedule</div>
+        <div className="eyebrow">Schedule</div>
         <div className="flex items-center gap-2">
           <button
             onClick={goToToday}
@@ -95,7 +95,7 @@ export function Calendar() {
           </button>
         </div>
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">
         {monthNames[month]} {year}
       </h1>
 
@@ -110,7 +110,7 @@ export function Calendar() {
         </div>
       )}
 
-      <div className="mt-6 overflow-x-auto border border-line bg-white">
+      <div className="mt-6 overflow-x-auto panel">
       <div className="grid min-w-[640px] grid-cols-7">
         {weekdayLabels.map((label) => (
           <div
@@ -165,7 +165,7 @@ export function Calendar() {
       </div>
 
       <div className="mt-10">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">
+        <h2 className="mb-3 panel-title">
           Sprints this month
         </h2>
         {visibleSprints.length === 0 ? (
@@ -179,7 +179,7 @@ export function Calendar() {
               return (
                 <div
                   key={s.id}
-                  className="flex flex-col gap-1 border border-line bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 panel px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${colorByProject[s.projectId]}`} />

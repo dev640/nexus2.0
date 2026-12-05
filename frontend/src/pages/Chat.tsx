@@ -371,7 +371,7 @@ export function ChatPage() {
     <div className="flex h-[calc(100vh-4rem)] min-h-[480px] flex-col px-4 py-4 sm:px-6 lg:px-10">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-xs font-medium uppercase tracking-widest text-mute">Team chat</div>
+          <div className="eyebrow">Team chat</div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Slack</h1>
         </div>
         <div className="flex items-center gap-2">
@@ -391,7 +391,7 @@ export function ChatPage() {
       </div>
 
       {error && (
-        <div className="mb-3 flex items-center justify-between rounded-md border border-line bg-white px-3 py-2 text-sm text-ink">
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink">
           <span>{error}</span>
           <button onClick={() => setError(null)} aria-label="Dismiss"><X size={14} /></button>
         </div>
@@ -399,7 +399,7 @@ export function ChatPage() {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
         {/* sidebar */}
-        <aside className="flex min-h-0 flex-col rounded-xl border border-line bg-white p-3">
+        <aside className="flex min-h-0 flex-col rounded-xl panel p-3">
           <div className="relative mb-2">
             <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-mute" />
             <input
@@ -472,7 +472,7 @@ export function ChatPage() {
         </aside>
 
         {/* thread */}
-        <section className="flex min-h-0 flex-col rounded-xl border border-line bg-white">
+        <section className="flex min-h-0 flex-col rounded-xl panel">
           {searchResults ? (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
@@ -677,7 +677,7 @@ export function ChatPage() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. design-critique"
-              className="mt-3 w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="mt-3 field"
             />
             <div className="mt-3 flex gap-2 text-sm">
               {(['PUBLIC', 'PRIVATE'] as const).map((t) => (

@@ -4,7 +4,7 @@ import { useAppStore } from '../../store/useAppStore'
 
 const fieldLabel = 'mb-1 block text-xs font-medium uppercase tracking-wide text-mute'
 const field =
-  'w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink'
+  'field'
 
 /**
  * The "everyone" choice in the recipient picker. A sentinel rather than a
@@ -147,14 +147,14 @@ export function ComposeMessageModal({
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+            className="btn-quiet px-4 py-2 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={sending}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+            className="btn-ink disabled:opacity-60"
           >
             {sending ? 'Sending…' : toEveryone ? 'Send to everyone' : 'Send'}
           </button>

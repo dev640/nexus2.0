@@ -77,18 +77,26 @@ export function Login() {
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-white md:grid-cols-2">
-      <div className="flex flex-col justify-center bg-ink px-6 py-10 text-white sm:px-16 sm:py-12">
+      <div className="relative flex flex-col justify-center overflow-hidden bg-ink px-6 py-10 text-white sm:px-16 sm:py-12">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-accent/15 blur-3xl"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-white/5 blur-3xl"
+        />
         <img
           src="/logo-wordmark.png"
           alt="Nexus"
           className="mb-10 h-8 w-auto self-start brightness-0 invert"
         />
-        <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-          BUILD BETTER.
+        <h1 className="font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] sm:text-7xl">
+          Build better.
           <br />
-          TOGETHER.
+          Together.
         </h1>
-        <p className="mt-6 max-w-md text-base text-white/70">
+        <p className="mt-6 max-w-md text-[15px] leading-relaxed text-white/65">
           One intelligent workspace for planning, building, documenting and
           shipping software.
         </p>
@@ -98,9 +106,12 @@ export function Login() {
         />
       </div>
       <div className="flex flex-col justify-center px-6 py-10 sm:px-16 sm:py-12">
-        <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
+        <form
+          onSubmit={handleSubmit}
+          className="mx-auto flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-panel sm:p-8"
+        >
           <img src="/logo-mark.png" alt="Nexus" className="mb-2 h-12 w-auto self-start" />
-          <h2 className="text-xl font-semibold tracking-tight">Sign in to Nexus</h2>
+          <h2 className="font-display text-2xl font-medium tracking-tight">Sign in to Nexus</h2>
           <div>
             <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-mute">
               Email
@@ -115,7 +126,7 @@ export function Login() {
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'login-error' : undefined}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
           <div>
@@ -132,7 +143,7 @@ export function Login() {
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'login-error' : undefined}
-              className="w-full rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+              className="field"
             />
           </div>
           {/* Hidden from people, reachable by a form-filling bot. */}
@@ -161,7 +172,7 @@ export function Login() {
           <MagneticButton
             type="submit"
             disabled={busy}
-            className="mt-2 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+            className="mt-2 btn-ink disabled:opacity-60"
           >
             {busy ? 'Please wait…' : 'Continue'}
           </MagneticButton>
@@ -176,8 +187,8 @@ export function Login() {
               palak@nexus.com — password <span className="font-mono">password123</span>
             </p>
           )}
-          <div className="mt-4 border-t border-line bg-paper px-6 py-6">
-            <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-mute">Contact</h2>
+          <div className="mt-2 rounded-xl bg-paper px-4 py-4">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-mute">Contact</h2>
             <p className="text-sm text-mute">
               Need help? Contact the team at <a href="mailto:support@nexus.app" className="text-ink hover:text-black">support@nexus.app</a>.
             </p>

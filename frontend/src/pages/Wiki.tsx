@@ -82,22 +82,22 @@ export function Wiki() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="mb-1 flex items-center justify-between">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">Knowledge</div>
+        <div className="eyebrow">Knowledge</div>
         {canWrite ? (
           <button
             onClick={() => setModalOpen(true)}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             + New Page
           </button>
         ) : null}
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Wiki</h1>
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Wiki</h1>
 
-      <div className="mt-10 flex flex-col gap-6 lg:flex-row">
-        <div className="w-full shrink-0 border border-line bg-white lg:w-64">
+      <div className="mt-8 flex flex-col gap-6 lg:flex-row">
+        <div className="w-full shrink-0 panel lg:w-64">
           {wikiPages.length === 0 ? (
             <div className="p-4 text-sm text-mute">No pages yet.</div>
           ) : (
@@ -123,7 +123,7 @@ export function Wiki() {
           )}
         </div>
 
-        <div className="min-w-0 flex-1 border border-line bg-white p-6 sm:p-8">
+        <div className="min-w-0 flex-1 panel p-6 sm:p-8">
           {!selected ? (
             <div className="text-sm text-mute">
               {wikiPages.length === 0 ? 'Create a page to get started.' : 'Select a page.'}
@@ -133,7 +133,7 @@ export function Wiki() {
               <input
                 value={draftTitle}
                 onChange={(e) => setDraftTitle(e.target.value)}
-                className="w-full rounded-md border border-line px-3 py-2 text-xl font-semibold tracking-tight outline-none focus:border-ink"
+                className="field text-xl font-semibold tracking-tight"
               />
               <textarea
                 value={draftContent}
@@ -146,13 +146,13 @@ export function Wiki() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black disabled:opacity-60"
+                  className="btn-ink disabled:opacity-60"
                 >
                   {saving ? 'Saving…' : 'Save'}
                 </button>
                 <button
                   onClick={() => setEditing(false)}
-                  className="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-paper"
+                  className="btn-quiet px-4 py-2 text-sm"
                 >
                   Cancel
                 </button>
@@ -168,7 +168,7 @@ export function Wiki() {
                   {canWrite ? (
                   <button
                     onClick={startEditing}
-                    className="rounded-md border border-line px-3 py-1.5 text-xs font-medium hover:bg-paper"
+                    className="btn-quiet"
                   >
                     Edit
                   </button>
@@ -183,7 +183,7 @@ export function Wiki() {
                 </button>
                       <button
                         onClick={() => setConfirmingDelete(false)}
-                        className="rounded-md border border-line px-3 py-1.5 text-xs font-medium hover:bg-paper"
+                        className="btn-quiet"
                       >
                         Cancel
                       </button>

@@ -68,15 +68,15 @@ export function Projects() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
+    <div className="page">
       <div className="mb-1 flex items-center justify-between">
-        <div className="text-xs font-medium uppercase tracking-widest text-mute">
+        <div className="eyebrow">
           Workspace
         </div>
         {canManage ? (
           <button
             onClick={() => setModalOpen(true)}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
+            className="btn-ink"
           >
             + New Project
           </button>
@@ -89,9 +89,9 @@ export function Projects() {
           </span>
         )}
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Projects</h1>
+      <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Projects</h1>
 
-      <div className="mt-12 flex flex-col gap-6">
+      <div className="mt-8 flex flex-col gap-6">
         {projects.map((project, i) => {
           const team = teams.find((t) => t.projectIds.includes(project.id))
           const teamMembers = team ? team.memberIds.map((id) => memberById(members, id)).filter(Boolean) : []
@@ -100,25 +100,25 @@ export function Projects() {
           <div
             key={project.id}
             id={`project-${project.id}`}
-            className={`border border-line bg-white p-4 transition-shadow sm:p-6 lg:p-8 ${
+            className={`panel p-4 transition-shadow sm:p-6 lg:p-8 ${
               highlightId === project.id ? 'ring-2 ring-accent' : ''
             }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="text-xs font-semibold uppercase tracking-widest text-mute">
+              <div className="panel-title">
                 Project {String(i + 1).padStart(2, '0')}
               </div>
               {canWrite ? (
                 <div className="flex shrink-0 gap-2">
                   <button
                     onClick={() => setEditingProjectId(project.id)}
-                    className="rounded-md border border-line px-3 py-1.5 text-xs font-medium hover:bg-paper"
+                    className="btn-quiet"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => openNewTask(project.id)}
-                    className="rounded-md border border-line px-3 py-1.5 text-xs font-medium hover:bg-paper"
+                    className="btn-quiet"
                   >
                     + Add Task
                   </button>

@@ -20,8 +20,8 @@ const priorityOrder: { key: string; label: string; barColor: string; textColor: 
 
 function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="border border-line bg-white p-6">
-      <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-mute">{label}</div>
+    <div className="panel p-6">
+      <div className="mb-1 panel-title">{label}</div>
       <div className="text-3xl font-semibold tracking-tight text-ink">{value}</div>
       {sub && <div className="mt-1 text-xs text-mute">{sub}</div>}
     </div>
@@ -74,9 +74,9 @@ export function Analytics() {
 
   if (error) {
     return (
-      <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-        <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">Insights</div>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Analytics</h1>
+      <div className="page">
+        <div className="mb-1 eyebrow">Insights</div>
+        <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Analytics</h1>
         <div className="mt-8 border border-red-200 bg-red-50 p-6 text-sm text-red-700">{error}</div>
       </div>
     )
@@ -84,9 +84,9 @@ export function Analytics() {
 
   if (!data) {
     return (
-      <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-        <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">Insights</div>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Analytics</h1>
+      <div className="page">
+        <div className="mb-1 eyebrow">Insights</div>
+        <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Analytics</h1>
         <div className="mt-8 text-sm text-mute">Loading analytics…</div>
       </div>
     )
@@ -120,11 +120,11 @@ export function Analytics() {
   const maxLoad = Math.max(...teamLoad.map((m) => m.openPoints), 1)
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8 lg:px-16 lg:py-12">
-      <div className="mb-1 text-xs font-medium uppercase tracking-widest text-mute">Insights</div>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">Analytics</h1>
+    <div className="page">
+      <div className="eyebrow">Insights</div>
+      <h1 className="page-title mt-2 text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Analytics</h1>
 
-      <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
         <StatTile label="Total Tasks" value={String(totalTasks)} />
         <StatTile
           label="Completion Rate"
@@ -135,9 +135,9 @@ export function Analytics() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-        <section className="border border-line bg-white p-6">
+        <section className="panel p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-mute">
+            <h2 className="panel-title">
               Sprint Velocity
             </h2>
             <div className="flex items-center gap-4 text-xs text-mute">
@@ -186,8 +186,8 @@ export function Analytics() {
           )}
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-4 panel-title">
             Tasks by Status
           </h2>
           <div className="flex flex-col gap-3">
@@ -204,8 +204,8 @@ export function Analytics() {
           </div>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-4 panel-title">
             Tasks by Priority
           </h2>
           <div className="flex flex-col gap-3">
@@ -222,8 +222,8 @@ export function Analytics() {
           </div>
         </section>
 
-        <section className="border border-line bg-white p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-mute">
+        <section className="panel p-6">
+          <h2 className="mb-4 panel-title">
             Team Workload
           </h2>
           <div className="flex flex-col gap-3">
@@ -241,7 +241,7 @@ export function Analytics() {
           </div>
           {data.risks.length > 0 && (
             <div className="mt-4 border-t border-line pt-3">
-              <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-mute">
+              <div className="mb-2 panel-title">
                 Top Risks
               </div>
               <div className="flex flex-col gap-1.5">

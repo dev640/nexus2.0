@@ -96,7 +96,7 @@ export function Landing() {
 
         <div className="mx-auto max-w-6xl px-6 pb-16 pt-28 text-center sm:pt-36">
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1 text-xs font-medium uppercase tracking-widest text-mute backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full panel/70 px-3 py-1 eyebrow backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               Now in open beta — free
             </span>
@@ -143,7 +143,7 @@ export function Landing() {
               {['Backlog & Sprints', 'Kanban Board', 'Whiteboard', 'Nexus AI'].map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-line bg-white/60 px-3 py-1 backdrop-blur"
+                  className="rounded-full panel/60 px-3 py-1 backdrop-blur"
                 >
                   {t}
                 </span>
@@ -174,7 +174,7 @@ export function Landing() {
       {/* Features */}
       <section id="features" className="mx-auto max-w-6xl px-6 py-24">
         <Reveal>
-          <p className="text-xs font-semibold uppercase tracking-widest text-mute">
+          <p className="panel-title">
             Everything, connected
           </p>
           <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -199,7 +199,7 @@ export function Landing() {
       <section id="workflow" className="border-y border-line bg-white">
         <div className="mx-auto max-w-6xl px-6 py-24">
           <Reveal>
-            <p className="text-xs font-semibold uppercase tracking-widest text-mute">How it works</p>
+            <p className="panel-title">How it works</p>
             <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
               FROM ROUGH IDEA TO SHIPPED.
             </h2>
@@ -214,7 +214,7 @@ export function Landing() {
                   }`}
                 >
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-widest text-mute">
+                    <span className="panel-title">
                       {String(i + 1).padStart(2, '0')} — {row.eyebrow}
                     </span>
                     <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -292,7 +292,7 @@ export function Landing() {
 function SiteNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-6">
-      <div className="mx-auto mt-4 flex h-16 max-w-6xl items-center justify-between rounded-full border border-line bg-white/75 pl-7 pr-4 shadow-[0_10px_40px_-14px_rgba(17,17,17,0.22)] backdrop-blur-md sm:pr-5">
+      <div className="mx-auto mt-4 flex h-16 max-w-6xl items-center justify-between rounded-full panel/75 pl-7 pr-4 shadow-[0_10px_40px_-14px_rgba(17,17,17,0.22)] backdrop-blur-md sm:pr-5">
         <Link to="/" className="flex items-center">
           <img src="/logo-wordmark.png" alt="Nexus" className="h-7 w-auto" />
         </Link>
@@ -361,7 +361,7 @@ function SiteFooter() {
           </div>
           {columns.map((col) => (
             <div key={col.title}>
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-mute">
+              <h4 className="panel-title">
                 {col.title}
               </h4>
               <ul className="mt-4 flex flex-col gap-2.5">
@@ -429,7 +429,7 @@ function ProductMock() {
     ['TASK-188', 'Integrate payment API', 'Blocked'],
   ]
   return (
-    <div className="animate-float overflow-hidden rounded-lg border border-line bg-white shadow-[0_40px_90px_-30px_rgba(17,17,17,0.28)]">
+    <div className="animate-float overflow-hidden rounded-lg panel shadow-[0_40px_90px_-30px_rgba(17,17,17,0.28)]">
       <div className="flex items-center gap-1.5 border-b border-line px-4 py-3">
         <span className="h-2.5 w-2.5 rounded-full bg-line" />
         <span className="h-2.5 w-2.5 rounded-full bg-line" />
@@ -561,7 +561,7 @@ function BoardVisual() {
             {name}
           </div>
           {cards.map((c) => (
-            <div key={c} className="border border-line bg-white px-2 py-2">
+            <div key={c} className="panel px-2 py-2">
               <div className="font-mono text-[9px] text-mute">{c}</div>
               <div className="mt-1 h-1 w-full bg-line" />
               <div className="mt-1 h-1 w-2/3 bg-line" />
@@ -582,7 +582,7 @@ function CopilotVisual() {
       <div className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-ink px-3 py-2 text-xs text-white">
         What&apos;s at risk in Sprint 8?
       </div>
-      <div className="max-w-[90%] rounded-lg rounded-bl-sm border border-line bg-white px-3 py-2 text-xs leading-relaxed text-ink/80">
+      <div className="max-w-[90%] rounded-lg rounded-bl-sm panel px-3 py-2 text-xs leading-relaxed text-ink/80">
         <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-mute">
           <MessageSquare size={11} strokeWidth={1.75} /> Nexus
         </span>
