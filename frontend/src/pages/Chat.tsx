@@ -368,7 +368,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] min-h-[480px] flex-col px-4 py-4 sm:px-6 lg:px-10">
+    <div className="chat-page flex h-[calc(100vh-4rem)] min-h-[480px] flex-col px-4 py-4 sm:px-6 lg:px-10">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">Team chat</div>
@@ -399,7 +399,7 @@ export function ChatPage() {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
         {/* sidebar */}
-        <aside className="flex min-h-0 flex-col rounded-xl panel p-3">
+        <aside className="chat-page__sidebar flex min-h-0 flex-col rounded-xl panel p-3">
           <div className="relative mb-2">
             <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-mute" />
             <input
@@ -472,7 +472,7 @@ export function ChatPage() {
         </aside>
 
         {/* thread */}
-        <section className="flex min-h-0 flex-col rounded-xl panel">
+        <section className="chat-page__thread flex min-h-0 flex-col rounded-xl panel">
           {searchResults ? (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center justify-between border-b border-line px-4 py-3">

@@ -127,8 +127,8 @@ export function SuperAdmin() {
   }
 
   return (
-    <main className="min-h-screen bg-paper text-ink">
-      <header className="flex items-center justify-between border-b border-line bg-white px-5 py-4 sm:px-8">
+    <main className="platform-page min-h-screen bg-paper text-ink">
+      <header className="platform-page__header flex items-center justify-between border-b border-line bg-white px-5 py-4 sm:px-8">
         <div className="flex items-center gap-3">
           <ShieldCheck size={20} strokeWidth={1.6} />
           <div>
@@ -146,7 +146,7 @@ export function SuperAdmin() {
         </button>
       </header>
 
-      <div className="mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-10">
+      <div className="platform-page__content mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase text-mute">Global access</p>
@@ -300,7 +300,7 @@ export function SuperAdmin() {
 
         {view === 'create' && (
           <section aria-label="Create company" className="mt-5 max-w-2xl">
-            <form onSubmit={(event) => void handleCreateCompany(event)} className="grid gap-4 border-y border-line bg-white px-4 py-5 sm:grid-cols-2 sm:px-5">
+            <form onSubmit={(event) => void handleCreateCompany(event)} className="panel grid gap-4 px-4 py-5 sm:grid-cols-2 sm:px-5">
               <label className="grid gap-1 text-sm">
                 Company name
                 <input required minLength={2} maxLength={200} value={companyName} onChange={(event) => setCompanyName(event.target.value)} className="rounded-md border border-line px-3 py-2 outline-none focus:border-ink" />

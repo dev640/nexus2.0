@@ -106,19 +106,19 @@ export function Sidebar({
         <div
           onClick={onClose}
           aria-hidden="true"
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+        className="workspace-overlay fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
         className={
-          `fixed inset-y-0 right-0 z-50 flex w-72 shrink-0 flex-col justify-between border-l border-line bg-white/95 backdrop-blur-xl transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-[264px] lg:translate-x-0 lg:border-r lg:border-l-0 ${
+          `workspace-sidebar fixed inset-y-0 right-0 z-50 flex w-72 shrink-0 flex-col justify-between border-l border-line bg-white/95 backdrop-blur-xl transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-[264px] lg:translate-x-0 lg:border-r lg:border-l-0 ${
             mobileOpen ? 'translate-x-0' : 'translate-x-full'
           }`
         }
       >
-        <div className="flex flex-col gap-1 overflow-y-auto overscroll-contain px-4 py-5 touch-pan-y">
-          <div className="mb-6 flex items-center justify-between px-1.5">
+        <div className="workspace-sidebar__scroll flex flex-col gap-1 overflow-y-auto overscroll-contain px-4 py-5 touch-pan-y">
+          <div className="workspace-sidebar__brand mb-6 flex items-center justify-between px-1.5">
             <NavLink
               to="/"
               end
@@ -138,8 +138,8 @@ export function Sidebar({
           </div>
 
           {groups.map((group) => (
-            <nav key={group.label} className="mb-4 flex flex-col gap-0.5" aria-label={group.label}>
-              <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-mute/80">
+            <nav key={group.label} className="workspace-nav-group mb-4 flex flex-col gap-0.5" aria-label={group.label}>
+              <div className="workspace-nav-group__label mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-mute/80">
                 {group.label}
               </div>
               {group.paths.map((path) => {
@@ -151,8 +151,8 @@ export function Sidebar({
             </nav>
           ))}
 
-          <nav className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4" aria-label="Workspace">
-            <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-mute/80">
+          <nav className="workspace-nav-group mt-auto flex flex-col gap-0.5 border-t border-line pt-4" aria-label="Workspace">
+            <div className="workspace-nav-group__label mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-mute/80">
               Workspace
             </div>
             {(['/team', '/settings', '/help'] as string[]).map((path) => {
@@ -165,7 +165,7 @@ export function Sidebar({
           </nav>
         </div>
 
-        <div className="border-t border-line p-4">
+        <div className="workspace-sidebar__profile border-t border-line p-4">
           <div className="flex items-center gap-3 rounded-xl bg-paper px-3 py-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-accent">
               {(currentUser?.name ?? 'N')

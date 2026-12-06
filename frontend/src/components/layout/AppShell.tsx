@@ -50,8 +50,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   })
 
   return (
-    <div className="flex h-screen w-full flex-col bg-paper lg:flex-row">
-      <header className="flex shrink-0 items-center justify-between border-b border-line bg-white/85 px-4 py-3 backdrop-blur-md lg:hidden">
+    <div className="workspace-shell flex h-screen w-full flex-col bg-paper lg:flex-row">
+      <header className="workspace-mobile-bar flex shrink-0 items-center justify-between border-b border-line bg-white/85 px-4 py-3 backdrop-blur-md lg:hidden">
         <img src="/logo-wordmark.png" alt="Nexus" className="h-7 w-auto" />
         <button
           onClick={() => setMobileNavOpen(true)}
@@ -64,20 +64,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
 
-      <main key={location.pathname} className="animate-page-in flex-1 overflow-y-auto">
-        <div className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b border-line/70 bg-paper/85 px-8 py-3 backdrop-blur-md lg:flex">
+      <main key={location.pathname} className="workspace-main animate-page-in flex-1 overflow-y-auto">
+        <div className="workspace-topbar sticky top-0 z-30 hidden items-center justify-between gap-4 border-b border-line/70 bg-paper/85 px-8 py-3 backdrop-blur-md lg:flex">
           <div className="flex items-center gap-2 text-sm">
             <span className="font-display text-[15px] tracking-tight text-mute">Nexus</span>
             <span className="text-line-strong">/</span>
             <span className="font-medium text-ink">{pageLabel(location.pathname)}</span>
           </div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-mute">
+          <span className="workspace-topbar__date text-[11px] font-medium uppercase tracking-[0.14em] text-mute">
             {today}
           </span>
         </div>
 
         {syncError && (
-          <div className="flex items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
+          <div className="workspace-sync flex items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
             <TriangleAlert size={14} strokeWidth={1.5} />
             <span>{syncError}</span>
             <button
@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
         {isLoading && (
-          <div className="h-0.5 w-full overflow-hidden bg-paper">
+          <div className="workspace-loading h-0.5 w-full overflow-hidden bg-paper">
             <div className="h-full w-1/3 animate-pulse bg-ink/40" />
           </div>
         )}

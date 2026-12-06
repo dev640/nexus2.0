@@ -76,8 +76,8 @@ export function Login() {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-white md:grid-cols-2">
-      <div className="relative flex flex-col justify-center overflow-hidden bg-ink px-6 py-10 text-white sm:px-16 sm:py-12">
+    <div className="login-page grid min-h-screen grid-cols-1 bg-white md:grid-cols-2">
+      <div className="login-page__visual relative flex flex-col justify-center overflow-hidden bg-ink px-6 py-10 text-white sm:px-16 sm:py-12">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-accent/15 blur-3xl"
@@ -105,10 +105,10 @@ export function Login() {
           items={['PLAN', 'BUILD', 'SHIP', 'ITERATE']}
         />
       </div>
-      <div className="flex flex-col justify-center px-6 py-10 sm:px-16 sm:py-12">
+      <div className="login-page__form flex flex-col justify-center px-6 py-10 sm:px-16 sm:py-12">
         <form
           onSubmit={handleSubmit}
-          className="mx-auto flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-panel sm:p-8"
+          className="login-card mx-auto flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-panel sm:p-8"
         >
           <img src="/logo-mark.png" alt="Nexus" className="mb-2 h-12 w-auto self-start" />
           <h2 className="font-display text-2xl font-medium tracking-tight">Sign in to Nexus</h2>

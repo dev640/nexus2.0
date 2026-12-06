@@ -17,8 +17,8 @@ export function LegalPage({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-paper">
-      <header className="border-b border-line bg-white">
+    <div className="public-page min-h-screen bg-paper">
+      <header className="public-page__header border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center">
             <img src="/logo-wordmark.png" alt="Nexus home" className="h-6 w-auto" />
@@ -29,13 +29,13 @@ export function LegalPage({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-12">
+      <main className="public-page__content mx-auto max-w-3xl px-6 py-12">
         <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">{title}</h1>
         <p className="mt-3 text-sm text-mute">Last updated {updated}</p>
         <div className="mt-10 flex flex-col gap-9">{children}</div>
       </main>
 
-      <footer className="border-t border-line bg-white">
+      <footer className="public-page__footer border-t border-line bg-white">
         <div className="mx-auto flex max-w-3xl flex-col gap-2 px-6 py-6 text-xs text-mute sm:flex-row sm:justify-between">
           <span>&copy; {new Date().getFullYear()} Nexus. All rights reserved.</span>
           <span className="flex gap-5">

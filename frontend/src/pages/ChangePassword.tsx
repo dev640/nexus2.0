@@ -32,8 +32,8 @@ export function ChangePassword() {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-white md:grid-cols-2">
-      <div className="flex flex-col justify-center bg-ink px-6 py-10 text-white sm:px-16 sm:py-12">
+    <div className="login-page grid min-h-screen grid-cols-1 bg-white md:grid-cols-2">
+      <div className="login-page__visual flex flex-col justify-center bg-ink px-6 py-10 text-white sm:px-16 sm:py-12">
         <img
           src="/logo-wordmark.png"
           alt="Nexus"
@@ -53,8 +53,8 @@ export function ChangePassword() {
           items={['SECURE', 'YOURS', 'PRIVATE']}
         />
       </div>
-      <div className="flex flex-col justify-center px-6 py-10 sm:px-16 sm:py-12">
-        <div className="mx-auto w-full max-w-sm">
+      <div className="login-page__form flex flex-col justify-center px-6 py-10 sm:px-16 sm:py-12">
+        <div className="login-card mx-auto w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-panel sm:p-8">
           <img src="/logo-mark.png" alt="Nexus" className="mb-2 h-12 w-auto self-start" />
           <h2 className="text-xl font-semibold tracking-tight">Set a new password</h2>
           <p className="mt-2 text-sm text-mute">

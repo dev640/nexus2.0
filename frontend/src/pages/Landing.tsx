@@ -1,322 +1,473 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ArrowRight,
-  Rocket,
-  Kanban,
-  BookOpen,
-  PenTool,
+  Activity,
+  ArrowUpRight,
   BarChart3,
-  Sparkles,
+  BookOpen,
+  Check,
   GitBranch,
-  MessageSquare,
+  Kanban,
   Layers,
+  MessageSquare,
+  PenTool,
+  Rocket,
+  Sparkles,
 } from 'lucide-react'
-import { MarqueeBand } from '../components/ui/MarqueeBand'
-import { MagneticButton } from '../components/ui/MagneticButton'
 import { Reveal } from '../components/marketing/Reveal'
+import { MagneticButton } from '../components/ui/MagneticButton'
+import { MarqueeBand } from '../components/ui/MarqueeBand'
 
-const features = [
-  {
-    icon: Rocket,
-    title: 'Backlog & Sprints',
-    body: 'Groom the backlog, commit to a sprint, and watch velocity settle over time.',
-  },
+const capabilities = [
   {
     icon: Kanban,
-    title: 'Kanban Board',
-    body: 'Drag work across lanes. Every card stays linked to its sprint and owner.',
+    label: 'Work in motion',
+    title: 'A board that explains itself.',
+    body: 'Projects, sprints, owners and blockers stay connected, so the next move is always visible.',
+    tone: 'light',
   },
   {
     icon: BookOpen,
-    title: 'Wiki',
-    body: 'Specs, decisions and runbooks living next to the work they describe.',
-  },
-  {
-    icon: PenTool,
-    title: 'Whiteboard',
-    body: 'Sketch architecture and plan sprints on an infinite canvas with your team.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Analytics',
-    body: 'Burndown, throughput and team load — no spreadsheet exports required.',
+    label: 'Knowledge in context',
+    title: 'Docs where decisions happen.',
+    body: 'Keep specs, notes and runbooks beside the work they describe instead of scattered across tabs.',
+    tone: 'accent',
   },
   {
     icon: Sparkles,
-    title: 'Nexus AI',
-    body: 'Ask anything in plain language. Answers cite your wiki, tasks and projects as sources.',
+    label: 'Context on demand',
+    title: 'Ask the workspace.',
+    body: 'Nexus AI turns your permission-filtered projects, tasks and wiki into useful answers with sources.',
+    tone: 'dark',
   },
-]
+  {
+    icon: BarChart3,
+    label: 'A better signal',
+    title: 'Progress without the ceremony.',
+    body: 'See sprint health, throughput and team load without exporting another spreadsheet.',
+    tone: 'light',
+  },
+] as const
 
-const workflow = [
+const flowItems = [
   {
-    eyebrow: 'Plan',
-    title: 'Break the work down.',
-    body: 'Turn a rough idea into estimated stories, then pull the top of the backlog into a sprint in one move.',
-    visual: <PlanVisual />,
+    key: 'plan',
+    label: 'Plan',
+    title: 'Make the shape of the work clear.',
+    body: 'Start with the outcome, break it into a useful backlog, then give the next sprint a deliberate edge.',
+    icon: Layers,
+    accent: 'var(--color-accent)',
+    rows: [
+      ['Project brief', 'Ready for review'],
+      ['Backlog refinement', '12 items'],
+      ['Sprint 08', 'In planning'],
+    ],
   },
   {
-    eyebrow: 'Build',
-    title: 'See the whole board.',
-    body: 'A single board for the sprint. Status, blockers and ownership are obvious at a glance — to everyone.',
-    visual: <BoardVisual />,
+    key: 'build',
+    label: 'Build',
+    title: 'Keep momentum visible to everyone.',
+    body: 'One shared view for ownership, status and blockers makes async work easier to pick up and move forward.',
+    icon: GitBranch,
+    accent: '#b8a9ff',
+    rows: [
+      ['Design system', 'In progress'],
+      ['API integration', 'In review'],
+      ['QA checklist', 'Blocked'],
+    ],
   },
   {
-    eyebrow: 'Ship',
-    title: 'Ask your workspace.',
-    body: 'Before standup, ask what slipped and why. Nexus AI reads your permission-filtered knowledge so you do not have to.',
-    visual: <CopilotVisual />,
+    key: 'ship',
+    label: 'Ship',
+    title: 'Turn the latest signal into action.',
+    body: 'Ask what changed, what is at risk and what needs attention before the next handoff.',
+    icon: Rocket,
+    accent: '#8bd4c0',
+    rows: [
+      ['What changed recently?', 'Answered'],
+      ['Two items need attention', 'Open'],
+      ['Release notes', 'Draft'],
+    ],
   },
-]
+] as const
+
+const faqItems = [
+  {
+    question: 'What does Nexus bring together?',
+    answer: 'Projects, tasks, sprints, boards, wiki pages, whiteboards, messages, analytics and Nexus AI live in one connected workspace.',
+  },
+  {
+    question: 'How does Nexus AI use our workspace?',
+    answer: 'It retrieves the most relevant permission-filtered Nexus content for each question, then answers with the sources behind it.',
+  },
+  {
+    question: 'Can a team use Nexus asynchronously?',
+    answer: 'Yes. Ownership, status, decisions and the latest project context stay visible so people can pick work up without another meeting.',
+  },
+  {
+    question: 'What can I understand at a glance?',
+    answer: 'The home view brings your focus, sprint health, inbox and workspace brief into one readable overview.',
+  },
+] as const
 
 export function Landing() {
   const navigate = useNavigate()
+  const [activeFlow, setActiveFlow] = useState<(typeof flowItems)[number]['key']>('plan')
+  const active = flowItems.find((item) => item.key === activeFlow) ?? flowItems[0]
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <main className="landing-page min-h-screen overflow-hidden bg-paper text-ink">
       <SiteNav />
 
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 -z-10" />
-        <div
-          aria-hidden
-          className="animate-drift-a pointer-events-none absolute -left-24 top-16 -z-10 h-72 w-72 rounded-full bg-accent/30 blur-[90px]"
-        />
-        <div
-          aria-hidden
-          className="animate-drift-b pointer-events-none absolute -right-20 top-2 -z-10 h-64 w-64 rounded-full bg-ink/10 blur-[90px]"
-        />
-        <img
-          src="/logo-mark.png"
-          alt=""
-          aria-hidden
-          className="pointer-events-none absolute -right-10 bottom-[-3rem] -z-10 w-[360px] opacity-[0.05] sm:w-[520px]"
-        />
+      <section className="landing-hero relative isolate overflow-hidden border-b border-line">
+        <div aria-hidden className="landing-hero__grid pointer-events-none absolute inset-0 -z-10" />
+        <div aria-hidden className="landing-orb landing-orb--accent pointer-events-none absolute -z-10" />
+        <div aria-hidden className="landing-orb landing-orb--violet pointer-events-none absolute -z-10" />
 
-        <div className="mx-auto max-w-6xl px-6 pb-16 pt-28 text-center sm:pt-36">
-          <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full panel/70 px-3 py-1 eyebrow backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              Now in open beta — free
-            </span>
-          </Reveal>
-          <Reveal delay={60}>
-            <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-[5rem]">
-              PLAN, BUILD, AND{' '}
-              <span className="relative inline-block">
-                <span
-                  aria-hidden
-                  className="absolute inset-x-[-4px] bottom-1 h-3 -skew-x-6 bg-accent sm:bottom-1.5 sm:h-4"
-                />
-                <span className="relative">SHIP</span>
-              </span>
-              <br />
-              IN ONE PLACE.
-            </h1>
-          </Reveal>
-          <Reveal delay={120}>
-            <p className="mx-auto mt-6 max-w-xl text-base text-mute sm:text-lg">
-              Nexus folds your backlog, sprints, docs, whiteboards and a Nexus AI
-              assistant into one fast workspace — so the plan and the work never drift apart.
-            </p>
-          </Reveal>
-          <Reveal delay={180}>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <MagneticButton
-                onClick={() => navigate('/login')}
-                className="inline-flex items-center gap-2 rounded-md bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black"
-              >
-                Start for free
-                <ArrowRight size={16} strokeWidth={1.75} />
-              </MagneticButton>
-              <a
-                href="#workflow"
-                className="inline-flex items-center gap-2 rounded-md border border-ink px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-white"
-              >
-                See how it works
-              </a>
-            </div>
-          </Reveal>
-          <Reveal delay={220}>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-xs text-mute">
-              {['Backlog & Sprints', 'Kanban Board', 'Whiteboard', 'Nexus AI'].map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full panel/60 px-3 py-1 backdrop-blur"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </Reveal>
-          <p className="mt-4 text-xs text-mute">
-            Every feature. No seat limits. No credit card.
-          </p>
-        </div>
-
-        <Reveal delay={120} className="relative mx-auto max-w-5xl px-6">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-10 top-10 -z-10 h-3/4 rounded-[40px] bg-accent/20 blur-[100px]"
-          />
-          <ProductMock />
-        </Reveal>
-
-        <div className="mt-16 bg-ink py-3 text-white">
-          <MarqueeBand
-            items={['PLAN', 'GROOM', 'ESTIMATE', 'SPRINT', 'BUILD', 'REVIEW', 'SHIP', 'ITERATE']}
-            className="text-white/70"
-          />
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl px-6 py-24">
-        <Reveal>
-          <p className="panel-title">
-            Everything, connected
-          </p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            ONE WORKSPACE. EVERY STAGE.
-          </h2>
-        </Reveal>
-
-        <div className="mt-12 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f, i) => (
-            <Reveal key={f.title} delay={i * 50} className="h-full">
-              <article className="flex h-full flex-col bg-paper p-8">
-                <f.icon size={22} strokeWidth={1.5} className="text-ink" />
-                <h3 className="mt-5 text-base font-semibold tracking-tight">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mute">{f.body}</p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* Workflow */}
-      <section id="workflow" className="border-y border-line bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-24">
-          <Reveal>
-            <p className="panel-title">How it works</p>
-            <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-              FROM ROUGH IDEA TO SHIPPED.
-            </h2>
-          </Reveal>
-
-          <div className="mt-16 flex flex-col gap-20">
-            {workflow.map((row, i) => (
-              <Reveal key={row.title}>
-                <div
-                  className={`grid grid-cols-1 items-center gap-10 lg:grid-cols-2 ${
-                    i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''
-                  }`}
-                >
-                  <div>
-                    <span className="panel-title">
-                      {String(i + 1).padStart(2, '0')} — {row.eyebrow}
-                    </span>
-                    <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-                      {row.title}
-                    </h3>
-                    <p className="mt-4 max-w-md text-sm leading-relaxed text-mute">{row.body}</p>
-                  </div>
-                  <div className="border border-line bg-paper p-5">{row.visual}</div>
+        <div className="landing-container mx-auto max-w-7xl px-5 pb-14 pt-32 sm:px-8 sm:pb-20 sm:pt-40 lg:px-10">
+          <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.84fr)_minmax(560px,1.16fr)] lg:gap-16">
+            <div className="relative z-10 max-w-2xl">
+              <Reveal>
+                <div className="flex items-center gap-3 eyebrow">
+                  <span className="landing-live-dot" aria-hidden />
+                  One workspace for the work that matters
                 </div>
               </Reveal>
-            ))}
+              <Reveal delay={80}>
+                <h1 className="landing-hero__title mt-7 font-display text-[clamp(3.7rem,8vw,7.8rem)] font-medium leading-[0.87] tracking-[-0.085em]">
+                  Clarity for teams that <em>ship.</em>
+                </h1>
+              </Reveal>
+              <Reveal delay={160}>
+                <p className="landing-hero__lede mt-7 max-w-xl text-lg leading-relaxed text-mute sm:text-xl">
+                  Nexus brings planning, building, documentation and intelligence into one calm operating system for your team.
+                </p>
+              </Reveal>
+              <Reveal delay={240}>
+                <div className="mt-9 flex flex-wrap items-center gap-3">
+                  <MagneticButton
+                    onClick={() => navigate('/login')}
+                    className="btn-ink landing-cta landing-cta--primary px-5 py-3"
+                  >
+                    Start a workspace
+                  </MagneticButton>
+                  <a href="#system" className="landing-text-link px-2 py-3 text-sm font-medium">
+                    Explore the system
+                  </a>
+                </div>
+              </Reveal>
+              <Reveal delay={300}>
+                <div className="mt-12 grid max-w-lg grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-5 text-sm text-mute sm:grid-cols-4">
+                  {['Plan', 'Build', 'Document', 'Learn'].map((item) => (
+                    <div key={item} className="flex items-center gap-2">
+                      <Check size={14} strokeWidth={1.8} className="text-ink" />
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </Reveal>
+            </div>
+
+            <Reveal delay={140} className="relative">
+              <WorkspacePreview />
+              <div className="landing-float-card landing-float-card--pulse">
+                <span className="eyebrow">Live project pulse</span>
+                <strong>Everything is in view.</strong>
+                <span className="landing-pulse-line"><i /><i /><i /><i /><i /><i /><i /></span>
+              </div>
+              <div className="landing-float-card landing-float-card--note">
+                <span className="landing-float-card__icon"><MessageSquare size={14} /></span>
+                <span>
+                  <strong>Ask Nexus AI</strong>
+                  <small>“What changed this week?”</small>
+                </span>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal delay={320}>
+            <div className="landing-scroll-cue mt-16 hidden items-center gap-3 text-xs text-mute lg:flex">
+              <span className="landing-scroll-cue__line" />
+              Scroll to see the system
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <div className="landing-marquee border-b border-line bg-ink py-4 text-white">
+        <MarqueeBand
+          items={['Plan with intent', 'Build with context', 'Document the decision', 'Ship with confidence']}
+          durationSeconds={24}
+          className="text-white/70"
+        />
+      </div>
+
+      <section id="system" className="landing-section mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32 lg:px-10">
+        <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
+          <Reveal>
+            <p className="panel-title panel-title-accent">The system</p>
+            <h2 className="landing-section-title mt-5 max-w-md font-display text-4xl font-medium leading-[0.95] tracking-[-0.06em] sm:text-6xl">
+              Less hunting. More moving.
+            </h2>
+            <p className="mt-6 max-w-sm text-base leading-relaxed text-mute">
+              Every part of the workspace is designed to make the next useful action easier to find.
+            </p>
+          </Reveal>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {capabilities.map((item, index) => {
+              const Icon = item.icon
+              return (
+                <Reveal key={item.title} delay={index * 70} className="h-full">
+                  <article className={`landing-capability landing-capability--${item.tone} h-full`}>
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="landing-capability__icon"><Icon size={20} strokeWidth={1.6} /></span>
+                      <ArrowUpRight size={17} strokeWidth={1.5} className="landing-capability__arrow" />
+                    </div>
+                    <p className="mt-8 eyebrow">{item.label}</p>
+                    <h3 className="mt-3 max-w-xs font-display text-2xl font-medium leading-tight tracking-[-0.04em]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-4 max-w-sm text-base leading-relaxed opacity-75">{item.body}</p>
+                  </article>
+                </Reveal>
+              )
+            })}
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="bg-ink py-20 text-white">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 text-center sm:grid-cols-3">
-          {[
-            ['12+', 'Point tools it replaces'],
-            ['1', 'Place your team actually looks'],
-            ['~5 min', 'To onboard a new engineer'],
-          ].map(([n, l]) => (
-            <Reveal key={l}>
-              <div className="text-4xl font-semibold tracking-tight sm:text-5xl">{n}</div>
-              <div className="mt-2 text-sm text-white/60">{l}</div>
+      <section id="rhythm" className="border-y border-line bg-white">
+        <div className="landing-section mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32 lg:px-10">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-6 border-b border-line pb-8 sm:flex-row sm:items-end">
+              <div>
+                <p className="panel-title">A shared rhythm</p>
+                <h2 className="landing-section-title mt-5 max-w-2xl font-display text-4xl font-medium leading-[0.94] tracking-[-0.06em] sm:text-6xl">
+                  Your team should not need a tour guide.
+                </h2>
+              </div>
+              <p className="max-w-xs text-base leading-relaxed text-mute">
+                Move from intention to execution with a structure that stays readable as the work gets complex.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+            <Reveal>
+              <div className="grid gap-2" role="tablist" aria-label="Workspace rhythm">
+                {flowItems.map((item) => {
+                  const Icon = item.icon
+                  const isActive = item.key === active.key
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveFlow(item.key)}
+                      className={`landing-flow-tab ${isActive ? 'is-active' : ''}`}
+                    >
+                      <span className="landing-flow-tab__icon"><Icon size={18} strokeWidth={1.6} /></span>
+                      <span>
+                        <span className="landing-flow-tab__label">{item.label}</span>
+                        <span className="landing-flow-tab__title">{item.title}</span>
+                      </span>
+                      <span className="landing-flow-tab__indicator" style={{ backgroundColor: item.accent }} />
+                    </button>
+                  )
+                })}
+              </div>
             </Reveal>
-          ))}
+
+            <Reveal delay={120}>
+              <div className="landing-rhythm-preview" key={active.key}>
+                <div className="landing-rhythm-preview__header">
+                  <div>
+                    <span className="eyebrow">{active.label} workspace</span>
+                    <h3 className="mt-3 max-w-md font-display text-3xl font-medium leading-tight tracking-[-0.05em] sm:text-4xl">
+                      {active.title}
+                    </h3>
+                  </div>
+                  <span className="landing-rhythm-preview__status" style={{ backgroundColor: active.accent }} />
+                </div>
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-white/65">{active.body}</p>
+                <div className="landing-rhythm-preview__rows mt-10">
+                  {active.rows.map(([label, status]) => (
+                    <div key={label} className="landing-rhythm-row">
+                      <span>{label}</span>
+                      <span className="landing-rhythm-row__status">{status}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-9 flex items-center justify-between border-t border-white/15 pt-5 text-xs text-white/45">
+                  <span>Illustrative workspace preview</span>
+                  <Activity size={15} strokeWidth={1.5} />
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* Quote */}
-      <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+      <section id="workspace" className="landing-section mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32 lg:px-10">
         <Reveal>
-          <blockquote className="text-2xl font-medium leading-snug tracking-tight sm:text-3xl">
-            &ldquo;We cancelled four subscriptions the week we moved to Nexus. Planning
-            went from a Monday ritual to something that just happens.&rdquo;
-          </blockquote>
-          <figcaption className="mt-6 text-sm text-mute">
-            Priya Nair — Engineering Lead, Northwind
-          </figcaption>
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div>
+              <p className="panel-title panel-title-accent">Inside the workspace</p>
+              <h2 className="landing-section-title mt-5 max-w-3xl font-display text-4xl font-medium leading-[0.94] tracking-[-0.06em] sm:text-6xl">
+                Advanced where it helps. Quiet everywhere else.
+              </h2>
+            </div>
+            <Link to="/login" className="landing-text-link whitespace-nowrap pb-1 text-sm font-medium">
+              Open the preview
+            </Link>
+          </div>
         </Reveal>
+
+        <div className="mt-12 grid gap-3 lg:grid-cols-[1.08fr_0.92fr]">
+          <Reveal className="h-full">
+            <div className="landing-feature-board h-full">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="eyebrow">Project clarity</p>
+                  <h3 className="mt-3 max-w-sm font-display text-3xl font-medium leading-tight tracking-[-0.05em] sm:text-4xl">
+                    The important signal, without the noise.
+                  </h3>
+                </div>
+                <span className="landing-feature-board__badge">Live</span>
+              </div>
+              <div className="landing-board-grid mt-12">
+                {['Backlog', 'In progress', 'In review', 'Done'].map((column, columnIndex) => (
+                  <div key={column} className="landing-board-column">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="eyebrow">{column}</span>
+                      <span className="text-xs text-mute">{columnIndex + 1}</span>
+                    </div>
+                    <div className="mt-4 grid gap-2">
+                      {[0, 1].map((card) => (
+                        <div key={card} className={`landing-board-card ${columnIndex === 2 && card === 1 ? 'landing-board-card--highlight' : ''}`}>
+                          <span className="landing-board-card__dot" />
+                          <span>{columnIndex === 2 && card === 1 ? 'Review release notes' : ['Define scope', 'Map dependencies', 'Share context', 'Ship update'][columnIndex]}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <Reveal delay={80} className="h-full">
+              <div className="landing-feature-mini landing-feature-mini--dark h-full">
+                <div className="flex items-center justify-between">
+                  <span className="landing-feature-mini__icon"><PenTool size={18} strokeWidth={1.6} /></span>
+                  <span className="eyebrow text-white/55">Nexus AI</span>
+                </div>
+                <h3 className="mt-12 max-w-sm font-display text-2xl font-medium leading-tight tracking-[-0.04em]">
+                  The answer should come with its context.
+                </h3>
+                <p className="mt-3 max-w-sm text-base leading-relaxed text-white/60">
+                  Search less. Ask better questions. Keep the source close to the decision.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={160} className="h-full">
+              <div className="landing-feature-mini landing-feature-mini--accent h-full">
+                <div className="flex items-center justify-between">
+                  <span className="landing-feature-mini__icon"><BarChart3 size={18} strokeWidth={1.6} /></span>
+                  <span className="eyebrow">Signal, not theater</span>
+                </div>
+                <h3 className="mt-12 max-w-sm font-display text-2xl font-medium leading-tight tracking-[-0.04em]">
+                  Progress you can explain in one sentence.
+                </h3>
+                <div className="mt-7 flex items-end gap-1.5" aria-hidden>
+                  {[24, 42, 35, 61, 52, 76, 68].map((height, index) => (
+                    <span key={index} className="landing-bar" style={{ height: `${height}%` }} />
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="bg-ink py-24 text-white">
-        <div className="mx-auto max-w-3xl px-6 text-center">
+      <section id="questions" className="border-y border-line bg-white">
+        <div className="landing-section mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32 lg:px-10">
+          <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
+            <Reveal>
+              <p className="panel-title">Questions</p>
+              <h2 className="landing-section-title mt-5 max-w-sm font-display text-4xl font-medium leading-[0.95] tracking-[-0.06em] sm:text-6xl">
+                The short version.
+              </h2>
+              <p className="mt-6 max-w-sm text-base leading-relaxed text-mute">
+                A clear workspace should be easy to explain before anyone signs in.
+              </p>
+            </Reveal>
+            <Reveal delay={100}>
+              <div className="landing-faq-list">
+                {faqItems.map((item) => (
+                  <details key={item.question} className="landing-faq">
+                    <summary>
+                      <span>{item.question}</span>
+                      <span className="landing-faq__plus" aria-hidden>+</span>
+                    </summary>
+                    <p>{item.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-cta-section border-y border-line bg-accent">
+        <div className="landing-section mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:px-10">
           <Reveal>
-            <h2 className="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-              BUILD BETTER.
-              <br />
-              TOGETHER.
-            </h2>
-            <p className="mx-auto mt-5 max-w-md text-sm text-white/60">
-              Free while Nexus is in beta — every feature, no seat limits, no card.
-            </p>
-            <div className="mt-8 flex justify-center">
-              <MagneticButton
-                onClick={() => navigate('/login')}
-                className="inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 text-sm font-medium text-ink transition-colors hover:bg-white/90"
-              >
-                Get started
-                <ArrowRight size={16} strokeWidth={1.75} />
-              </MagneticButton>
+            <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
+              <div>
+                <p className="panel-title">A better default</p>
+                <h2 className="landing-section-title mt-5 max-w-3xl font-display text-5xl font-medium leading-[0.9] tracking-[-0.08em] sm:text-7xl">
+                  Make the work easier to see.
+                </h2>
+              </div>
+              <div className="max-w-xs lg:pb-1">
+                <p className="text-base leading-relaxed text-ink/70">
+                  Bring your team into one clear, connected workspace and let the structure do more of the remembering.
+                </p>
+                <MagneticButton onClick={() => navigate('/login')} className="btn-ink landing-cta mt-6 px-5 py-3">
+                  Get started
+                </MagneticButton>
+              </div>
             </div>
           </Reveal>
         </div>
       </section>
 
       <SiteFooter />
-    </div>
+    </main>
   )
 }
 
 function SiteNav() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-6">
-      <div className="mx-auto mt-4 flex h-16 max-w-6xl items-center justify-between rounded-full panel/75 pl-7 pr-4 shadow-[0_10px_40px_-14px_rgba(17,17,17,0.22)] backdrop-blur-md sm:pr-5">
-        <Link to="/" className="flex items-center">
-          <img src="/logo-wordmark.png" alt="Nexus" className="h-7 w-auto" />
+    <header className="landing-nav fixed inset-x-0 top-0 z-50 px-4 sm:px-6">
+      <div className="landing-nav__inner mx-auto mt-4 flex h-[4.25rem] max-w-7xl items-center justify-between rounded-full border border-line/80 bg-paper/85 px-4 shadow-panel backdrop-blur-xl sm:px-6">
+        <Link to="/" className="flex items-center" aria-label="Nexus home">
+          <img src="/logo-wordmark.png" alt="Nexus" className="h-6 w-auto" />
         </Link>
-        <nav className="hidden items-center gap-8 text-sm text-ink/70 md:flex">
-          <a href="#features" className="transition-colors hover:text-ink">
-            Features
-          </a>
-          <a href="#workflow" className="transition-colors hover:text-ink">
-            How it works
-          </a>
+        <nav className="hidden items-center gap-8 text-sm text-ink/65 md:flex" aria-label="Main navigation">
+          <a href="#system" className="landing-nav__link">The system</a>
+          <a href="#rhythm" className="landing-nav__link">How it works</a>
+          <a href="#workspace" className="landing-nav__link">Workspace</a>
         </nav>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            to="/login"
-            className="hidden px-3 py-2 text-sm font-medium text-ink/70 transition-colors hover:text-ink sm:block"
-          >
+        <div className="flex items-center gap-2">
+          <Link to="/login" className="hidden px-3 py-2 text-sm font-medium text-ink/65 transition-colors hover:text-ink sm:block">
             Log in
           </Link>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black"
-          >
+          <Link to="/login" className="landing-nav__cta px-4 py-2.5 text-sm font-medium">
             Get started
-            <ArrowRight size={15} strokeWidth={1.75} />
           </Link>
         </div>
       </div>
@@ -324,276 +475,134 @@ function SiteNav() {
   )
 }
 
-/** A footer entry either walks to a section of this page or navigates to a route. */
-type FooterLink = { label: string; href?: string; to?: string }
+function WorkspacePreview() {
+  return (
+    <div className="landing-workspace-wrap">
+      <div className="landing-workspace-shadow" aria-hidden />
+      <div className="landing-workspace">
+        <div className="landing-workspace__chrome">
+          <span className="landing-window-dot" />
+          <span className="landing-window-dot" />
+          <span className="landing-window-dot" />
+          <span className="ml-3 text-[11px] text-mute">nexus / workspace</span>
+          <span className="ml-auto landing-window-pill">Preview</span>
+        </div>
+        <div className="grid min-h-[25rem] grid-cols-1 sm:min-h-[30rem] sm:grid-cols-[12rem_1fr]">
+          <aside className="landing-workspace__sidebar hidden sm:block">
+            <div className="flex items-center gap-2 border-b border-line/70 px-4 py-5">
+              <span className="landing-mark">N</span>
+              <span className="font-display text-sm font-medium tracking-[-0.04em]">nexus</span>
+            </div>
+            <div className="grid gap-1 p-3">
+              {['Overview', 'My work', 'Projects', 'Sprints', 'Wiki', 'Nexus AI'].map((item, index) => (
+                <span key={item} className={`landing-workspace__nav ${index === 0 ? 'is-active' : ''}`}>
+                  <span className="landing-nav-dot" />
+                  {item}
+                </span>
+              ))}
+            </div>
+            <div className="mt-auto p-3">
+              <div className="landing-workspace__sidebar-note">
+                <span className="eyebrow">Workspace health</span>
+                <strong>Clear</strong>
+                <span className="text-xs text-mute">No blockers detected</span>
+              </div>
+            </div>
+          </aside>
+          <div className="landing-workspace__main p-4 sm:p-7">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="eyebrow">Overview / Monday</span>
+                <h3 className="mt-2 font-display text-2xl font-medium leading-none tracking-[-0.055em] sm:text-4xl">Good morning, team.</h3>
+              </div>
+              <span className="landing-avatar">D</span>
+            </div>
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              {[
+                ['Active sprint', 'Sprint 08', '62% on track'],
+                ['Open work', '18 items', '4 need attention'],
+                ['Team pulse', 'Steady', 'Updated 2m ago'],
+              ].map(([label, value, meta], index) => (
+                <div key={label} className={`landing-workspace-stat ${index === 0 ? 'landing-workspace-stat--accent' : ''}`}>
+                  <span className="eyebrow">{label}</span>
+                  <strong>{value}</strong>
+                  <small>{meta}</small>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1.15fr_0.85fr]">
+              <div className="landing-workspace-panel">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="eyebrow">Today&apos;s focus</span>
+                  <span className="landing-panel-action">View all</span>
+                </div>
+                <div className="mt-5 grid gap-2.5">
+                  {[
+                    ['Finalize onboarding flow', 'In progress'],
+                    ['Review API handoff', 'In review'],
+                    ['Update the release brief', 'Queued'],
+                  ].map(([title, status]) => (
+                    <div key={title} className="landing-workspace-task">
+                      <span className="landing-task-check"><Check size={11} strokeWidth={2} /></span>
+                      <span className="min-w-0 flex-1 truncate text-xs font-medium">{title}</span>
+                      <span className="hidden text-[10px] text-mute sm:block">{status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="landing-workspace-panel landing-workspace-panel--dark">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="eyebrow text-white/55">Sprint health</span>
+                  <Activity size={14} strokeWidth={1.5} className="text-white/55" />
+                </div>
+                <strong className="mt-8 block font-display text-3xl font-medium tracking-[-0.06em]">On track</strong>
+                <div className="mt-6 h-1.5 rounded-full bg-white/15"><span className="block h-full w-[62%] rounded-full bg-accent" /></div>
+                <div className="mt-3 flex justify-between text-[10px] text-white/55"><span>8 pts complete</span><span>13 remaining</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function SiteFooter() {
-  // Only destinations that exist. Every entry here used to point at "#", so
-  // clicking Roadmap, Careers, Docs or Status did nothing at all — which reads
-  // as a broken site rather than an unbuilt one. Sections that do not exist yet
-  // are left out until they do.
-  const columns: { title: string; links: FooterLink[] }[] = [
-    {
-      title: 'Product',
-      links: [
-        { label: 'Features', href: '#features' },
-        { label: 'How it works', href: '#workflow' },
-        { label: 'Sign in', to: '/login' },
-      ],
-    },
-    {
-      title: 'Legal',
-      links: [
-        { label: 'Privacy', to: '/privacy' },
-        { label: 'Terms', to: '/terms' },
-      ],
-    },
-  ]
   return (
     <footer className="border-t border-line bg-paper">
-      <div className="mx-auto max-w-6xl px-6 py-14">
-        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
-          <div className="col-span-2 sm:col-span-1">
-            <img src="/logo-wordmark.png" alt="Nexus" className="h-5 w-auto" />
-            <p className="mt-3 max-w-[14rem] text-xs leading-relaxed text-mute">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
+        <div className="flex flex-col justify-between gap-10 sm:flex-row sm:items-start">
+          <div className="max-w-xs">
+            <img src="/logo-wordmark.png" alt="Nexus" className="h-6 w-auto" />
+            <p className="mt-4 text-base leading-relaxed text-mute">
               One intelligent workspace for planning, building, documenting and shipping software.
             </p>
           </div>
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h4 className="panel-title">
-                {col.title}
-              </h4>
-              <ul className="mt-4 flex flex-col gap-2.5">
-                {col.links.map((link) =>
-                  link.to ? (
-                    <li key={link.label}>
-                      <Link
-                        to={link.to}
-                        className="text-sm text-ink/70 transition-colors hover:text-ink"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ) : (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-sm text-ink/70 transition-colors hover:text-ink"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ),
-                )}
-              </ul>
+          <div className="grid grid-cols-2 gap-x-14 gap-y-8 text-sm">
+            <div>
+              <p className="eyebrow">Explore</p>
+              <div className="mt-4 grid gap-3 text-ink/70">
+                <a href="#system" className="landing-footer-link">The system</a>
+                <a href="#rhythm" className="landing-footer-link">How it works</a>
+                <a href="#workspace" className="landing-footer-link">Workspace</a>
+                <a href="#questions" className="landing-footer-link">Questions</a>
+              </div>
             </div>
-          ))}
-        </div>
-        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-mute sm:flex-row sm:items-center sm:justify-between">
-          <span>&copy; {new Date().getFullYear()} Nexus. All rights reserved.</span>
-          <div className="flex gap-5">
-            <Link to="/privacy" className="transition-colors hover:text-ink">
-              Privacy
-            </Link>
-            <Link to="/terms" className="transition-colors hover:text-ink">
-              Terms
-            </Link>
+            <div>
+              <p className="eyebrow">Account</p>
+              <div className="mt-4 grid gap-3 text-ink/70">
+                <Link to="/login" className="landing-footer-link">Sign in</Link>
+                <Link to="/privacy" className="landing-footer-link">Privacy</Link>
+                <Link to="/terms" className="landing-footer-link">Terms</Link>
+              </div>
+            </div>
           </div>
+        </div>
+        <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-mute sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} Nexus. All rights reserved.</span>
+          <span>Made for teams who care about the work.</span>
         </div>
       </div>
     </footer>
-  )
-}
-
-function ProductMock() {
-  const greetingForHour = (hour: number) => {
-    if (hour < 5) return 'GOOD NIGHT'
-    if (hour < 12) return 'GOOD MORNING'
-    if (hour < 17) return 'GOOD AFTERNOON'
-    if (hour < 21) return 'GOOD EVENING'
-    return 'GOOD NIGHT'
-  }
-  const greeting = greetingForHour(new Date().getHours())
-  const nav = [
-    { label: 'Home', active: true },
-    { label: 'My Work', active: false },
-    { label: 'Projects', active: false },
-    { label: 'Sprints', active: false },
-    { label: 'Board', active: false },
-    { label: 'Analytics', active: false },
-  ]
-  const focus = [
-    ['TASK-186', 'Implement JWT authentication', 'In Progress'],
-    ['TASK-187', 'Build project dashboard', 'In Review'],
-    ['TASK-188', 'Integrate payment API', 'Blocked'],
-  ]
-  return (
-    <div className="animate-float overflow-hidden rounded-lg panel shadow-[0_40px_90px_-30px_rgba(17,17,17,0.28)]">
-      <div className="flex items-center gap-1.5 border-b border-line px-4 py-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="ml-3 text-[11px] text-mute">nexus.app / home</span>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr]">
-        <aside className="hidden flex-col gap-1 border-r border-line p-3 sm:flex">
-          <div className="px-2 pb-2">
-            <img src="/logo-wordmark.png" alt="" className="h-4 w-auto" />
-          </div>
-          {nav.map((item) => (
-            <div
-              key={item.label}
-              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-xs ${
-                item.active ? 'bg-ink text-white' : 'text-ink/60'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  item.active ? 'bg-accent' : 'bg-line'
-                }`}
-              />
-              {item.label}
-            </div>
-          ))}
-        </aside>
-        <div className="p-5 sm:p-7">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-mute">Overview</p>
-          <h3 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
-            {greeting}, USER.
-          </h3>
-          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="border border-line p-4 lg:col-span-2">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-mute">
-                Today&apos;s Focus
-              </p>
-              <div className="mt-3 flex flex-col">
-                {focus.map(([id, title, status]) => (
-                  <div
-                    key={id}
-                    className="flex items-center justify-between border-b border-line py-2 last:border-0"
-                  >
-                    <span className="truncate text-xs">
-                      <span className="mr-2 font-mono text-[10px] text-mute">{id}</span>
-                      {title}
-                    </span>
-                    <span
-                      className={`ml-3 shrink-0 text-[10px] ${
-                        status === 'Blocked' ? 'text-danger' : 'text-mute'
-                      }`}
-                    >
-                      {status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="border border-line bg-ink p-4 text-white">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/50">
-                Sprint Health
-              </p>
-              <p className="mt-1 text-lg font-semibold tracking-tight">SPRINT 8</p>
-              <div className="mt-3 h-1 w-full bg-white/15">
-                <div className="h-full w-1/3 bg-accent" />
-              </div>
-              <div className="mt-3 space-y-1 text-[10px] text-white/60">
-                <div className="flex justify-between">
-                  <span>Completed</span>
-                  <span>14</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Remaining</span>
-                  <span>28</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function PlanVisual() {
-  const rows = [
-    ['Auth service hardening', '5'],
-    ['Billing webhook retries', '3'],
-    ['Onboarding empty states', '2'],
-    ['Search relevance pass', '8'],
-  ]
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-mute">
-        <Layers size={13} strokeWidth={1.75} /> Backlog → Sprint 9
-      </div>
-      {rows.map(([title, pts], i) => (
-        <div
-          key={title}
-          className={`flex items-center justify-between border px-3 py-2 text-xs ${
-            i < 2 ? 'border-ink bg-white' : 'border-line bg-paper text-mute'
-          }`}
-        >
-          <span className="flex items-center gap-2">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${i < 2 ? 'bg-accent' : 'bg-line'}`}
-            />
-            {title}
-          </span>
-          <span className="font-mono text-[10px]">{pts} pt</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function BoardVisual() {
-  const columns: Array<[string, string[]]> = [
-    ['To Do', ['TASK-190', 'TASK-193']],
-    ['In Progress', ['TASK-186', 'TASK-188']],
-    ['Done', ['TASK-181']],
-  ]
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {columns.map(([name, cards]) => (
-        <div key={name} className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-mute">
-            <Kanban size={12} strokeWidth={1.75} />
-            {name}
-          </div>
-          {cards.map((c) => (
-            <div key={c} className="panel px-2 py-2">
-              <div className="font-mono text-[9px] text-mute">{c}</div>
-              <div className="mt-1 h-1 w-full bg-line" />
-              <div className="mt-1 h-1 w-2/3 bg-line" />
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function CopilotVisual() {
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-mute">
-        <Sparkles size={13} strokeWidth={1.75} /> Nexus AI
-      </div>
-      <div className="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-ink px-3 py-2 text-xs text-white">
-        What&apos;s at risk in Sprint 8?
-      </div>
-      <div className="max-w-[90%] rounded-lg rounded-bl-sm panel px-3 py-2 text-xs leading-relaxed text-ink/80">
-        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-mute">
-          <MessageSquare size={11} strokeWidth={1.75} /> Nexus
-        </span>
-        <span className="mt-1 block">
-          TASK-188 (payment API) is blocked and on the critical path. Two review items
-          are stale &gt; 2 days. Velocity trend suggests a 4-point overshoot.
-        </span>
-      </div>
-      <div className="flex items-center gap-1.5 text-[10px] text-mute">
-        <GitBranch size={11} strokeWidth={1.75} /> Grounded in this sprint&apos;s data
-      </div>
-    </div>
   )
 }
