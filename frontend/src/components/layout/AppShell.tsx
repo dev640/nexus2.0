@@ -67,13 +67,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main key={location.pathname} className="workspace-main animate-page-in flex-1 overflow-y-auto">
         <div className="workspace-topbar sticky top-0 z-30 hidden items-center justify-between gap-4 border-b border-line/70 bg-paper/85 px-8 py-3 backdrop-blur-md lg:flex">
           <div className="flex items-center gap-2 text-sm">
-            <span className="font-display text-[15px] tracking-tight text-mute">Nexus</span>
+            <span className="workspace-topbar__brand font-display text-[15px] tracking-tight text-mute">Nexus</span>
             <span className="text-line-strong">/</span>
             <span className="font-medium text-ink">{pageLabel(location.pathname)}</span>
           </div>
-          <span className="workspace-topbar__date text-[11px] font-medium uppercase tracking-[0.14em] text-mute">
-            {today}
-          </span>
+          <div className="workspace-topbar__meta flex items-center gap-3">
+            <span className="workspace-topbar__status hidden items-center gap-1.5 text-[11px] font-medium text-mute xl:inline-flex">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success shadow-[0_0_0_3px_rgb(21_128_61/12%)]" />
+              Workspace live
+            </span>
+            <span className="workspace-topbar__date text-[11px] font-medium uppercase tracking-[0.14em] text-mute">
+              {today}
+            </span>
+          </div>
         </div>
 
         {syncError && (

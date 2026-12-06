@@ -92,7 +92,7 @@ export function Projects() {
       <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Projects</h1>
 
       {projects.length === 0 ? (
-        <section className="panel mt-8 max-w-2xl p-8 sm:p-10">
+        <section className="panel empty-state mt-8 max-w-2xl p-8 sm:p-10">
           <div className="panel-title panel-title-accent">Workspace</div>
           <h2 className="mt-4 font-display text-3xl tracking-tight sm:text-4xl">
             Your project space is ready.
