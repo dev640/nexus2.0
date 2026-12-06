@@ -141,3 +141,23 @@ describe('invalidated-session dispatch', () => {
     await expect(api.get('/users/me')).rejects.toBeDefined()
   })
 })
+
+describe('credential exchange headers', () => {
+  afterEach(() => {
+    storeToken(null)
+    api.defaults.adapter = ['xhr', 'http', 'fetch']
+  })
+
+  it('does not carry a stale bearer into a new login request', async () => {
+    let authorization: unknown = 'not-captured'
+    storeToken('stale-token')
+    api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+      authorization = config.headers.get('Authorization')
+      return { data: {}, status: 200, statusText: 'OK', headers: {}, config }
+    }
+
+    await api.post('/auth/login', { email: 'devendra@nexus.com', password: 'redacted' })
+
+    expect(authorization).toBeUndefined()
+  })
+})

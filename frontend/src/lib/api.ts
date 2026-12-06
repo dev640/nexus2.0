@@ -61,6 +61,12 @@ export const api = axios.create({
 })
 
 api.interceptors.request.use(async (config) => {
+  // A previous session must never be mixed into a fresh credential exchange.
+  // In particular, a stale bearer on /auth/login can be rejected by the
+  // backend before it evaluates the email/password, which made valid local
+  // credentials appear to fail with 403 until storage was cleared manually.
+  if (isAuthEndpoint(config.url)) return config
+
   // When Supabase auth is enabled it is the source of truth: its session
   // manager refreshes tokens before they expire, so always send the live one.
   if (supabaseEnabled && supabase) {
@@ -1233,6 +1239,10 @@ export function apiErrorMessage(err: unknown, fallback = 'Something went wrong')
         return fieldMessages.map(([, message]) => message).join('; ')
       }
     }
+    // Preserve Axios's status/transport message when the server returns an
+    // empty body. Collapsing it to a generic fallback made local proxy and
+    // authentication failures indistinguishable from a bad password.
+    if (err.message) return err.message
     return fallback
   }
   if (err instanceof Error) return err.message

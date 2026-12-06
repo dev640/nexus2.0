@@ -183,8 +183,7 @@ export function Login() {
           )}
           {!supabaseEnabled && (
             <p className="text-center text-xs text-mute">
-              Dev seed logins: devendra@nexus.com · achal@nexus.com · vidhi@nexus.com ·
-              palak@nexus.com — password <span className="font-mono">password123</span>
+              Local development authentication is enabled for the seeded workspace accounts.
             </p>
           )}
           <div className="mt-2 rounded-xl bg-paper px-4 py-4">

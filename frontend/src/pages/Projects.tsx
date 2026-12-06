@@ -91,8 +91,25 @@ export function Projects() {
       </div>
       <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Projects</h1>
 
-      <div className="mt-8 flex flex-col gap-6">
-        {projects.map((project, i) => {
+      {projects.length === 0 ? (
+        <section className="panel mt-8 max-w-2xl p-8 sm:p-10">
+          <div className="panel-title panel-title-accent">Workspace</div>
+          <h2 className="mt-4 font-display text-3xl tracking-tight sm:text-4xl">
+            Your project space is ready.
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+            Start with one clear outcome, then connect the people, sprints and tasks that move it
+            forward.
+          </p>
+          {canManage && (
+            <button onClick={() => setModalOpen(true)} className="btn-ink mt-6">
+              Create your first project
+            </button>
+          )}
+        </section>
+      ) : (
+        <div className="mt-8 flex flex-col gap-6">
+          {projects.map((project, i) => {
           const team = teams.find((t) => t.projectIds.includes(project.id))
           const teamMembers = team ? team.memberIds.map((id) => memberById(members, id)).filter(Boolean) : []
 
@@ -180,8 +197,9 @@ export function Projects() {
             </div>
           </div>
           )
-        })}
-      </div>
+          })}
+        </div>
+      )}
 
       <NewProjectModal open={modalOpen} onClose={() => setModalOpen(false)} />
       <EditProjectModal
