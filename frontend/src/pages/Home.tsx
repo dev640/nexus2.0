@@ -226,41 +226,105 @@ export function Home() {
 
   return (
     <div className="page home-page">
-      <div className="home-kicker flex flex-wrap items-center gap-3">
-        <span className="eyebrow">Overview</span>
-        <span className="chip">{userRole}</span>
-      </div>
-      <h1 className="page-title home-hero-title mt-2 text-[2.6rem] sm:text-6xl lg:text-[4.15rem]">
-        {greeting}
-        {name ? (
-          <>
-            ,<br />
-            {name.toUpperCase()}.
-          </>
-        ) : (
-          '.'
-        )}
-      </h1>
-      <p className="home-hero-lede mt-4 max-w-2xl text-[15px] leading-relaxed text-mute">
-        {isManager
-          ? 'Here is where the workspace stands and what needs your attention.'
-          : 'Here is what needs your attention.'}
-      </p>
+      <header className="home-hero-grid">
+        <div className="home-hero-copy">
+          <div className="home-kicker flex flex-wrap items-center gap-3">
+            <span className="eyebrow">Overview</span>
+            <span className="chip">{userRole}</span>
+          </div>
+          <h1 className="page-title home-hero-title mt-2 text-[2.6rem] sm:text-6xl lg:text-[4.15rem]">
+            {greeting}
+            {name ? (
+              <>
+                ,<br />
+                {name.toUpperCase()}.
+              </>
+            ) : (
+              '.'
+            )}
+          </h1>
+          <p className="home-hero-lede mt-4 max-w-2xl text-[15px] leading-relaxed text-mute">
+            {isManager
+              ? 'Here is where the workspace stands and what needs your attention.'
+              : 'Here is what needs your attention.'}
+          </p>
+          <div className="home-hero-actions mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/my-work" className="btn-ink px-4 py-2 text-sm font-medium">
+              Review my work
+            </Link>
+            <Link to="/copilot" className="home-text-link text-sm font-medium">
+              Ask Copilot
+            </Link>
+          </div>
+        </div>
+
+        <aside className="home-pulse-card" aria-label="Workspace pulse">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span className="eyebrow">Workspace pulse</span>
+              <p className="mt-2 text-lg font-medium text-ink">
+                {activeSprint ? `Sprint ${activeSprint.number}` : 'No active sprint'}
+              </p>
+              {activeSprint && <p className="mt-1 max-w-[18rem] text-sm leading-relaxed text-mute">{activeSprint.goal}</p>}
+            </div>
+            <span className="home-pulse-status">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+              {activeSprint?.status === 'ACTIVE' ? 'Live' : 'Latest'}
+            </span>
+          </div>
+          <div className="mt-7 flex items-end justify-between gap-4">
+            <div>
+              <div className="home-pulse-value">{sprintPct}%</div>
+              <p className="mt-1 text-sm text-mute">sprint complete</p>
+            </div>
+            <span className="home-pulse-detail">{sprintRemainingPoints} pts remaining</span>
+          </div>
+          <div
+            className="home-progress-track mt-4"
+            role="progressbar"
+            aria-label="Sprint progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={sprintPct}
+          >
+            <div className="home-progress-fill" style={{ width: `${sprintPct}%` }} />
+          </div>
+          <div className="home-pulse-grid mt-5">
+            <div>
+              <span>Urgent work</span>
+              <strong>{openUrgent.length}</strong>
+            </div>
+            <div>
+              <span>Unread</span>
+              <strong>{unreadMail + unreadNotifications}</strong>
+            </div>
+          </div>
+        </aside>
+      </header>
 
       <dl className="home-stat-grid mt-9 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
         {[
-          { label: 'Open tasks', value: myOpen.length },
-          { label: 'In review', value: myTasks.filter((t) => t.status === 'IN_REVIEW').length },
-          { label: 'Blocked', value: myBlocked.length },
-          { label: 'Sprint complete', value: `${sprintPct}%` },
+          { label: 'Open tasks', value: myOpen.length, meta: 'Assigned to you', tone: 'ink' },
+          {
+            label: 'In review',
+            value: myTasks.filter((t) => t.status === 'IN_REVIEW').length,
+            meta: 'Awaiting feedback',
+            tone: 'blue',
+          },
+          { label: 'Blocked', value: myBlocked.length, meta: 'Needs a decision', tone: 'red' },
+          { label: 'Sprint complete', value: `${sprintPct}%`, meta: activeSprint?.goal ?? 'No sprint yet', tone: 'yellow' },
         ].map((stat) => (
-          <div key={stat.label} className="home-stat-card bg-white px-5 py-4">
-            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute">
-              {stat.label}
-            </dt>
+          <div key={stat.label} className={`home-stat-card home-stat-card--${stat.tone} bg-white px-5 py-4`}>
+            <div className="home-stat-top">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute">
+                {stat.label}
+              </dt>
+              <span aria-hidden="true" className="home-stat-dot" />
+            </div>
             <dd className="mt-1.5 font-display text-3xl font-medium tracking-tight text-ink">
               {stat.value}
             </dd>
+            <span className="home-stat-meta mt-1 block truncate text-xs text-mute">{stat.meta}</span>
           </div>
         ))}
       </dl>
@@ -276,22 +340,27 @@ export function Home() {
 
       <div className="home-primary-grid mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
         <section className="home-focus-card col-span-2 panel p-6">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="panel-title">
-              Your Focus
-            </h2>
+          <div className="home-section-header mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="panel-title">Your Focus</h2>
+              <p className="mt-2 text-sm text-mute">The work that is moving today.</p>
+            </div>
             {currentUser && (
-              <span className="text-xs text-mute">
-                {plural(myOpen.length, 'open task')} assigned to you
-              </span>
+              <span className="home-section-count">{plural(myOpen.length, 'open task')} assigned</span>
             )}
           </div>
           {!currentUser ? (
             <p className="py-2 text-sm text-mute">Sign in to see the work assigned to you.</p>
           ) : focusRows.length === 0 ? (
-            <p className="py-2 text-sm text-mute">
-              Nothing assigned to you is in progress, in review or blocked right now.
-            </p>
+            <div className="home-focus-empty">
+              <div className="home-empty-mark" aria-hidden="true">—</div>
+              <div>
+                <p className="font-medium text-ink">Nothing is actively moving.</p>
+                <p className="mt-1 max-w-md text-sm leading-relaxed text-mute">
+                  Your open work is queued or complete. Start with the next task in My Work when you are ready.
+                </p>
+              </div>
+            </div>
           ) : (
             <div className="flex flex-col gap-2">
               {focusRows.map((t) => (
@@ -301,23 +370,23 @@ export function Home() {
           )}
           <Link
             to="/my-work"
-            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            className="home-text-link mt-5 inline-block text-sm font-medium"
           >
-            See all your work →
+            See all your work
           </Link>
         </section>
 
         <section className="home-sprint-card rounded-[28px] border-0 bg-ink p-6 text-white shadow-pop">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-white/50">
-            Sprint Health
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-white/50">Sprint Health</h2>
+            <span className="home-sprint-status">Active</span>
+          </div>
           {activeSprint ? (
             <>
-              <div className="text-3xl font-semibold tracking-tight">
-                SPRINT {activeSprint.number}
-              </div>
-              <div className="mt-4 h-1.5 w-full rounded-full bg-white/15">
-                <div className="h-1.5 rounded-full bg-accent" style={{ width: `${sprintPct}%` }} />
+              <div className="mt-5 text-3xl font-semibold tracking-tight">SPRINT {activeSprint.number}</div>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">{activeSprint.goal}</p>
+              <div className="mt-5 h-1.5 w-full rounded-full bg-white/15">
+                <div className="h-1.5 rounded-full bg-accent transition-[width] duration-700 ease-out" style={{ width: `${sprintPct}%` }} />
               </div>
               <div className="mt-2 text-sm text-white/70">{sprintPct}% complete</div>
               <div className="mt-6 grid grid-cols-2 gap-y-2 text-sm">
@@ -360,9 +429,9 @@ export function Home() {
           )}
           <Link
             to="/copilot"
-            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            className="home-text-link mt-4 inline-block text-sm font-medium"
           >
-            Ask the Copilot →
+            Ask the Copilot
           </Link>
         </section>
 
@@ -386,9 +455,9 @@ export function Home() {
           </div>
           <Link
             to="/inbox"
-            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            className="home-text-link mt-4 inline-block text-sm font-medium"
           >
-            Open the Inbox →
+            Open the Inbox
           </Link>
         </section>
       </div>
@@ -439,11 +508,9 @@ export function Home() {
             ) : (
               <div className="flex flex-col gap-2">
                 {myActivity.map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex justify-between gap-3 border-b border-line py-2 text-sm last:border-0"
-                  >
-                    <span className="min-w-0 truncate">{a.text}</span>
+                  <div key={a.id} className="home-activity-row">
+                    <span aria-hidden="true" className="home-activity-dot" />
+                    <span className="min-w-0 flex-1 truncate">{a.text}</span>
                     <span className="shrink-0 text-mute">{a.time}</span>
                   </div>
                 ))}
@@ -463,14 +530,14 @@ export function Home() {
                 : 'None of your open work is urgent or high priority.'}
             </p>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="home-priority-list flex flex-col gap-2">
               {priorityRows.slice(0, 6).map((t) => (
                 <div
                   key={t.id}
                   className="flex items-center justify-between border-b border-line py-2 text-sm last:border-0"
                 >
                   <span className="min-w-0 truncate">{t.title}</span>
-                  <span className="shrink-0 text-xs font-medium text-danger">{t.priority}</span>
+                  <span className="home-priority-label shrink-0 text-xs font-medium">{t.priority}</span>
                 </div>
               ))}
             </div>
@@ -489,11 +556,9 @@ export function Home() {
             ) : (
               <div className="flex flex-col gap-2">
                 {workspaceActivity.map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex justify-between gap-3 border-b border-line py-2 text-sm last:border-0"
-                  >
-                    <span className="min-w-0 truncate">{a.text}</span>
+                  <div key={a.id} className="home-activity-row">
+                    <span aria-hidden="true" className="home-activity-dot" />
+                    <span className="min-w-0 flex-1 truncate">{a.text}</span>
                     <span className="shrink-0 text-mute">{a.time}</span>
                   </div>
                 ))}
@@ -511,15 +576,15 @@ export function Home() {
                 : 'Roster, workload and delivery trends for the whole team.'}
             </p>
             <div className="flex flex-col gap-2 text-sm">
-              <Link to="/team" className="underline underline-offset-4">
-                Team roster →
+              <Link to="/team" className="home-text-link w-fit">
+                Team roster
               </Link>
-              <Link to="/analytics" className="underline underline-offset-4">
-                Analytics →
+              <Link to="/analytics" className="home-text-link w-fit">
+                Analytics
               </Link>
               {isAdmin && (
-                <Link to="/admin" className="underline underline-offset-4">
-                  Admin console →
+                <Link to="/admin" className="home-text-link w-fit">
+                  Admin console
                 </Link>
               )}
             </div>

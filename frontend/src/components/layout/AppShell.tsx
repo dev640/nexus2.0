@@ -64,7 +64,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
 
-      <main key={location.pathname} className="workspace-main animate-page-in flex-1 overflow-y-auto">
+      <main
+        key={location.pathname}
+        className={`workspace-main ${location.pathname === '/' ? 'workspace-main--home' : ''} animate-page-in flex-1 overflow-y-auto`}
+      >
         <div className="workspace-topbar sticky top-0 z-30 hidden items-center justify-between gap-4 border-b border-line/70 bg-paper/85 px-8 py-3 backdrop-blur-md lg:flex">
           <div className="flex items-center gap-2 text-sm">
             <span className="workspace-topbar__brand font-display text-[15px] tracking-tight text-mute">Nexus</span>
