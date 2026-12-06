@@ -12,7 +12,7 @@ import {
   storeToken,
   type ApiUser,
 } from '../../lib/api'
-import { supabase, supabaseEnabled, supabaseSignIn, supabaseSignOut } from '../../lib/supabase'
+import { supabase, supabaseEnabled, supabaseGetSession, supabaseSignIn, supabaseSignOut } from '../../lib/supabase'
 import { clearAvatarCache } from '../../hooks/useAvatar'
 import type { AuthResult } from '../contracts'
 import type { UserRole } from '../models'
@@ -166,8 +166,16 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
     bootstrapFromStoredToken: async () => {
       if (get().isBootstrapped) return
       if (supabaseEnabled && supabase) {
-        const { data } = await supabase.auth.getSession()
-        if (!data.session) {
+        let session = null
+        try {
+          session = await supabaseGetSession()
+        } catch {
+          // A misconfigured or unreachable Supabase project must not trap the
+          // public app behind the intro loader forever.
+          set({ isAuthenticated: false, isBootstrapped: true })
+          return
+        }
+        if (!session) {
           // No session is a valid answer, and the answer is final: mark it
           // resolved so App.tsx renders the public routes. Leaving the flag unset
           // made every browser without a stored session render a blank page.
