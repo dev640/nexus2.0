@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableConfigurationProperties({SupabaseProperties.class, PushProperties.class})
 // JPA auditing is enabled in JpaAuditingConfig, not here: web-layer test slices
 // have no JPA context and cannot satisfy a jpaMappingContext.
-@EnableScheduling // periodic vector-index refresh for the Nexus AI assistant
+@EnableScheduling // periodic vector-index refresh for the Nexus AI assistant at /ai
 public class BackendApplication {
 
 	public static void main(String[] args) {

@@ -1,8 +1,7 @@
 # NEXUS — Agile Project Management Platform
 
 One workspace for planning, building, documenting and shipping software: projects, sprints,
-a task board and backlog, a wiki, an inbox, a calendar, analytics, a real-time whiteboard and an
-AI copilot — all on one data model.
+a task board and backlog, a wiki, an inbox, a calendar, analytics, a real-time whiteboard — all on one data model.
 
 > **Product requirements, API surface and delivery history: [`PRD.md`](PRD.md).**
 > **Deployment variables: [`.env.example`](.env.example).**
@@ -107,8 +106,6 @@ the WebSocket whiteboard work in production.
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` — the app derives the JDBC URL from it |
    | `REDIS_URL` | `${{Redis.REDIS_URL}}` — the app derives host/port/password from it |
    | `NEXUS_SUPABASE_URL` | Optional — enables Supabase Auth (see below) |
-   | `NEXUS_LLM_API_KEY` | Optional — leave empty for grounded (data-only) Copilot answers |
-   | `NEXUS_LLM_MODEL` | Required once a key is set; there is no default on purpose ([why](OPERATIONS.md#6-turning-on-the-llm-copilot)) |
    | `OPENAI_API_KEY` | Optional — enables Nexus AI generated answers (RAG chat at `/ai`); without it answers run in context-only mode. `OPENAI_MODEL` (default `gpt-4o-mini`) and `OPENAI_EMBEDDING_MODEL` (default `text-embedding-3-small`) are also read, and the knowledge index must be built once with `POST /api/ai/knowledge/reindex` ([why](OPERATIONS.md#nexus-ai-generated-answers-at-ai)) |
 
    `PORT` is injected by the platform automatically, and the app derives its datasource from
