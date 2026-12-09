@@ -8,7 +8,6 @@ import {
   type ApiUserRole,
 } from '../lib/api'
 import { forgetAvatar, invalidateAvatar } from '../hooks/useAvatar'
-import { emitAlert } from '../hooks/useDeviceAlerts'
 import {
   alertPermission,
   loadAlertPreferences,
@@ -77,6 +76,7 @@ export function Settings() {
   const changeUserRole = useAppStore((s) => s.changeUserRole)
   const userRole = useAppStore((s) => s.userRole)
   const currentUser = useAppStore((s) => s.currentUser)
+  const pushAlert = useAppStore((s) => s.pushAlert)
   const isAdmin = userRole === 'ADMIN'
 
   const [displayName, setDisplayName] = useState(settings.displayName)
@@ -454,7 +454,7 @@ export function Settings() {
             </button>
             <button
               type="button"
-              onClick={() => emitAlert('Nexus', 'Test alert — this is what new activity looks like.')}
+              onClick={() => pushAlert('Nexus', 'Test alert — this is what new activity looks like.')}
               className="btn-quiet px-4 py-2 text-sm"
             >
               Test in-app alert
