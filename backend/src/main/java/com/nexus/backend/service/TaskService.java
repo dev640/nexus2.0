@@ -122,7 +122,7 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public List<TaskResponse> findAll() {
-        return taskRepository.findByCompanyId(currentTenant.require()).stream()
+        return taskRepository.findWithDetailsByCompanyId(currentTenant.require()).stream()
             .map(this::mapToResponse)
             .toList();
     }
@@ -131,7 +131,7 @@ public class TaskService {
     public List<TaskResponse> findByProjectId(Long projectId) {
         Project project = projectRepository.findByIdAndCompanyId(projectId, currentTenant.require())
             .orElseThrow(() -> new ResourceNotFoundException("Project", "id", projectId));
-        return taskRepository.findByProject(project).stream()
+        return taskRepository.findWithDetailsByProjectId(projectId, currentTenant.require()).stream()
             .map(this::mapToResponse)
             .toList();
     }
@@ -140,7 +140,7 @@ public class TaskService {
     public List<TaskResponse> findBySprintId(Long sprintId) {
         Sprint sprint = sprintRepository.findByIdAndCompanyId(sprintId, currentTenant.require())
             .orElseThrow(() -> new ResourceNotFoundException("Sprint", "id", sprintId));
-        return taskRepository.findBySprint(sprint).stream()
+        return taskRepository.findWithDetailsBySprintId(sprintId, currentTenant.require()).stream()
             .map(this::mapToResponse)
             .toList();
     }

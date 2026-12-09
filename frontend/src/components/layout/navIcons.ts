@@ -11,7 +11,6 @@ import {
   PenTool,
   MessageCircle,
   BarChart3,
-  Bot,
   Sparkles,
   Users,
   Settings,
@@ -25,7 +24,7 @@ import type { NavItem } from '../../lib/nav'
  * Icon and admin-entry tables for the sidebar, kept out of Sidebar.tsx so that
  * file only exports components. Exported so a test can assert every nav entry
  * has an icon: NavRow renders `{Icon && ...}`, so a missing entry degrades to a
- * bare text row instead of failing — which is how the Copilot row lost its icon
+ * bare text row instead of failing — which is how a row once lost its icon
  * unnoticed.
  */
 
@@ -45,7 +44,6 @@ export const iconByPath: Record<string, LucideIcon> = {
   '/whiteboard': PenTool,
   '/slack': MessageCircle,
   '/analytics': BarChart3,
-  '/copilot': Bot,
   '/ai': Sparkles,
   '/team': Users,
   '/settings': Settings,

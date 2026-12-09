@@ -98,13 +98,12 @@ class TenantArchitectureTest {
         "PushController#subscribe",
         "PushController#unsubscribe",
         "PushController#test",
-        // Asking the copilot, and the per-user AI conversation controls. The
+        // Asking the assistant, and the per-user AI conversation controls. The
         // quota is enforced per account by AiRateLimitFilter, not by role, and
         // the only rows written belong to the caller's own conversation.
         "AiController#ask",
         "AiController#regenerate",
         "AiController#deleteConversation",
-        "CopilotController#ask",
         // Mail to one named person, writing to the whole company, and deleting
         // mail you sent or received. Internal mail is correspondence rather than
         // workspace content, so a read-only account keeps it — a deliberate

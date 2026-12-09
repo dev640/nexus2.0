@@ -53,7 +53,7 @@ class PasswordChangeServiceTest {
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private SupabaseAdminClient supabaseAdminClient;
     @Mock private AuditService auditService;
-    @Mock private JwtUtil jwtUtil;
+    @Mock private SessionService sessions;
 
     @InjectMocks private PasswordChangeService service;
 
@@ -95,8 +95,8 @@ class PasswordChangeServiceTest {
         when(passwordEncoder.matches("chosen-pass", STORED_HASH)).thenReturn(false);
         when(passwordEncoder.encode("chosen-pass")).thenReturn("$2a$10$newhash");
 
-        when(jwtUtil.generateToken(EMAIL, 1)).thenReturn("fresh-access");
-        when(jwtUtil.generateRefreshToken(EMAIL, 1)).thenReturn("fresh-refresh");
+        when(sessions.start(user)).thenAnswer(inv -> new AuthResponse("fresh-access", "fresh-refresh",
+            UserService.mapToResponse(user)));
 
         AuthResponse response = service.changePassword(principal(), request("issued-pass", "chosen-pass"));
 
@@ -106,7 +106,7 @@ class PasswordChangeServiceTest {
         assertThat(response.token()).isEqualTo("fresh-access");
         assertThat(response.refreshToken()).isEqualTo("fresh-refresh");
         assertThat(response.user().mustChangePassword()).isFalse();
-        verify(userRepository).save(user);
+        verify(userRepository).saveAndFlush(user);
     }
 
     @Test
@@ -198,7 +198,7 @@ class PasswordChangeServiceTest {
         verify(supabaseAdminClient).revokeSessions(SUPABASE_ID);
         assertThat(user.getPassword()).isNull();
         assertThat(user.isMustChangePassword()).isFalse();
-        verify(userRepository).save(user);
+        verify(userRepository).saveAndFlush(user);
         // Supabase holds the credential; nothing is hashed locally.
         verifyNoInteractions(passwordEncoder);
     }

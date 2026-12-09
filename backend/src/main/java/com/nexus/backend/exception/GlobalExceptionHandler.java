@@ -71,6 +71,25 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
+    /**
+     * Invitation mail is the only delivery channel for the code, so a missing or
+     * failing mail server is a visible error: 503 when the server is not set up
+     * at all, 502 when a configured server rejects the message.
+     */
+    @ExceptionHandler(InvitationDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleInvitationDelivery(InvitationDeliveryException ex) {
+        HttpStatus status = ex.isConfigurationMissing()
+            ? HttpStatus.SERVICE_UNAVAILABLE
+            : HttpStatus.BAD_GATEWAY;
+        log.error("Invitation delivery failed: {}", ex.getMessage());
+        ErrorResponse error = new ErrorResponse(
+            status.value(),
+            ex.getMessage(),
+            LocalDateTime.now()
+        );
+        return ResponseEntity.status(status).body(error);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidationErrors(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();

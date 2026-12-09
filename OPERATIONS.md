@@ -18,7 +18,6 @@ reversed, which variable lives on which platform, and what to check when somethi
 | Postgres | Railway `Postgres` plugin (`DATABASE_URL`) | private network |
 | Redis | Railway `Redis` plugin (`REDIS_URL`) — whiteboard fan-out | private network |
 | Auth (optional) | Supabase project `ktvjotwmpynbjgnqjitg` | https://ktvjotwmpynbjgnqjitg.supabase.co |
-| LLM Copilot (optional) | Google AI Studio or any OpenAI-compatible `/chat/completions` API | see §6 |
 | Nexus AI (optional) | OpenAI, or any OpenAI-compatible chat + embeddings API | see §6 |
 
 **The local `.vercel` link points at a different project than the one serving this site.** It is
@@ -125,8 +124,6 @@ Then confirm by hand, because no probe covers these:
 - **Whiteboard** — two browsers see each other's sticky notes live; the connection badge turns green.
 - **Chat** — a message in a channel arrives in a second browser without a reload; the unread badge
   increments and clears on read.
-- **Copilot** — asks a question and the reply names its mode. `reason: "Copilot is not configured"`
-  means the backend has no LLM key/model yet (see §6), which is expected, not a fault.
 - **Nexus AI** (`/ai`) — asks a workspace question and the answer streams in with citations. A
   `Context mode` badge, or `configured: false` from `GET /api/ai/knowledge/status`, means the
   backend has no `OPENAI_API_KEY` yet (see §6) — retrieval still works, generation does not.
@@ -183,31 +180,11 @@ a much worse outcome than a bad column.
 
 ---
 
-## 6. Turning on the LLM Copilot
+## 6. Turning on Nexus AI
 
-The Copilot is useful without any key: it answers from workspace data and says so. Adding a
-provider upgrades it, and every failure path falls back to the grounded answer while naming the
-reason, so a broken key degrades quality rather than breaking the page.
-
-Set on **Railway** (backend), then redeploy:
-
-| Variable | Value |
-|----------|-------|
-| `NEXUS_LLM_PROVIDER` | `gemini` for Google AI Studio, or `openai` for any OpenAI-compatible `/chat/completions` API. Optional — inferred from the base URL when set |
-| `NEXUS_LLM_API_KEY` | The provider key. **Never** committed, never set on Vercel |
-| `NEXUS_LLM_MODEL` | Required once the key is set. There is deliberately no default: a stale model id fails on every request and looks like an outage |
-| `NEXUS_LLM_BASE_URL` | Optional override for gateways/self-hosted endpoints |
-
-Until **both** the key and the model are set, the Copilot stays grounded and reports
-`"Copilot is not configured"`. Check your provider's current model list — `gemini-2.5-flash` and
-`gpt-4o-mini` are starting points, not guarantees.
-
-### Nexus AI (generated answers at `/ai`)
-
-The `/ai` page is a **second, independent engine**, not a second view of the Copilot. It answers
-from the workspace knowledge index with an OpenAI-compatible chat + embeddings API (the
-`nexus.ai.*` keys in `application.properties`), so a Google AI Studio key that powers the Copilot is
-not usable here.
+The `/ai` page answers from the workspace knowledge index with an OpenAI-compatible chat and
+embeddings API (the `nexus.ai.*` keys in `application.properties`). Without a key it still
+retrieves and cites workspace records; it cannot write the answer.
 
 Set on **Railway** (backend), then redeploy:
 
@@ -221,14 +198,10 @@ Set on **Railway** (backend), then redeploy:
 | `NEXUS_AI_RATE_LIMIT` | Optional. Questions per user per 60 s. Default 20; over the limit returns 429 |
 | `NEXUS_AI_FTS_CANDIDATES`, `NEXUS_AI_KEYWORD_CANDIDATES`, `NEXUS_AI_MAX_CONTEXT_CHUNKS` | Optional retrieval tuning. Defaults 80 / 60 / 6 |
 
-**Leave the `OPENAI_*` overrides unset, not blank.** Each is read through a fallback chain
-(`OPENAI_MODEL` → `NEXUS_LLM_MODEL` → `gpt-4o-mini`), and an *empty* value wins over the default: with
-`OPENAI_MODEL=` set, the model becomes the empty string and every call fails over to context-only.
-That is also why `docker-compose.yml` comments these out instead of forwarding an empty value.
-
-**Mind the fallback direction.** `OPENAI_*` falls back to `NEXUS_LLM_*` so one key can serve both
-features, but if `NEXUS_LLM_*` holds a **Gemini** key it is then sent to `api.openai.com` and every
-request fails. When both features should work, set `OPENAI_API_KEY` explicitly.
+**Leave the `OPENAI_*` overrides unset, not blank.** Each has a default, and an *empty* value wins
+over it: with `OPENAI_MODEL=` set, the model becomes the empty string and every call fails over to
+context-only. That is also why `docker-compose.yml` comments these out instead of forwarding an
+empty value.
 
 **Build the index once, by hand.** Migrations create the tables, not the embeddings, and the
 5-minute background job (`nexus.ai.retrieval.refresh-ms=300000`) only **reloads** embeddings into
@@ -262,7 +235,6 @@ runtime (Railway, server-only).
 | `NEXUS_JWT_SECRET` | Railway | **yes** | ≥32 bytes for HS256 (`openssl rand -hex 32`). Rotating it invalidates every issued token, i.e. signs everyone out |
 | `NEXUS_CORS_ALLOWED_ORIGINS` | Railway | no | Comma-separated browser origins; must include the deployed frontend origin |
 | `NEXUS_AUTH_RATE_LIMIT` | Railway | no | Requests per 60 s per IP on `/api/auth/**`. Default 20 |
-| `NEXUS_LLM_*` | Railway | key only | Copilot. §6 |
 | `OPENAI_API_KEY` | Railway | **yes** | Nexus AI (`/ai`). Without it answers stay context-only. Never set on Vercel |
 | `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_BASE_URL` | Railway | no | Optional; default `gpt-4o-mini` / `text-embedding-3-small` / `api.openai.com/v1`. An **empty** value overrides the default, so leave them unset rather than blank |
 | `NEXUS_AI_TIMEOUT_SECONDS`, `NEXUS_AI_RATE_LIMIT` | Railway | no | Provider-call timeout (90 s) and per-user questions per 60 s (20) for Nexus AI |
@@ -291,7 +263,6 @@ runtime (Railway, server-only).
 | Supabase sign-in unavailable, built-in login gone | Half-configured Supabase (no usable credential) | Set the URL **and** a JWT secret or `NEXUS_SUPABASE_USE_JWKS=true`; the integration stays off until complete |
 | Admin → Create an account, or a password reset, returns 401 from Supabase | The key's generation does not match the headers sent, or the legacy keys were disabled before the new key was set | §12: a legacy `service_role` JWT needs `apikey` **and** `Authorization: Bearer`; an `sb_secret_…` key needs `apikey` alone |
 | `Supabase admin API is not configured` after a rotation | `NEXUS_SUPABASE_SERVICE_ROLE_KEY` is empty or was set on the wrong service/environment | Re-set it on the Railway backend service, then redeploy — the value is read at startup |
-| Copilot answers look generic | No LLM key/model, or the provider call is failing | §6; the Copilot names the reason next to the answer |
 | Nexus AI shows `Context mode` and only restates retrieved records | No `OPENAI_API_KEY`, or the provider call is failing | §6; the page names the reason above the composer |
 | Nexus AI is configured but cites nothing | The knowledge index is empty (fresh deploy, no record saved since) | Run `POST /api/ai/knowledge/reindex` as ADMIN, then check `/api/ai/knowledge/status` (§6) |
 | Notifications appear in the Inbox but never as a popup | The browser never granted notification permission, or nothing has asked for it with a user gesture | Settings → Device Alerts → **Enable notifications** (a click is required on Android and Safari) |
@@ -858,3 +829,26 @@ invalidate every existing subscription, because the browser rejects a push it ca
 - A phone or laptop is lost or handed on, and the user cannot sign in to silence it (signing out
   does not unsubscribe — the row follows the *browser*).
 - Nobody can account for the deployment that holds the key.
+# Local Docker login and email
+
+Run `docker compose up -d --build backend` from the repository root, then run
+`npm run dev -- --host 0.0.0.0` in `frontend`. Use the URL printed by Vite.
+`http://localhost:5173/api/health` should return `{"status":"ok"}` when the
+frontend proxy and backend are connected.
+
+Local PostgreSQL accounts are separate from deployed accounts. For the first
+local platform operator, set `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD` in
+your shell before starting Compose. Bootstrap creates a Super Admin only when
+none exists; it never replaces another account or resets its password. Remove
+these variables after successful initialization and recreate the backend with
+`docker compose up -d backend` to remove bootstrap credentials from the container.
+Do not put passwords in tracked files or migrations.
+
+The local Compose stack captures invitation emails in Mailpit at
+`http://localhost:8025`; they are not delivered to real email addresses. The SMTP
+service is internal to Docker. Production deployments still require their own
+SMTP configuration. See [Mailpit's Docker documentation](https://mailpit.axllent.org/docs/install/docker/).
+
+Start the `lexus` Compose services rather than unrelated standalone PostgreSQL
+containers. Never remove `postgres_data` to fix login or migration problems.
+

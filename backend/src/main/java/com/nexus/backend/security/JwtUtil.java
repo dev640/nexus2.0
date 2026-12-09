@@ -2,14 +2,13 @@ package com.nexus.backend.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
-import java.util.HashMap;
+import java.util.UUID;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -70,7 +69,8 @@ public class JwtUtil {
     }
 
     private Boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
+        Date expires = extractExpiration(token);
+        return expires == null || !expires.after(new Date());
     }
 
     private static final String CLAIM_TYPE = "type";
@@ -83,18 +83,19 @@ public class JwtUtil {
      * token minted against a fixed version would survive every password change,
      * and the default made it easy to sign one by accident.
      */
-    public String generateToken(String username, int tokenVersion) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put(CLAIM_TYPE, TYPE_ACCESS);
-        claims.put(CLAIM_TOKEN_VERSION, tokenVersion);
-        return createToken(claims, username, expiration);
+    public String generateToken(String username, int tokenVersion, UUID sessionId) {
+        return createToken(Map.of(CLAIM_TYPE, TYPE_ACCESS, CLAIM_TOKEN_VERSION, tokenVersion,
+            "sid", sessionId.toString()), username, expiration);
     }
 
-    public String generateRefreshToken(String username, int tokenVersion) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put(CLAIM_TYPE, TYPE_REFRESH);
-        claims.put(CLAIM_TOKEN_VERSION, tokenVersion);
-        return createToken(claims, username, refreshExpiration);
+    public String generateRefreshToken(String username, int tokenVersion, UUID sessionId, long sequence) {
+        return createToken(Map.of(CLAIM_TYPE, TYPE_REFRESH, CLAIM_TOKEN_VERSION, tokenVersion,
+            "sid", sessionId.toString(), "seq", sequence), username, refreshExpiration);
+    }
+
+    public UUID sessionId(String token) {
+        String id = extractClaim(token, claims -> claims.get("sid", String.class));
+        return id == null ? null : UUID.fromString(id);
     }
 
     /** Returns the signed account version; older tokens belong to initial version 0. */
@@ -119,7 +120,7 @@ public class JwtUtil {
      */
     public Boolean validateToken(String token, String username) {
         final String extractedUsername = extractUsername(token);
-        if (!extractedUsername.equals(username) || isTokenExpired(token)) {
+        if (extractedUsername == null || !extractedUsername.equals(username) || isTokenExpired(token)) {
             return false;
         }
         String type = extractClaim(token, claims -> claims.get(CLAIM_TYPE, String.class));
@@ -134,7 +135,11 @@ public class JwtUtil {
 
     /** True when the token is a well-formed, unexpired refresh token. */
     public boolean isRefreshToken(String token) {
-        String type = extractClaim(token, claims -> claims.get(CLAIM_TYPE, String.class));
-        return TYPE_REFRESH.equals(type) && !isTokenExpired(token);
+        try {
+            String type = extractClaim(token, claims -> claims.get(CLAIM_TYPE, String.class));
+            return TYPE_REFRESH.equals(type) && !isTokenExpired(token);
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
+            return false;
+        }
     }
 }

@@ -29,7 +29,7 @@ function plural(count: number, one: string, many = `${one}s`): string {
 }
 
 /**
- * The workspace as a whole — the same facts the Copilot grounds its answers in,
+ * The workspace as a whole — the same facts the risk rules and the assistant use,
  * and the brief the manager and admin overviews are read for.
  */
 function buildWorkspaceBrief(
@@ -252,8 +252,8 @@ export function Home() {
             <Link to="/my-work" className="btn-ink px-4 py-2 text-sm font-medium">
               Review my work
             </Link>
-            <Link to="/copilot" className="home-text-link text-sm font-medium">
-              Ask Copilot
+            <Link to="/ai" className="home-text-link text-sm font-medium">
+              Ask Nexus AI
             </Link>
           </div>
         </div>
@@ -428,10 +428,10 @@ export function Home() {
             </p>
           )}
           <Link
-            to="/copilot"
+            to="/ai"
             className="home-text-link mt-4 inline-block text-sm font-medium"
           >
-            Ask the Copilot
+            Ask Nexus AI
           </Link>
         </section>
 

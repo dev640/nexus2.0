@@ -17,7 +17,7 @@ Small product teams juggle 3–5 disconnected tools: a tracker for tasks, a docs
 a canvas for architecture, a spreadsheet for capacity. Context is lost between them, and the
 plan drifts away from the work.
 
-**Vision:** a single fast workspace where backlog, sprints, docs, whiteboards and an AI copilot
+**Vision:** a single fast workspace where backlog, sprints, docs, whiteboards and a Nexus AI assistant
 share one data model, so the plan and the work never diverge.
 
 **Positioning:** free while in beta, no seat limits, no credit card.
@@ -129,15 +129,9 @@ Legend — **✅ Built** (implemented + verified against the running stack) · *
 - **FR-AN5** Summary tiles: total tasks, completion rate, committed vs done points in the active
   sprint, open risks.
 
-### 3.9 AI Copilot — ✅ Built
-- **FR-C1** Answers questions about blockers, urgent work, sprint progress, workload and risk.
-- **FR-C2** Answers are computed from live task/sprint/user data — deterministic, offline,
-  no external service and no API key required (**grounded mode**).
-- **FR-C3** Side panels show detected risks, sprint progress and team capacity.
-- **FR-C4** If `NEXUS_LLM_API_KEY` is configured, the server forwards the question plus a
-  grounded data summary to the configured LLM (**LLM mode**) and reports which mode answered.
-- **FR-C5** The API key never reaches the browser, and any LLM failure degrades to grounded mode
-  rather than erroring.
+### 3.9 AI Copilot — 🗑 Removed
+> The standalone Copilot was removed: the `/copilot` page, its nav entry and `POST /api/copilot/ask`
+> no longer exist. Workspace questions are answered by the Nexus AI assistant (§3.12).
 
 ### 3.10 Whiteboard — ✅ Built
 - **FR-WB1** Sticky notes with colour, text and free positioning; add, edit, drag, delete.
@@ -154,9 +148,8 @@ Legend — **✅ Built** (implemented + verified against the running stack) · *
 - **FR-H1** Help page documents the workspace.
 
 ### 3.12 Nexus AI Assistant (RAG over Nexus data) — ✅ Implemented
-> Ships **alongside** the grounded Copilot of §3.9 rather than replacing it: the Copilot
-> stays at `/copilot` with its deterministic analytics answers, Nexus AI is the RAG chat at
-> `/ai` with its own `/api/ai/**` endpoints. Both are first-class nav entries.
+> Nexus AI is the product's assistant: a RAG chat at `/ai` with its own `/api/ai/**` endpoints.
+> The earlier grounded Copilot page (`/copilot`) has been removed.
 > Unit-tested and build-verified (backend unit suite, frontend typecheck + lint + tests + build).
 > Not yet re-run against a live stack in this change set (no container runtime in the
 > authoring environment) — `docker compose up` plus an `OPENAI_API_KEY` reproduces it end to end.
@@ -183,7 +176,7 @@ Legend — **✅ Built** (implemented + verified against the running stack) · *
   ADMIN scopes are supported alongside WORKSPACE for future fine-grained data.
 - **FR-AI7** OpenAI integration behind a clean `aiService.ask(question, context, conversation)`
   abstraction (`AiEngine` interface): model configurable via `OPENAI_MODEL`, embeddings via
-  `OPENAI_EMBEDDING_MODEL`, key via `OPENAI_API_KEY` (falls back to `NEXUS_LLM_*`); without a
+  `OPENAI_EMBEDDING_MODEL`, key via `OPENAI_API_KEY`; without a
   key the assistant degrades to a source-cited context-only answer instead of erroring.
 - **FR-AI8** AI behavior rules in the system prompt: authoritative Nexus context first,
   inline `[n]` citations, an explicit "could not find sufficient information" when context is
@@ -283,7 +276,6 @@ are mapped to the string IDs the UI already used (`p-1`, `t-5`).
 | POST | `/api/notifications/read-all` | Mark all read |
 | DELETE | `/api/notifications/{id}` | Archive |
 | GET | `/api/analytics/overview` | Velocity, breakdowns, team load, risks (`?projectId`) |
-| POST | `/api/copilot/ask` | Ask the Copilot (`?projectId`); returns `mode` + `answer` |
 | POST | `/api/ai/ask` | Ask Nexus AI — SSE stream (`meta`, `delta`, `done`, `error`); body `{question, conversationId?, projectId?}` |
 | GET | `/api/ai/conversations` | List my conversations (threads are created by `/ask`) |
 | GET · DELETE | `/api/ai/conversations/{id}` | Read · delete an owned conversation (404 otherwise) |
@@ -343,8 +335,7 @@ full list and generation hints.
 | `NEXUS_JWT_SECRET` | HS256 signing key (**≥32 bytes**) | dev-only fallback |
 | `NEXUS_CORS_ALLOWED_ORIGINS` | Comma-separated allowed browser origins | `localhost:5173,localhost:3000` |
 | `NEXUS_AUTH_RATE_LIMIT` | Max auth requests per IP per 60 s window | `20` |
-| `NEXUS_LLM_API_KEY` / `_BASE_URL` / `_MODEL` | Optional Copilot LLM | empty → grounded mode |
-| `OPENAI_API_KEY` / `_BASE_URL` / `_MODEL` / `_EMBEDDING_MODEL` | Nexus AI engine (server-side only; falls back to `NEXUS_LLM_*`) | key empty → context-only mode; model `gpt-4o-mini`; embeddings `text-embedding-3-small` |
+| `OPENAI_API_KEY` / `_BASE_URL` / `_MODEL` / `_EMBEDDING_MODEL` | Nexus AI engine (server-side only) | key empty → context-only mode; model `gpt-4o-mini`; embeddings `text-embedding-3-small` |
 | `NEXUS_AI_RATE_LIMIT` | Max Nexus AI questions per user per 60 s | `20` |
 | `NEXUS_SUPABASE_URL` / `_JWT_SECRET` / `_USE_JWKS` / `_AUDIENCE` / `_ISSUER` | Optional Supabase Auth for the API (URL plus a secret **or** JWKS) | empty → disabled |
 | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (frontend) | Supabase Auth on the login screen | empty → built-in email/password login |
@@ -363,9 +354,9 @@ full list and generation hints.
 | 2 | Users, roles and settings | ✅ Done |
 | 3 | Wiki (CRUD + search) | ✅ Done |
 | 4 | Inbox notifications and calendar on real data | ✅ Done |
-| 5 | Analytics endpoints + Analytics page + grounded Copilot | ✅ Done |
+| 5 | Analytics endpoints + Analytics page | ✅ Done |
 | 6 | Whiteboard with server persistence and live sync | ✅ Done |
-| 7 | Optional LLM-backed Copilot with grounded fallback | ✅ Done |
+| 7 | Optional LLM-backed Copilot with grounded fallback (removed, §3.9) | 🗑 Removed |
 | 8 | Production deployment config and hardening | ✅ Done |
 | 9 | Nexus AI assistant: knowledge index + incremental sync, hybrid retrieval, server-side OpenAI layer, streaming RAG chat | ✅ Implemented |
 
@@ -376,7 +367,7 @@ full list and generation hints.
 | 0 | UI truthfulness — the interface reports what the data actually says | ✅ Done |
 | 1 | `VIEWER` read-only enforcement via `@WorkspaceWrite` on every write endpoint | ✅ Done |
 | 2 | Employee identity — employee codes and avatars in their own table | ✅ Done |
-| 3 | Copilot diagnosability — named provider and a surfaced failure reason | ✅ Done |
+| 3 | Copilot diagnosability — named provider and a surfaced failure reason (feature later removed) | 🗑 Removed |
 | 4 | Destructive actions — entity deletes, plus a task `blocked` flag | ✅ Done |
 | 5 | Frontend test harness, dead-code sweep, store split into per-domain slices | ✅ Done |
 | 6 | Operations runbook and documentation accuracy | ✅ Done |

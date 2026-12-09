@@ -240,7 +240,7 @@ Every fix below is driven by a property with an explicit default, so a deploymen
 ### Findings
 
 - The app is fairly tightly scoped already.
-- Optional features (Supabase admin, OpenAI-backed Copilot) are already gated behind configuration and fail gracefully when absent.
+- Optional features (Supabase admin, Nexus AI) are already gated behind configuration and fail gracefully when absent.
 
 ### Choice recorded
 

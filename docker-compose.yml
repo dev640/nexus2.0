@@ -15,6 +15,12 @@ services:
     ports:
       - "6379:6379"
 
+  # Captures local invitation mail without delivering to real addresses.
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:8025:8025"
+
   backend:
     build: ./backend
     ports:
@@ -25,6 +31,10 @@ services:
       SPRING_DATASOURCE_PASSWORD: nexus
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+      NEXUS_INVITATIONS_FROM: invitations@nexus.local
+      NEXUS_INVITATIONS_FRONTEND_ORIGIN: http://localhost:5173
       NEXUS_JWT_SECRET: change-me-in-production-must-be-at-least-32-bytes-long-for-hs256
       NEXUS_JWT_EXPIRATION_MINUTES: 60
       # Comma-separated browser origins allowed to call the API.
@@ -36,13 +46,9 @@ services:
       # First platform operator; set in .env or the shell, empty means skip.
       SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
-      # Optional AI providers. Export them in your shell (or a .env file sitting
-      # next to this one) and Compose forwards them. Left unset, the Copilot
-      # stays on grounded answers and Nexus AI answers in context-only mode.
-      NEXUS_LLM_PROVIDER: ${NEXUS_LLM_PROVIDER:-}
-      NEXUS_LLM_API_KEY: ${NEXUS_LLM_API_KEY:-}
-      NEXUS_LLM_MODEL: ${NEXUS_LLM_MODEL:-}
-      NEXUS_LLM_BASE_URL: ${NEXUS_LLM_BASE_URL:-}
+      # Optional AI provider. Export it in your shell (or a .env file sitting
+      # next to this one) and Compose forwards it. Left unset, Nexus AI answers
+      # in context-only mode.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       # Nexus AI overrides are listed but commented out on purpose: each has a
       # built-in default, and an empty value replaces the default rather than
@@ -54,6 +60,7 @@ services:
     depends_on:
       - postgres
       - redis
+      - mailpit
 
 volumes:
   postgres_data:

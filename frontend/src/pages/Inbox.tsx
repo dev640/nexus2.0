@@ -39,7 +39,7 @@ const notificationTarget: Record<Category, string> = {
   MENTIONS: '/slack',
   TASKS: '/my-work',
   PROJECTS: '/projects',
-  AI: '/copilot',
+  AI: '/ai',
   SYSTEM: '/settings',
 }
 

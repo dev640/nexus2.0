@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+// Silent refresh is the built-in auth path; Supabase refreshes through its own
+// client and the interceptor deliberately steps aside when it is configured.
+vi.mock('./supabase', () => ({ supabase: null, supabaseEnabled: false }))
+
 import {
   api,
   authClient,

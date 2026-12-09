@@ -42,8 +42,8 @@ public class WikiPageService {
     public List<WikiPageResponse> findAll(String query) {
         Long companyId = currentTenant.require();
         List<WikiPage> pages = (query == null || query.isBlank())
-            ? wikiPageRepository.findByCompanyId(companyId)
-            : wikiPageRepository.searchInCompany(companyId, query);
+            ? wikiPageRepository.findWithProjectByCompanyId(companyId)
+            : wikiPageRepository.searchWithProjectInCompany(companyId, query);
         return pages.stream().map(this::mapToResponse).toList();
     }
 

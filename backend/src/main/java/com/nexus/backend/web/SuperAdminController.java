@@ -95,6 +95,11 @@ public class SuperAdminController {
         return ResponseEntity.ok(superAdminService.listAccounts(companyId));
     }
 
+    @GetMapping("/accounts/count")
+    public long countAccounts() {
+        return superAdminService.countAccounts();
+    }
+
     /** Locks a company's accounts out and ends its live sockets. Idempotent. */
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PostMapping("/companies/{id}/suspend")

@@ -58,6 +58,7 @@ class SupabaseIdentityTest {
         claims.put("role", "authenticated");
         return Jwts.builder()
             .claims(claims)
+            .claim("session_id", UUID.randomUUID().toString()).audience().add("authenticated").and()
             .subject(subject.toString())
             .issuer(issuer)
             .issuedAt(Date.from(Instant.now().minusSeconds(60)))

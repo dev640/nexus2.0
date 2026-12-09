@@ -26,8 +26,9 @@ class JwtUtilTokenVersionTest {
 
     @Test
     void accessAndRefreshTokensCarryTheAccountVersion() {
-        String access = jwtUtil.generateToken(EMAIL, 7);
-        String refresh = jwtUtil.generateRefreshToken(EMAIL, 7);
+        var sid = java.util.UUID.randomUUID();
+        String access = jwtUtil.generateToken(EMAIL, 7, sid);
+        String refresh = jwtUtil.generateRefreshToken(EMAIL, 7, sid, 0);
 
         assertThat(jwtUtil.extractTokenVersion(access)).isEqualTo(7);
         assertThat(jwtUtil.validateToken(access, EMAIL, 7)).isTrue();

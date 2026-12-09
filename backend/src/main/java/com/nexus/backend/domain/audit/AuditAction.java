@@ -38,7 +38,9 @@ public enum AuditAction {
     /** A SUPER_ADMIN restored a suspended company. */
     COMPANY_REINSTATED,
 
-    /** A SUPER_ADMIN created a company together with its first admin account. */
+    /** A SUPER_ADMIN permanently removed a company and its workspace data. */
+    COMPANY_DELETED,
+
     /** A sign-in was refused. The password is never recorded. */
     LOGIN_FAILED,
 
@@ -48,5 +50,16 @@ public enum AuditAction {
     /** A SUPER_ADMIN issued a company admin a new password. */
     ADMIN_CREDENTIALS_REISSUED,
 
+    COMPANY_SESSIONS_LISTED,
+    SESSION_REVOKED,
+    COMPANY_LOGOUT,
+    SUPPORT_PREVIEW_STARTED,
+    SUPPORT_PREVIEW_READ,
+    SUPPORT_PREVIEW_ENDED,
+    PLATFORM_SETTINGS_UPDATED,
+    COMPANY_INVITATION_CREATED,
+    COMPANY_INVITATION_REVOKED,
+    COMPANY_INVITATION_DELIVERY_FAILED,
+    /** A SUPER_ADMIN created a company together with its first admin account. */
     COMPANY_CREATED
 }

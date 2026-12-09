@@ -41,7 +41,7 @@ export function Terms() {
 
       <Section title="AI features">
         <p>
-          The Copilot and the AI assistant generate text you should treat as a draft, not as fact.
+          The AI assistant generates text you should treat as a draft, not as fact.
           They can be wrong, out of date, or confidently mistaken — check anything that matters
           against the underlying records before acting on it. Do not rely on them for legal,
           medical or financial decisions.

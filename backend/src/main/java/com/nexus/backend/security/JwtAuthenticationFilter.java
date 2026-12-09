@@ -1,23 +1,14 @@
 package com.nexus.backend.security;
 
-import com.nexus.backend.config.SupabaseProperties;
-import com.nexus.backend.domain.user.User;
-import com.nexus.backend.service.SupabaseUserService;
 import com.nexus.backend.tenant.TenantContext;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -49,16 +40,13 @@ import java.io.IOException;
  * The token's account version is checked against that same row, so a password
  * change invalidates the credentials that predate it.
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtUtil jwtUtil;
-    private final UserDetailsService userDetailsService;
-    private final SupabaseTokenVerifier supabaseTokenVerifier;
-    private final SupabaseUserService supabaseUserService;
-    private final SupabaseProperties supabaseProperties;
+    private final SessionAuthenticator authenticator;
+    private final com.nexus.backend.service.PlatformSessionService previews;
+    public static final String SESSION_ATTRIBUTE = "nexus.authenticatedSession";
 
     @Override
     protected void doFilterInternal(
@@ -66,14 +54,50 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
+        Authentication operator = null;
+        boolean preview = request.getHeader(SupportPreviewScope.HEADER) != null;
         try {
             authenticate(request);
+            operator = SecurityContextHolder.getContext().getAuthentication();
+            if (preview && !applyPreview(request, response, operator)) return;
             filterChain.doFilter(request, response);
         } finally {
             // Unconditional, including the unauthenticated early returns below:
             // this thread is about to be reused and must not carry a company.
             TenantContext.clear();
+            if (preview) SecurityContextHolder.getContext().setAuthentication(operator);
         }
+    }
+
+    private boolean applyPreview(HttpServletRequest request, HttpServletResponse response, Authentication operator)
+            throws IOException {
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Vary", "Authorization, " + SupportPreviewScope.HEADER);
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        if (!SupportPreviewScope.allows(request.getMethod(), path) || operator == null
+            || !(operator.getPrincipal() instanceof NexusUserPrincipal principal) || !principal.isSuperAdmin()
+            || principal.isMustChangePassword()
+            || !(request.getAttribute(SESSION_ATTRIBUTE) instanceof java.util.UUID session)) {
+            refusePreview(response);
+            return false;
+        }
+        try {
+            var target = previews.target(java.util.UUID.fromString(request.getHeader(SupportPreviewScope.HEADER)),
+                principal.getUserId(), session, path);
+            SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                target, null, target.getAuthorities()));
+            TenantContext.setTenantId(target.getCompanyId());
+            return true;
+        } catch (IllegalArgumentException | com.nexus.backend.exception.ResourceNotFoundException rejected) {
+            refusePreview(response);
+            return false;
+        }
+    }
+
+    private void refusePreview(HttpServletResponse response) throws IOException {
+        response.setStatus(403);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"code\":\"SUPPORT_PREVIEW_UNAVAILABLE\",\"message\":\"Support preview is unavailable for this request\"}");
     }
 
     /** Establishes the authentication (and with it the tenant) for this request. */
@@ -110,44 +134,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Authentication resolveAuthentication(String token, HttpServletRequest request) {
-        // Route 1: our own access token (subject = email).
-        try {
-            String email = jwtUtil.extractUsername(token);
-            if (email != null && email.contains("@")) {
-                UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-                if (userDetails instanceof NexusUserPrincipal principal
-                    && jwtUtil.validateToken(token, email, principal.getTokenVersion())) {
-                    return authenticated(userDetails, request);
-                }
-            }
-        } catch (Exception e) {
-            // Not one of ours — fall through to the Supabase path.
-            log.debug("Not a Nexus token: {}", e.getMessage());
-        }
-
-        // Route 2: a Supabase access token (subject = UUID), only when configured.
-        if (!supabaseProperties.isEnabled()) {
-            return null;
-        }
-        try {
-            Claims claims = supabaseTokenVerifier.verify(token);
-            User user = supabaseUserService.resolveUser(claims);
-            return authenticated(userDetailsService.loadUserByUsername(user.getEmail()), request);
-        } catch (JwtException | IllegalArgumentException e) {
-            // IllegalArgumentException covers malformed UUID subjects.
-            log.debug("Supabase token rejected: {}", e.getMessage());
-            return null;
-        } catch (UsernameNotFoundException e) {
-            // A valid Supabase identity with no account in this workspace. The
-            // request proceeds unauthenticated and is rejected by Spring Security,
-            // which is the honest answer: this person may not sign in here. It is
-            // not an error in the request, so it must not surface as a 500.
-            log.debug("Supabase identity has no local account: {}", e.getMessage());
-            return null;
-        }
-    }
-
-    private Authentication authenticated(UserDetails userDetails, HttpServletRequest request) {
+        var access = authenticator.authenticate(token);
+        if (access == null) return null;
+        request.setAttribute(SESSION_ATTRIBUTE, access.sessionId());
+        var userDetails = access.principal();
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 userDetails, null, userDetails.getAuthorities());
         auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

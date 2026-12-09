@@ -22,7 +22,7 @@ import java.util.UUID;
  * An AI assistant conversation owned by exactly one user — never shared.
  *
  * <p>Distinct from the workspace team chat in {@code domain.chat}: this holds
- * assistant transcripts for the RAG copilot, not channel messages.
+ * assistant transcripts for the RAG assistant, not channel messages.
  */
 @Entity
 @Table(name = "ai_conversations")

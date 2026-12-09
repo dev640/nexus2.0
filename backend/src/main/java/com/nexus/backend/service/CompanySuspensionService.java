@@ -1,6 +1,5 @@
 package com.nexus.backend.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nexus.backend.domain.audit.AuditAction;
 import com.nexus.backend.domain.company.Company;
 import com.nexus.backend.repository.CompanyRepository;
@@ -10,6 +9,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.Map;
 
@@ -46,7 +47,6 @@ public class CompanySuspensionService {
     private final CompanySocketCloser socketCloser;
     private final AuditService auditService;
     private final StringRedisTemplate redisTemplate;
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public CompanySuspensionService(
         CompanyRepository companyRepository,
@@ -66,24 +66,7 @@ public class CompanySuspensionService {
      */
     @Transactional
     public void suspend(Long companyId) {
-        Company company = companyRepository.findById(companyId)
-            .orElseThrow(() -> new com.nexus.backend.exception.ResourceNotFoundException(
-                "Company", "id", companyId));
-        if (company.isSuspended()) {
-            return; // already suspended: idempotent, and no duplicate audit row
-        }
-        company.setStatus(Company.STATUS_SUSPENDED);
-        companyRepository.save(company);
-
-        auditService.record(AuditAction.COMPANY_SUSPENDED, "Company", company.getId(),
-            Map.of("name", company.getName()));
-        // After the commit boundary conceptually: the row must be written before the
-        // sockets drop, so a client that reconnects and is refused at the handshake
-        // finds the row already says suspended. Within one transaction the local
-        // close is safe to do now; the publish is best-effort like Redis elsewhere.
-        socketCloser.closeCompany(companyId);
-        publish(companyId);
-        log.info("Suspended company {} ({})", company.getId(), company.getName());
+        setSuspended(lock(companyId), true);
     }
 
     /**
@@ -93,18 +76,34 @@ public class CompanySuspensionService {
      */
     @Transactional
     public void resume(Long companyId) {
-        Company company = companyRepository.findById(companyId)
+        setSuspended(lock(companyId), false);
+    }
+
+    private Company lock(Long companyId) {
+        return companyRepository.findByIdForUpdate(companyId)
             .orElseThrow(() -> new com.nexus.backend.exception.ResourceNotFoundException(
                 "Company", "id", companyId));
-        if (!company.isSuspended()) {
-            return; // already active: idempotent, and no duplicate audit row
-        }
-        company.setStatus(Company.STATUS_ACTIVE);
-        companyRepository.save(company);
+    }
 
-        auditService.record(AuditAction.COMPANY_REINSTATED, "Company", company.getId(),
-            Map.of("name", company.getName()));
-        log.info("Reinstated company {} ({})", company.getId(), company.getName());
+    /** The caller holds the company lock through commit. */
+    void setSuspended(Company company, boolean suspended) {
+        if (company.isSuspended() == suspended) return;
+        company.setStatus(suspended ? Company.STATUS_SUSPENDED : Company.STATUS_ACTIVE);
+        companyRepository.save(company);
+        auditService.recordForCompany(company.getId(),
+            suspended ? AuditAction.COMPANY_SUSPENDED : AuditAction.COMPANY_REINSTATED,
+            "Company", company.getId(), Map.of("name", company.getName()));
+        if (suspended) closeAfterCommit(company.getId());
+    }
+
+    void closeAfterCommit(Long companyId) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                socketCloser.closeCompany(companyId);
+                publish(companyId);
+            }
+        });
     }
 
     /**

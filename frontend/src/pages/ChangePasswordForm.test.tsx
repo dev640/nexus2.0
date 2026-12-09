@@ -7,6 +7,11 @@ import { useAppStore } from '../store/useAppStore'
 import { api, apiChangePassword } from '../lib/api'
 import type { ApiAuthResponse, ApiUser } from '../lib/api'
 
+// The built-in auth path is under test. Without this, a local .env.local with
+// VITE_SUPABASE_* set would make the form sign out and navigate instead of
+// reporting completion, which is the Supabase contract, not this one.
+vi.mock('../lib/supabase', () => ({ supabase: null, supabaseEnabled: false }))
+
 vi.mock('../lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/api')>()
   return {

@@ -41,6 +41,7 @@ import { describe, expect, it } from 'vitest'
 // future move breaks with an explanation instead of a confusing ENOENT.
 const FRONTEND = process.cwd()
 const APP = resolve(FRONTEND, 'src/App.tsx')
+const SUPERADMIN = resolve(FRONTEND, 'src/pages/SuperAdmin.tsx')
 const FE_CONFIG = resolve(FRONTEND, 'vercel.json')
 const ROOT_CONFIG = resolve(FRONTEND, '..', 'vercel.json')
 const STATIC_404 = resolve(FRONTEND, 'public', '404.html')
@@ -68,12 +69,33 @@ function declaredRoutes(): string[] {
   const paths = [...source.matchAll(/path="([^"]+)"/g)].map((match) => match[1])
   return [
     ...new Set(
-      paths.filter(
-        // `*` and `/*` are catch-alls handled inside the app, not server routes.
-        (path) => path.startsWith('/') && !path.includes('*'),
-      ),
+      paths
+        .filter(
+          // `*` and `/*` are catch-alls handled inside the app, not server routes.
+          (path) => path.startsWith('/') && !path.includes('*'),
+        )
+        // `/platform-admin/:section?` is the console's one optional segment. A CDN
+        // has no optional segments, so the base path is what it rewrites; the
+        // sections themselves are enumerated by the helper below.
+        .map((path) => path.replace(/\/:[^/]+\?$/, '')),
     ),
   ].sort()
+}
+
+/**
+ * The console sections, read from the one place they are listed.
+ *
+ * Vercel matches literals, and the rewrite guard below forbids `:` patterns
+ * (a wildcard is what used to make every unknown URL answer 200), so each
+ * section needs its own rewrite even though the router takes a single route.
+ */
+function consoleSections(): string[] {
+  const source = readFileSync(SUPERADMIN, 'utf8')
+  const declaration = source.match(/const views = \[([^\]]+)\]/)
+  if (!declaration) return []
+  return [...declaration[1].matchAll(/'([^']+)'/g)]
+    .map((match) => match[1])
+    .filter((section) => section !== 'companies')
 }
 
 function rewritesOf(path: string): Rewrite[] {
@@ -90,10 +112,11 @@ describe('SPA routing in vercel.json', () => {
     expect(routes).toContain('/')
     expect(routes).toContain('/login')
     expect(routes).toContain('/privacy')
+    expect(routes).toContain('/platform-admin')
   })
 
   it('reads the real files (guards the working-directory assumption)', () => {
-    for (const path of [APP, FE_CONFIG, ROOT_CONFIG, STATIC_404, REACT_404]) {
+    for (const path of [APP, SUPERADMIN, FE_CONFIG, ROOT_CONFIG, STATIC_404, REACT_404]) {
       expect(existsSync(path), `expected ${path} to exist`).toBe(true)
     }
   })
@@ -131,12 +154,23 @@ describe('SPA routing in vercel.json', () => {
       }
     })
 
+    it('rewrites every console section the operator routes to', () => {
+      const sections = consoleSections()
+      expect(sections.length).toBeGreaterThan(0)
+      for (const section of sections) {
+        expect(sources, `missing rewrite for /platform-admin/${section}`).toContain(`/platform-admin/${section}`)
+        expect(sources, `missing rewrite for /platform-admin/${section}/`).toContain(`/platform-admin/${section}/`)
+      }
+    })
+
     it('has no rewrite for a path the app does not declare', () => {
       // Catches a typo like /setings, which would 404 the real /settings by
       // matching nothing, and silently serve the app shell for a dead URL.
+      const declared = new Set(routes)
+      for (const section of consoleSections()) declared.add(`/platform-admin/${section}`)
       for (const source of sources) {
         const base = source.endsWith('/') && source !== '/' ? source.slice(0, -1) : source
-        expect(routes, `${source} is not a declared route`).toContain(base)
+        expect(declared.has(base), `${source} is not a declared route`).toBe(true)
       }
     })
 

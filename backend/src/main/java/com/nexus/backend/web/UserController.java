@@ -32,6 +32,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -220,11 +221,14 @@ public class UserController {
      */
     @PatchMapping("/{id}/role")
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
     public ResponseEntity<UserResponse> updateRole(
         @PathVariable Long id,
         @Valid @RequestBody UpdateRoleRequest payload
     ) {
-        User user = userRepository.findByIdAndCompanyId(id, currentTenant.require())
+        Long companyId = currentTenant.require();
+        userRepository.lockCompanyForAccountChanges(companyId);
+        User user = userRepository.findByIdAndCompanyId(id, companyId)
             .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
         UserRole previous = user.getRole();
         if (previous == payload.role()) {
@@ -233,9 +237,8 @@ public class UserController {
         if (payload.role() == UserRole.SUPER_ADMIN) {
             throw new ValidationException("SUPER_ADMIN cannot be assigned from a company account");
         }
-        // ponytail: count-then-save, two admins demoting each other at once can race; lock the company row if that matters
         if (previous == UserRole.ADMIN
-            && userRepository.countByRoleAndCompanyId(UserRole.ADMIN, currentTenant.require()) <= 1) {
+            && userRepository.countByRoleAndCompanyId(UserRole.ADMIN, companyId) <= 1) {
             throw new ValidationException(
                 "Cannot demote the only remaining admin, promote another member first");
         }

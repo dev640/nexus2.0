@@ -81,12 +81,15 @@ class JwtAuthenticationFilterTokenVersionTest {
     }
 
     private static JwtAuthenticationFilter filter(JwtUtil jwtUtil, UserDetailsService detailsService) {
-        return new JwtAuthenticationFilter(
+        var sessions = mock(com.nexus.backend.service.SessionService.class);
+        when(sessions.localAccess(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(TOKEN))).thenReturn(java.util.UUID.randomUUID());
+        when(jwtUtil.extractExpiration(TOKEN)).thenReturn(new java.util.Date(System.currentTimeMillis() + 60000));
+        return new JwtAuthenticationFilter(new SessionAuthenticator(
             jwtUtil,
             detailsService,
             mock(SupabaseTokenVerifier.class),
             mock(SupabaseUserService.class),
-            mock(SupabaseProperties.class));
+            mock(SupabaseProperties.class), sessions), mock(com.nexus.backend.service.PlatformSessionService.class));
     }
 
     private static NexusUserPrincipal principal() {

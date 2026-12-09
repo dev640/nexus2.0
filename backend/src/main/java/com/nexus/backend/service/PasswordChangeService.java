@@ -4,12 +4,10 @@ import com.nexus.backend.domain.audit.AuditAction;
 import com.nexus.backend.domain.user.User;
 import com.nexus.backend.dto.AuthResponse;
 import com.nexus.backend.dto.ChangePasswordRequest;
-import com.nexus.backend.dto.UserResponse;
 import com.nexus.backend.exception.ResourceNotFoundException;
 import com.nexus.backend.exception.ValidationException;
 import com.nexus.backend.repository.UserRepository;
 import com.nexus.backend.security.NexusUserPrincipal;
-import com.nexus.backend.security.JwtUtil;
 import com.nexus.backend.security.SupabaseAdminClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,20 +55,20 @@ public class PasswordChangeService {
     private final PasswordEncoder passwordEncoder;
     private final SupabaseAdminClient supabaseAdminClient;
     private final AuditService auditService;
-    private final JwtUtil jwtUtil;
+    private final SessionService sessions;
 
     public PasswordChangeService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         SupabaseAdminClient supabaseAdminClient,
         AuditService auditService,
-        JwtUtil jwtUtil
+        SessionService sessions
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.supabaseAdminClient = supabaseAdminClient;
         this.auditService = auditService;
-        this.jwtUtil = jwtUtil;
+        this.sessions = sessions;
     }
 
     /**
@@ -114,7 +112,7 @@ public class PasswordChangeService {
         // been changed and the account is still gated.
         user.setMustChangePassword(false);
         user.setTokenVersion(user.getTokenVersion() + 1);
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         // Recorded without the password or anything derived from it: the trail
         // answers "who changed their own password, and when".
@@ -126,13 +124,7 @@ public class PasswordChangeService {
         if (user.getSupabaseId() != null) {
             return null;
         }
-        return new AuthResponse(
-            jwtUtil.generateToken(user.getEmail(), user.getTokenVersion()),
-            jwtUtil.generateRefreshToken(user.getEmail(), user.getTokenVersion()),
-            new UserResponse(
-                user.getId(), user.getName(), user.getEmail(), user.getRole(), null,
-                user.getEmployeeCode(), user.getDesignation(), user.isMustChangePassword())
-        );
+        return sessions.start(user);
     }
 
     /** Message used for both kinds of reuse, since the caller cannot tell them apart. */

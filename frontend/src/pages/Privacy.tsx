@@ -32,7 +32,7 @@ export function Privacy() {
           messages, notifications, and the calendar events derived from them.
         </p>
         <p>
-          <strong>AI questions and answers.</strong> When you use the Copilot or the Nexus AI
+          <strong>AI questions and answers.</strong> When you use the Nexus AI
           assistant, your question, the workspace records retrieved to answer it, and the answer
           are stored so the conversation history works.
         </p>

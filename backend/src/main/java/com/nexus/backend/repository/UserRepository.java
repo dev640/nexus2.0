@@ -20,6 +20,14 @@ import org.springframework.data.repository.query.Param;
  */
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    /** Serialize tenant role changes and removals with platform account administration. */
+    @Query(value = "select id from companies where id = :companyId for update", nativeQuery = true)
+    Long lockCompanyForAccountChanges(@Param("companyId") Long companyId);
+
+    @Query(value = "select * from users where company_id = :companyId and id in (:ids) order by id for update",
+        nativeQuery = true)
+    List<User> lockAccountsInCompany(@Param("companyId") Long companyId, @Param("ids") List<Long> ids);
+
     /** Login path — cross-company by necessity. See the class comment. */
     Optional<User> findByEmail(String email);
 
@@ -60,6 +68,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("select u from User u where u.company.id = :companyId order by u.id asc")
     List<User> findByCompanyIdOrderByIdAsc(@Param("companyId") Long companyId);
 
+    @Query("select u from User u left join fetch u.company order by u.id asc")
+    List<User> findAllWithCompany();
+
+    @Query("select u from User u left join fetch u.company where u.company.id = :companyId order by u.id asc")
+    List<User> findByCompanyIdWithCompany(@Param("companyId") Long companyId);
+
     /**
      * How many accounts in this company hold this role. Refuses deleting the
      * last admin, which would leave the company with nobody able to manage it.
@@ -89,8 +103,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * <p>Groups on the account's own company and skips the companyless case
      * (SUPER_ADMIN), so the rows are always {@code [companyId, count]}.
      */
-    @Query("select u.company.id, count(u) from User u where u.company is not null group by u.company.id")
+    @Query("select u.company.id, count(u), max(u.lastActiveAt) from User u where u.company is not null group by u.company.id")
     List<Object[]> countGroupedByCompany();
+
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Modifying
+    @Query(value = "update users set last_login_at = greatest(last_login_at, :at), last_active_at = greatest(last_active_at, :at) where id = :id", nativeQuery = true)
+    void recordLogin(@Param("id") Long id, @Param("at") java.time.Instant at);
+
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Modifying
+    @Query(value = "update users set last_active_at = :at where id = :id and (last_active_at is null or last_active_at < :cutoff)", nativeQuery = true)
+    void recordActivity(@Param("id") Long id, @Param("at") java.time.Instant at, @Param("cutoff") java.time.Instant cutoff);
 
     /** Operator bootstrap only: whether any account already holds the role. */
     boolean existsByRole(com.nexus.backend.domain.user.UserRole role);

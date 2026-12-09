@@ -10,6 +10,8 @@ import com.nexus.backend.domain.chat.ChatChannel;
 import com.nexus.backend.dto.ChatEvent;
 import com.nexus.backend.repository.ChatChannelMemberRepository;
 import com.nexus.backend.repository.ChatChannelRepository;
+import com.nexus.backend.security.SessionHandshake;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -98,6 +100,7 @@ public class ChatSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         // Bound inbound frames before the socket is used for anything else.
+        if (!authorized(session)) return;
         session.setTextMessageSizeLimit(maxTextMessageBytes);
         session.setBinaryMessageSizeLimit(maxTextMessageBytes);
 
@@ -125,7 +128,7 @@ public class ChatSocketHandler extends TextWebSocketHandler {
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
         Client client = users.get(session);
-        if (client == null) return;
+        if (client == null || !authorized(session)) return;
         if (!withinMessageBudget(session)) {
             log.debug("Closing chat session {}: message rate exceeded", session.getId());
             users.remove(session);
@@ -231,6 +234,19 @@ public class ChatSocketHandler extends TextWebSocketHandler {
         return distinct(ids);
     }
 
+    private boolean authorized(WebSocketSession session) {
+        if (SessionHandshake.active(session)) return true;
+        users.remove(session);
+        messageWindows.remove(session.getId());
+        closeQuietly(session, CloseStatus.POLICY_VIOLATION);
+        return false;
+    }
+
+    @Scheduled(fixedDelay = 15000)
+    public void closeInactiveSessions() {
+        users.keySet().forEach(this::authorized);
+    }
+
     /** How many sockets are connected, for diagnostics and tests. */
     public int connectedCount() {
         return users.size();
@@ -284,6 +300,7 @@ public class ChatSocketHandler extends TextWebSocketHandler {
         if (session == null || payload == null || !session.isOpen()) return;
         try {
             synchronized (session) {
+                if (!authorized(session)) return;
                 session.sendMessage(new TextMessage(payload));
             }
         } catch (IOException e) {

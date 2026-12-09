@@ -17,5 +17,6 @@ public record CompanyAdminResponse(
     String status,
     /** Accounts in this company; 0 for a company nobody has joined yet. */
     Long employeeCount,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    java.time.Instant lastActiveAt
 ) {}

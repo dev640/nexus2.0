@@ -55,8 +55,15 @@ public class AuditService {
     }
 
     public void record(AuditAction action, String entityType, Object entityId, Map<String, Object> metadata) {
+        recordForCompany(TenantContext.getTenantId(), action, entityType, entityId, metadata);
+    }
+
+    /** Attribute an operator action to its affected workspace while retaining the acting principal. */
+    public void recordForCompany(Long companyId, AuditAction action, String entityType, Object entityId,
+                                 Map<String, Object> metadata) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         AuditLog row = newRow(action, entityType, entityId, metadata);
+        row.setCompanyId(companyId);
 
         if (authentication != null && !(authentication instanceof AnonymousAuthenticationToken)) {
             row.setActorEmail(authentication.getName());

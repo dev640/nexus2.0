@@ -51,12 +51,13 @@ import java.util.List;
 @WebMvcTest(controllers = UserController.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class MustChangePasswordGateSecurityTest {
+    @MockitoBean private com.nexus.backend.service.PlatformSessionService previews;
 
     private static final long USER_ID = 9L;
 
     @Autowired private MockMvc mockMvc;
 
-    @MockitoBean private JwtUtil jwtUtil;
+    @MockitoBean private com.nexus.backend.security.SessionAuthenticator authenticator;
     @MockitoBean private SupabaseTokenVerifier supabaseTokenVerifier;
     @MockitoBean private SupabaseUserService supabaseUserService;
     @MockitoBean private SupabaseProperties supabaseProperties;

@@ -3,6 +3,17 @@ import type { AxiosResponse } from 'axios'
 import { useAppStore } from '../useAppStore'
 import { api, apiChangePassword, apiLogin, getStoredToken, type ApiAuthResponse, type ApiUser } from '../../lib/api'
 
+// These cases cover the built-in email/password path. A developer's local
+// .env.local may point VITE_SUPABASE_* at a real project, which would send the
+// store down the Supabase branch and hit the network from a unit test.
+vi.mock('../../lib/supabase', () => ({
+  supabase: null,
+  supabaseEnabled: false,
+  supabaseGetSession: vi.fn(),
+  supabaseSignIn: vi.fn(),
+  supabaseSignOut: vi.fn(),
+}))
+
 vi.mock('../../lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/api')>()
   return {

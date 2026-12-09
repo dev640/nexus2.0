@@ -20,7 +20,6 @@ Disallow: /wiki
 Disallow: /whiteboard
 Disallow: /slack
 Disallow: /analytics
-Disallow: /copilot
 Disallow: /ai
 Disallow: /team
 Disallow: /settings

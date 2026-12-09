@@ -1,5 +1,7 @@
 package com.nexus.backend.whiteboard;
 
+import com.nexus.backend.security.SessionHandshake;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,6 +46,7 @@ public class WhiteboardSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         // Clients only listen on this socket; bound the frames they may send anyway.
+        if (!authorized(session)) return;
         session.setTextMessageSizeLimit(maxTextMessageBytes);
         session.setBinaryMessageSizeLimit(maxTextMessageBytes);
 
@@ -103,6 +106,18 @@ public class WhiteboardSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    private boolean authorized(WebSocketSession session) {
+        if (SessionHandshake.active(session)) return true;
+        clients.remove(session.getId());
+        closeQuietly(session, CloseStatus.POLICY_VIOLATION);
+        return false;
+    }
+
+    @Scheduled(fixedDelay = 15000)
+    public void closeInactiveSessions() {
+        clients.values().forEach(client -> authorized(client.session()));
+    }
+
     /** How many sockets are connected, for diagnostics and tests. */
     public int connectedCount() {
         return clients.size();
@@ -120,6 +135,7 @@ public class WhiteboardSocketHandler extends TextWebSocketHandler {
         }
         try {
             synchronized (session) {
+                if (!authorized(session)) return;
                 session.sendMessage(message);
             }
         } catch (IOException e) {

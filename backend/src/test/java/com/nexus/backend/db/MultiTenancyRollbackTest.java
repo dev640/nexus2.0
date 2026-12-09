@@ -44,6 +44,8 @@ class MultiTenancyRollbackTest {
         Flyway.configure()
             .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
             .locations("classpath:db/migration")
+            // These reverse scripts cover V18–V21. Later features have their own schema dependencies.
+            .target("21")
             .load()
             .migrate();
 

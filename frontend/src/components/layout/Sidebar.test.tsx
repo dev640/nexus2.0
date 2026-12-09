@@ -17,7 +17,6 @@ const appRoutes = [
   '/whiteboard',
   '/slack',
   '/analytics',
-  '/copilot',
   '/ai',
   '/team',
   '/settings',
@@ -38,12 +37,11 @@ describe('sidebar navigation integrity', () => {
     expect(unrouted).toEqual([])
   })
 
-  it('keeps the two copilots as separate destinations', () => {
+  it('exposes the Nexus AI assistant and no retired copilot route', () => {
     const paths = everyEntry.map((i) => i.path)
-    // The grounded Copilot and the RAG assistant answer different questions,
-    // so neither may replace the other.
-    expect(paths).toContain('/copilot')
+    // The separate grounded Copilot page was removed; Nexus AI is the assistant.
     expect(paths).toContain('/ai')
+    expect(paths).not.toContain('/copilot')
     expect(new Set(paths).size).toBe(paths.length)
   })
 })

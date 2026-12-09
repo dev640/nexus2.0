@@ -46,14 +46,16 @@ class SuperAdminServiceTest {
             company(1L, "Acme", Company.STATUS_SUSPENDED),
             company(2L, "Globex", Company.STATUS_ACTIVE)));
         when(userRepository.countGroupedByCompany()).thenReturn(List.of(
-            new Object[]{1L, 5L},
-            new Object[]{2L, 3L}));
+            new Object[]{1L, 5L, java.time.Instant.EPOCH},
+            new Object[]{2L, 3L, null}));
 
         var result = service.listCompanies();
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).status()).isEqualTo(Company.STATUS_SUSPENDED);
         assertThat(result.get(0).employeeCount()).isEqualTo(5L);
+        assertThat(result.get(0).lastActiveAt()).isEqualTo(java.time.Instant.EPOCH);
+        assertThat(result.get(1).lastActiveAt()).isNull();
         assertThat(result.get(1).status()).isEqualTo(Company.STATUS_ACTIVE);
         assertThat(result.get(1).employeeCount()).isEqualTo(3L);
         // One grouped query, not one count per company.

@@ -13,6 +13,9 @@ public interface WikiPageRepository extends JpaRepository<WikiPage, Long> {
     /** The company's pages. */
     List<WikiPage> findByCompanyId(Long companyId);
 
+    @Query("select p from WikiPage p left join fetch p.project where p.companyId = :companyId")
+    List<WikiPage> findWithProjectByCompanyId(@Param("companyId") Long companyId);
+
     /** How many pages the company has, without loading their content. */
     long countByCompanyId(Long companyId);
 
@@ -32,6 +35,9 @@ public interface WikiPageRepository extends JpaRepository<WikiPage, Long> {
             or lower(p.content) like lower(concat('%', :q, '%')))
         """)
     List<WikiPage> searchInCompany(@Param("companyId") Long companyId, @Param("q") String query);
+
+    @Query("select p from WikiPage p left join fetch p.project where p.companyId = :companyId and (lower(p.title) like lower(concat('%', :q, '%')) or lower(p.content) like lower(concat('%', :q, '%')))")
+    List<WikiPage> searchWithProjectInCompany(@Param("companyId") Long companyId, @Param("q") String query);
 
     List<WikiPage> findByProjectId(Long projectId);
 

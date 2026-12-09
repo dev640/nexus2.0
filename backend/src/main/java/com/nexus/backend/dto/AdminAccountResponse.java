@@ -24,5 +24,7 @@ public record AdminAccountResponse(
     Long companyId,
     String companyName,
     /** ACTIVE or SUSPENDED — the company's state, so locked-out accounts are visible. */
-    String companyStatus
+    String companyStatus,
+    java.time.Instant lastLoginAt,
+    java.time.Instant lastActiveAt
 ) {}

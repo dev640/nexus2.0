@@ -131,7 +131,7 @@ export function Analytics() {
           value={`${completionRate}%`}
           sub={`${doneTasks} of ${totalTasks} done`}
         />
-        <StatTile label="Open Risks" value={String(data.risks.length)} sub="detected by Copilot rules" />
+        <StatTile label="Open Risks" value={String(data.risks.length)} sub="detected by risk rules" />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">

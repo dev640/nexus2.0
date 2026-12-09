@@ -10,7 +10,6 @@ import com.nexus.backend.service.AdminAccountService;
 import com.nexus.backend.service.AnalyticsService;
 import com.nexus.backend.service.ChatService;
 import com.nexus.backend.service.ChatSocketFacade;
-import com.nexus.backend.service.CopilotService;
 import com.nexus.backend.service.MessageService;
 import com.nexus.backend.service.NotificationService;
 import com.nexus.backend.service.PasswordChangeService;
@@ -25,7 +24,6 @@ import com.nexus.backend.service.AvatarService;
 import com.nexus.backend.service.AuditService;
 import com.nexus.backend.tenant.CurrentTenant;
 import com.nexus.backend.web.ChatController;
-import com.nexus.backend.web.CopilotController;
 import com.nexus.backend.web.MessageController;
 import com.nexus.backend.web.NotificationController;
 import com.nexus.backend.web.ProjectController;
@@ -72,12 +70,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     ChatController.class,
     NotificationController.class,
     MessageController.class,
-    CopilotController.class,
     SprintController.class,
     UserController.class,
 })
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class ViewerReadOnlySecurityTest {
+    @MockitoBean private com.nexus.backend.service.PlatformSessionService previews;
 
     private static final String TASK_BODY =
         "{\"title\":\"x\",\"projectId\":1,\"status\":\"TODO\",\"priority\":\"LOW\",\"storyPoints\":1}";
@@ -87,7 +85,7 @@ class ViewerReadOnlySecurityTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean private JwtUtil jwtUtil;
+    @MockitoBean private com.nexus.backend.security.SessionAuthenticator authenticator;
     @MockitoBean private SupabaseTokenVerifier supabaseTokenVerifier;
     @MockitoBean private SupabaseUserService supabaseUserService;
     @MockitoBean private SupabaseProperties supabaseProperties;
@@ -98,7 +96,6 @@ class ViewerReadOnlySecurityTest {
     @MockitoBean private UserService userService;
     @MockitoBean private ChatService chatService;
     @MockitoBean private ChatSocketFacade chatSocketFacade;
-    @MockitoBean private CopilotService copilotService;
     @MockitoBean private NotificationService notificationService;
     @MockitoBean private MessageService messageService;
     @MockitoBean private ProjectService projectService;

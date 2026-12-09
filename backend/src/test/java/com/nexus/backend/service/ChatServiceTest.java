@@ -69,7 +69,7 @@ class ChatServiceTest {
         when(currentTenant.require()).thenReturn(COMPANY_ID);
         chatService = new ChatService(
             channelRepository, memberRepository, messageRepository,
-            notificationRepository, userRepository, currentTenant, broadcaster);
+            notificationRepository, userRepository, currentTenant, broadcaster, org.mockito.Mockito.mock(PlatformSettingsService.class));
 
         me = new User("Devendra", MY_EMAIL, "$bcrypt", UserRole());
         me.setId(1L);

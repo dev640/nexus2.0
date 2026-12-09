@@ -525,7 +525,7 @@ export function NexusAI() {
           </div>
         </div>
 
-        {/* Workspace pulse (preserves the Copilot side panels) */}
+        {/* Workspace pulse (the same side panels as the Home overview) */}
         <div className="nexus-ai-pulse flex w-full shrink-0 flex-col gap-4 lg:w-72">
           <div className="nexus-ai-pulse-card panel p-5">
             <h2 className="mb-3 panel-title">

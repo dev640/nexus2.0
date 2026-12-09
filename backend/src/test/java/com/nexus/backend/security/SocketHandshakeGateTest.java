@@ -43,171 +43,46 @@ import java.util.Map;
  */
 class SocketHandshakeGateTest {
 
-    private final JwtUtil jwtUtil = mock(JwtUtil.class);
-    private final SupabaseTokenVerifier supabaseTokenVerifier = mock(SupabaseTokenVerifier.class);
-    private final SupabaseUserService supabaseUserService = mock(SupabaseUserService.class);
-    private final SupabaseProperties supabaseProperties = mock(SupabaseProperties.class);
-    private final MustChangePasswordHandshakeGuard guard = mock(MustChangePasswordHandshakeGuard.class);
-    private final SocketPrincipalResolver principalResolver = mock(SocketPrincipalResolver.class);
+    private final SessionAuthenticator auth = mock(SessionAuthenticator.class);
+    private final com.nexus.backend.service.SessionService sessions = mock(com.nexus.backend.service.SessionService.class);
+    private final SessionHandshake handshake = new SessionHandshake(auth, sessions);
 
-    /** How one handshake went, and what it recorded about the account. */
-    private record Outcome(boolean allowed, Map<String, Object> attributes) {}
-
-    // ------------------------------------------------------------- the refusal
+    private record Outcome(boolean allowed, Map<String,Object> attributes) {}
 
     @Test
-    void chatRefusesAnAccountThatMustChangeItsPassword() throws Exception {
-        HandshakeInterceptor chat = chatInterceptor();
-        nexusToken("tok", "ada@nexus.com");
-        when(guard.mustChangePassword("ada@nexus.com")).thenReturn(true);
-
-        assertThat(chat(chat, "/ws/chat", "tok").allowed()).isFalse();
-        verify(guard).mustChangePassword("ada@nexus.com");
-    }
-
-    @Test
-    void whiteboardRefusesAnAccountThatMustChangeItsPassword() throws Exception {
-        HandshakeInterceptor whiteboard = whiteboardInterceptor();
-        nexusToken("tok", "ada@nexus.com");
-        when(guard.mustChangePassword("ada@nexus.com")).thenReturn(true);
-
-        assertThat(chat(whiteboard, "/ws/whiteboard", "tok").allowed()).isFalse();
-    }
-
-    /** The account is already loaded on the Supabase path, so the rule is read from it. */
-    @Test
-    void aSupabaseAccountIsHeldToTheSameRule() throws Exception {
-        HandshakeInterceptor chat = chatInterceptor();
-        when(supabaseProperties.isEnabled()).thenReturn(true);
-        Claims claims = mock(Claims.class);
-        when(supabaseTokenVerifier.verify("tok")).thenReturn(claims);
-        when(supabaseUserService.resolveUser(claims)).thenReturn(account(true));
-
-        assertThat(chat(chat, "/ws/chat", "tok").allowed()).isFalse();
-    }
-
-    // ----------------------------------------------------------- the way through
-
-    @Test
-    void chatLetsAnAccountThatHasChangedItsPassword() throws Exception {
-        HandshakeInterceptor chat = chatInterceptor();
-        nexusToken("tok", "ada@nexus.com");
-        when(guard.mustChangePassword("ada@nexus.com")).thenReturn(false);
-        identity("ada@nexus.com");
-
-        Outcome outcome = chat(chat, "/ws/chat", "tok");
-
-        assertThat(outcome.allowed()).isTrue();
-        assertThat(outcome.attributes()).containsEntry("email", "ada@nexus.com");
-        // The company is what every fan-out decision filters on, so a socket
-        // that opened without one would be a socket nobody could address safely.
-        assertThat(outcome.attributes()).containsEntry(ChatSocketConfig.COMPANY_ATTRIBUTE, 3L);
-    }
-
-    @Test
-    void whiteboardLetsAnAccountThatHasChangedItsPassword() throws Exception {
-        HandshakeInterceptor whiteboard = whiteboardInterceptor();
-        nexusToken("tok", "ada@nexus.com");
-        when(guard.mustChangePassword("ada@nexus.com")).thenReturn(false);
-        identity("ada@nexus.com");
-
-        Outcome outcome = chat(whiteboard, "/ws/whiteboard", "tok");
-
-        assertThat(outcome.allowed()).isTrue();
-        assertThat(outcome.attributes())
-            .containsEntry(WhiteboardSocketConfig.COMPANY_ATTRIBUTE, 3L);
-    }
-
-    @Test
-    void chatRefusesATokenFromBeforeThePasswordChange() throws Exception {
-        HandshakeInterceptor chat = chatInterceptor();
-        nexusToken("tok", "ada@nexus.com");
-        when(guard.mustChangePassword("ada@nexus.com")).thenReturn(false);
-        identity("ada@nexus.com", 1);
-        when(jwtUtil.validateToken("tok", "ada@nexus.com", 1)).thenReturn(false);
-
-        assertThat(chat(chat, "/ws/chat", "tok").allowed()).isFalse();
-    }
-
-    @Test
-    void whiteboardRefusesATokenFromBeforeThePasswordChange() throws Exception {
-        HandshakeInterceptor whiteboard = whiteboardInterceptor();
-        nexusToken("tok", "ada@nexus.com");
-        when(guard.mustChangePassword("ada@nexus.com")).thenReturn(false);
-        identity("ada@nexus.com", 1);
-        when(jwtUtil.validateToken("tok", "ada@nexus.com", 1)).thenReturn(false);
-
-        assertThat(chat(whiteboard, "/ws/whiteboard", "tok").allowed()).isFalse();
-    }
-
-    /**
-     * An operator account belongs to no company, so there is no company's traffic
-     * to subscribe it to: the socket is refused rather than left unattributed.
-     */
-    @Test
-    void aSocketWithNoCompanyToAttributeIsRefused() throws Exception {
-        HandshakeInterceptor chat = chatInterceptor();
-        nexusToken("tok", "root@nexus.com");
-        when(guard.mustChangePassword("root@nexus.com")).thenReturn(false);
-        when(principalResolver.resolve("root@nexus.com")).thenReturn(java.util.Optional.empty());
-
-        assertThat(chat(chat, "/ws/chat", "tok").allowed()).isFalse();
-    }
-
-    /** A token the socket cannot prove is refused for its own reason, not this one. */
-    @Test
-    void anInvalidTokenIsRefusedBeforeTheRuleIsConsulted() throws Exception {
-        HandshakeInterceptor chat = chatInterceptor();
-        when(jwtUtil.extractUsername("tok")).thenReturn(null);
-
-        assertThat(chat(chat, "/ws/chat", "tok").allowed()).isFalse();
-
-        verify(guard, never()).mustChangePassword(anyString());
-    }
-
-    // ---------------------------------------------------------------- fixtures
-
-    /** A token that passes the socket's own validation for the given address. */
-    private void nexusToken(String token, String email) {
-        when(jwtUtil.extractUsername(token)).thenReturn(email);
-        when(jwtUtil.validateToken(token, email)).thenReturn(true);
-        when(jwtUtil.validateToken(token, email, 0)).thenReturn(true);
-    }
-
-    /** The account the resolver finds, in company 3. */
-    private void identity(String email) {
-        identity(email, 0);
+    void bothRegisteredTransportsEnforceAccountAndSessionGates() throws Exception {
+        for (var config : java.util.List.of(
+            new ChatSocketConfig(mock(ChatSocketHandler.class), handshake),
+            new WhiteboardSocketConfig(mock(WhiteboardSocketHandler.class), handshake))) {
+            var interceptor = interceptorOf(config);
+            when(auth.authenticate("tok")).thenReturn(null);
+            assertThat(chat(interceptor, "/ws", "tok").allowed()).isFalse();
+            for (var principal : java.util.List.of(
+                principal(true, false), principal(false, true),
+                new NexusUserPrincipal(9L, "root@test", "", UserRole.SUPER_ADMIN, null, false, false))) {
+                when(auth.authenticate("tok")).thenReturn(access(principal));
+                assertThat(chat(interceptor, "/ws", "tok").allowed()).isFalse();
+            }
+            var accepted = access(principal(false, false));
+            when(auth.authenticate("tok")).thenReturn(accepted);
+            var outcome = chat(interceptor, "/ws", "tok");
+            assertThat(outcome.allowed()).isTrue();
+            assertThat(outcome.attributes()).containsEntry("companyId", 3L).containsEntry("userId", 9L);
+            var check = (java.util.function.BooleanSupplier) outcome.attributes().get(SessionHandshake.CHECK);
+            when(sessions.socketActive(accepted.sessionId(), 9L, 3L)).thenReturn(true, false);
+            assertThat(check.getAsBoolean()).isTrue();
+            assertThat(check.getAsBoolean()).isFalse();
         }
-
-        private void identity(String email, int tokenVersion) {
-        when(principalResolver.resolve(email)).thenReturn(java.util.Optional.of(
-            new SocketPrincipalResolver.Identity(9L, 3L, email, tokenVersion)));
     }
 
-    private static User account(boolean mustChangePassword) {
-        User user = new User("Ada", "ada@nexus.com", null, UserRole.MEMBER);
-        user.setId(9L);
-        user.setMustChangePassword(mustChangePassword);
-        return user;
+    private NexusUserPrincipal principal(boolean gated, boolean suspended) {
+        return new NexusUserPrincipal(9L, "ada@test", "", UserRole.MEMBER, 3L, gated, suspended);
     }
 
-    private HandshakeInterceptor chatInterceptor() {
-        return interceptorOf(new ChatSocketConfig(
-            mock(ChatSocketHandler.class), jwtUtil, supabaseTokenVerifier,
-            supabaseUserService, supabaseProperties, guard, principalResolver));
+    private SessionAuthenticator.Access access(NexusUserPrincipal user) {
+        return new SessionAuthenticator.Access(user, java.util.UUID.randomUUID(), java.time.Instant.now().plusSeconds(60));
     }
 
-    private HandshakeInterceptor whiteboardInterceptor() {
-        return interceptorOf(new WhiteboardSocketConfig(
-            mock(WhiteboardSocketHandler.class), jwtUtil, supabaseTokenVerifier,
-            supabaseUserService, supabaseProperties, guard, principalResolver));
-    }
-
-    /**
-     * Registers the config against a recording registry and hands back the
-     * interceptor it installed — the wiring as written, not a copy of the
-     * decision under test.
-     */
     private HandshakeInterceptor interceptorOf(WebSocketConfigurer config) {
         WebSocketHandlerRegistry registry = mock(WebSocketHandlerRegistry.class);
         WebSocketHandlerRegistration registration = mock(WebSocketHandlerRegistration.class);

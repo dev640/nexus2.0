@@ -1,20 +1,70 @@
 import { useEffect, useState } from 'react'
-import { Building2, LogOut, RefreshCw, ShieldCheck, Users } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Building2, LogOut, RefreshCw, ShieldCheck, Users, ChartColumn, Mail, Layers } from 'lucide-react'
+import { AccountDetails, CompanyDetails, dateLabel, Presence, StatusBadge } from '../components/platform/DirectoryDetails'
+import PlatformReports from '../components/platform/PlatformReports'
+import PlatformInvitations from '../components/platform/PlatformInvitations'
+import PlatformBulk from '../components/platform/PlatformBulk'
+import { DirectoryExport } from '../components/platform/DirectoryExport'
+import { useNavigate, useParams } from 'react-router-dom'
+import { AdminRequests } from '../components/platform/AdminTools'
+import PlatformSettings from '../components/platform/PlatformSettings'
 import {
   apiCreateCompany,
   apiErrorMessage,
-  apiListAdminAccounts,
   apiListAdminCompanies,
   apiResumeCompany,
   apiSuspendCompany,
-  type ApiAdminAccount,
   type ApiAdminCompany,
   type ApiCreatedCompany,
 } from '../lib/api'
 import { useAppStore } from '../store/useAppStore'
+import {
+  fetchAccountDirectory, fetchCompanyDirectory, fetchDirectorySummary,
+  type AccountDirectoryQuery, type CompanyDirectoryQuery, type DirectoryPage, type DirectorySummary,
+} from '../lib/platformDirectory'
 
-type View = 'companies' | 'accounts' | 'create'
+const PAGE_SIZE = 20
+
+function useDirectory<Q extends CompanyDirectoryQuery | AccountDirectoryQuery, T>(
+  enabled: boolean, revision: number, initial: Q,
+  fetchPage: (query: Q, signal?: AbortSignal) => Promise<DirectoryPage<T>>,
+) {
+  const [query, setQuery] = useState(initial)
+  const [loaded, setLoaded] = useState<{ query: Q; revision: number; page: DirectoryPage<T> } | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    setLoaded(null)
+    setError('')
+    if (!enabled) return
+    const controller = new AbortController()
+    fetchPage({ ...query, size: PAGE_SIZE }, controller.signal).then(page => {
+      if (controller.signal.aborted) return
+      const lastPage = Math.max(0, Math.ceil(page.total / page.size) - 1)
+      if (page.page > lastPage) setQuery(current => ({ ...current, page: lastPage }))
+      else setLoaded({ query, revision, page })
+    }).catch(cause => {
+      if (!controller.signal.aborted) setError(apiErrorMessage(cause, 'Could not load directory'))
+    })
+    return () => controller.abort()
+  }, [enabled, revision, query, fetchPage])
+  function update(change: Partial<Q>) {
+    setQuery(current => ({ ...current, page: 0, ...change }))
+  }
+  const result = enabled && loaded?.query === query && loaded.revision === revision ? loaded.page : null
+  return { query, result, update, error }
+}
+
+function PageControls({ result, onPage }: { result: DirectoryPage<unknown>; onPage: (page: number) => void }) {
+  const { page, size, total, items } = result
+  return <nav aria-label="Directory pages" className="mt-4 flex items-center gap-3 text-sm">
+    <span>{total ? `${page * size + 1}–${page * size + items.length} of ${total}` : '0 results'}</span>
+    <button className="btn-quiet" disabled={page === 0} onClick={() => onPage(page - 1)}>Previous</button>
+    <button className="btn-quiet" disabled={(page + 1) * size >= total} onClick={() => onPage(page + 1)}>Next</button>
+  </nav>
+}
+
+const views = ['companies','accounts','create','reports','invitations','bulk','requests','settings'] as const
+type View = typeof views[number]
 
 const EMPTY_CONTACT = { contactPerson: '', contactEmail: '', contactPhone: '', country: '' }
 
@@ -28,11 +78,36 @@ const CONTACT_FIELDS = [
 export function SuperAdmin() {
   const navigate = useNavigate()
   const logout = useAppStore((state) => state.logout)
-  const [view, setView] = useState<View>('companies')
+  const {section} = useParams()
+  const view = views.find(key => key === section) ?? 'companies'
+  const setView = (key: View) => navigate(key === 'companies' ? '/platform-admin' : '/platform-admin/' + key)
   const [companies, setCompanies] = useState<ApiAdminCompany[]>([])
-  const [accounts, setAccounts] = useState<ApiAdminAccount[]>([])
-  const [companyFilter, setCompanyFilter] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [summary, setSummary] = useState<DirectorySummary | null>(null)
+  const [summaryError, setSummaryError] = useState('')
+  const [selectorError, setSelectorError] = useState('')
+  const [revision, setRevision] = useState(0)
+  const [now, setNow] = useState(Date.now)
+  const initial = { q: '', sort: 'name', direction: 'asc', page: 0 } as const
+  const company = useDirectory(view === 'companies', revision, initial as CompanyDirectoryQuery, fetchCompanyDirectory)
+  const account = useDirectory(view === 'accounts', revision, initial as AccountDirectoryQuery, fetchAccountDirectory)
+  const filteredCompanies = company.result?.items ?? []
+  const filteredAccounts = account.result?.items ?? []
+  const needsCompanies = ['accounts', 'reports', 'invitations', 'bulk'].includes(view)
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  useEffect(() => {
+    const controller = new AbortController()
+    setSummary(null)
+    setSummaryError('')
+    fetchDirectorySummary(controller.signal).then(value => {
+      if (!controller.signal.aborted) setSummary(value)
+    }).catch(cause => {
+      if (!controller.signal.aborted) setSummaryError(apiErrorMessage(cause, 'Could not load platform summary'))
+    })
+    return () => controller.abort()
+  }, [revision])
   const [working, setWorking] = useState(false)
   const [error, setError] = useState('')
   const [confirmAction, setConfirmAction] = useState<{
@@ -45,41 +120,26 @@ export function SuperAdmin() {
   const [contact, setContact] = useState(EMPTY_CONTACT)
   const [created, setCreated] = useState<ApiCreatedCompany | null>(null)
 
-  async function refreshCompanies() {
-    setLoading(true)
+  function refreshCompanies() {
     setError('')
-    try {
-      setCompanies(await apiListAdminCompanies())
-    } catch (cause) {
-      setError(apiErrorMessage(cause, 'Could not load companies'))
-    } finally {
-      setLoading(false)
-    }
+    setRevision(r => r + 1)
   }
 
   useEffect(() => {
-    void refreshCompanies()
-  }, [])
-
-  useEffect(() => {
-    if (view !== 'accounts') return
+    setSelectorError('')
+    if (!needsCompanies) return
     let active = true
-    setLoading(true)
-    setError('')
-    apiListAdminAccounts(companyFilter ? Number(companyFilter) : undefined)
+    apiListAdminCompanies()
       .then((result) => {
-        if (active) setAccounts(result)
+        if (active) setCompanies(result)
       })
       .catch((cause: unknown) => {
-        if (active) setError(apiErrorMessage(cause, 'Could not load accounts'))
-      })
-      .finally(() => {
-        if (active) setLoading(false)
+        if (active) setSelectorError(apiErrorMessage(cause, 'Could not load company options'))
       })
     return () => {
       active = false
     }
-  }, [view, companyFilter])
+  }, [needsCompanies, revision])
 
   async function handleCompanyAction(id: number, action: 'suspend' | 'resume') {
     setWorking(true)
@@ -88,7 +148,7 @@ export function SuperAdmin() {
       if (action === 'suspend') await apiSuspendCompany(id)
       else await apiResumeCompany(id)
       setConfirmAction(null)
-      await refreshCompanies()
+      refreshCompanies()
     } catch (cause) {
       setError(apiErrorMessage(cause, `Could not ${action} company`))
     } finally {
@@ -113,7 +173,7 @@ export function SuperAdmin() {
       setAdminName('')
       setAdminEmail('')
       setContact(EMPTY_CONTACT)
-      await refreshCompanies()
+      refreshCompanies()
     } catch (cause) {
       setError(apiErrorMessage(cause, 'Could not create the company'))
     } finally {
@@ -155,27 +215,43 @@ export function SuperAdmin() {
           <button
             type="button"
             onClick={() => void refreshCompanies()}
-            disabled={loading || working}
-            aria-label="Refresh companies"
-            title="Refresh companies"
+            disabled={working}
+            aria-label="Refresh platform data"
+            title="Refresh platform data"
             className="rounded-md border border-line p-2 hover:bg-white disabled:opacity-50"
           >
             <RefreshCw size={17} />
           </button>
         </div>
 
+        <dl className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+          {[
+            ['Companies', summary?.totalCompanies],
+            ['Active', summary?.activeCompanies],
+            ['Suspended', summary?.suspendedCompanies],
+            ['New in 30 days', summary?.recentCompanies],
+            ['Accounts', summary?.totalAccounts], ['Pending invitations', summary?.pendingInvites],
+          ].map(([label,value]) => <div className="rounded-xl border border-line bg-white p-4" key={label}>
+            <dt className="text-sm text-mute">{label}</dt><dd className="mt-1 font-display text-3xl">{value ?? '—'}</dd>
+          </div>)}
+        </dl>
         <nav aria-label="Platform administration views" className="tabs mt-6">
           {([
             ['companies', 'Companies', Building2],
             ['accounts', 'Accounts', Users],
             ['create', 'New company', Building2],
+            ['reports', 'Reports', ChartColumn],
+            ['invitations', 'Invitations', Mail],
+            ['bulk', 'Bulk actions', Layers],
+            ['requests', 'Password requests', ShieldCheck],
+            ['settings', 'Platform settings', Layers],
           ] as const).map(([key, label, Icon]) => (
             <button
               key={key}
               type="button"
               aria-current={view === key ? 'page' : undefined}
               data-active={view === key}
-              onClick={() => setView(key)}
+              onClick={() => { setView(key); setError(''); setCreated(null); setConfirmAction(null) }}
               className="tab"
             >
               <Icon size={15} strokeWidth={1.75} />
@@ -184,34 +260,51 @@ export function SuperAdmin() {
           ))}
         </nav>
 
-        {error && (
+        {(error || summaryError || selectorError) && (
           <p role="alert" className="mt-5 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
+            {[error, summaryError, selectorError].filter(Boolean).join(' · ')}
           </p>
         )}
 
         {view === 'companies' && (
           <section aria-label="Companies" className="mt-5">
-            {loading ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <input type="search" aria-label="Search companies" placeholder="Search companies" value={company.query.q} onChange={e => company.update({ q: e.target.value })} className="field w-full sm:w-80"/>
+              <label>Sort by <select className="field" value={company.query.sort}
+                onChange={e => company.update({ sort: e.target.value as CompanyDirectoryQuery['sort'] })}>
+                <option value="name">Name</option>
+                <option value="status">Status</option>
+                <option value="employeeCount">Account count</option>
+                <option value="createdAt">Creation date</option>
+                <option value="lastActiveAt">Last active</option>
+                <option value="id">ID</option>
+              </select></label>
+              <label>Direction <select className="field" value={company.query.direction}
+                onChange={e => company.update({ direction: e.target.value as 'asc' | 'desc' })}>
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select></label>
+              <DirectoryExport kind="companies" rows={filteredCompanies} />
+            </div>
+            {company.error ? <p role="alert">{company.error}</p> : !company.result ? (
               <p role="status" className="py-8 text-sm text-mute">Loading companies...</p>
-            ) : companies.length === 0 ? (
+            ) : filteredCompanies.length === 0 ? (
               <p className="py-8 text-sm text-mute">No companies found.</p>
             ) : (
               <div className="panel divide-y divide-line overflow-hidden">
-                {companies.map((company) => (
+                {filteredCompanies.map((company) => (
                   <article key={company.id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5">
                     <div className="min-w-0">
-                      <h3 className="truncate font-medium">{company.name}</h3>
+                      <h3><CompanyDetails company={company} onChange={() => void refreshCompanies()}/></h3>
                       <p className="mt-1 text-sm text-mute">
                         {company.employeeCount} account{company.employeeCount === 1 ? '' : 's'}
                         <span className="mx-2">·</span>
                         Created {new Date(company.createdAt).toLocaleDateString()}
                       </p>
+                      <p className="text-sm text-mute"><Presence now={now} seen={company.lastActiveAt} suspended={company.status === 'SUSPENDED'}/> · {dateLabel(company.lastActiveAt)}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className={`text-xs font-semibold ${company.status === 'ACTIVE' ? 'text-emerald-700' : 'text-danger'}`}>
-                        {company.status}
-                      </span>
+                      <StatusBadge status={company.status}/>
                       {confirmAction?.id === company.id ? (
                         <div className="flex items-center gap-2 text-sm">
                           <span>Confirm {confirmAction.action}?</span>
@@ -245,16 +338,37 @@ export function SuperAdmin() {
                 ))}
               </div>
             )}
+            {company.result && <PageControls result={company.result} onPage={page => company.update({ page })}/> }
           </section>
         )}
 
         {view === 'accounts' && (
           <section aria-label="Accounts" className="mt-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <input type="search" aria-label="Search accounts" placeholder="Search name or email" value={account.query.q} onChange={e => account.update({ q: e.target.value })} className="field w-full sm:w-80"/>
+              <label>Sort by <select className="field" value={account.query.sort}
+                onChange={e => account.update({ sort: e.target.value as AccountDirectoryQuery['sort'] })}>
+                <option value="name">Name</option>
+                <option value="email">Email</option>
+                <option value="role">Role</option>
+                <option value="companyName">Company name</option>
+                <option value="companyStatus">Company status</option>
+                <option value="lastLoginAt">Last login</option>
+                <option value="lastActiveAt">Last active</option>
+                <option value="id">ID</option>
+              </select></label>
+              <label>Direction <select className="field" value={account.query.direction}
+                onChange={e => account.update({ direction: e.target.value as 'asc' | 'desc' })}>
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select></label>
+              <DirectoryExport kind="accounts" rows={filteredAccounts}/>
+            </div>
             <label className="mb-4 flex max-w-sm items-center gap-3 text-sm">
               <span className="shrink-0 text-mute">Company</span>
               <select
-                value={companyFilter}
-                onChange={(event) => setCompanyFilter(event.target.value)}
+                value={account.query.companyId ?? ''}
+                onChange={(event) => account.update({ companyId: Number(event.target.value) || undefined })}
                 className="field min-w-0 flex-1"
               >
                 <option value="">All companies</option>
@@ -263,7 +377,7 @@ export function SuperAdmin() {
                 ))}
               </select>
             </label>
-            {loading ? (
+            {account.error ? <p role="alert">{account.error}</p> : !account.result ? (
               <p role="status" className="py-8 text-sm text-mute">Loading accounts...</p>
             ) : (
               <div className="overflow-x-auto border-y border-line bg-white">
@@ -277,27 +391,33 @@ export function SuperAdmin() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {accounts.map((account) => (
+                    {filteredAccounts.map((account) => (
                       <tr key={account.id}>
                         <td className="px-4 py-3">
-                          <p className="font-medium">{account.name}</p>
+                          <AccountDetails account={account}/>
                           <p className="text-xs text-mute">{account.email}</p>
                         </td>
                         <td className="px-4 py-3">{account.companyName ?? 'No company'}</td>
                         <td className="px-4 py-3">{account.role}</td>
-                        <td className="px-4 py-3">{account.companyStatus ?? 'N/A'}</td>
+                        <td className="px-4 py-3"><StatusBadge status={account.companyStatus}/><p className="mt-1 text-xs"><Presence seen={account.lastActiveAt} suspended={account.companyStatus === 'SUSPENDED'} now={now}/></p></td>
                       </tr>
                     ))}
-                    {accounts.length === 0 && (
+                    {filteredAccounts.length === 0 && (
                       <tr><td colSpan={4} className="px-4 py-8 text-center text-mute">No accounts found.</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
             )}
+            {account.result && <PageControls result={account.result} onPage={page => account.update({ page })}/> }
           </section>
         )}
 
+        {view === 'requests' && <AdminRequests/>}
+        {view === 'settings' && <PlatformSettings/>}
+        {view === 'reports' && <PlatformReports companies={companies}/>}
+        {view === 'invitations' && <PlatformInvitations companies={companies} onChange={() => setRevision(r => r + 1)}/>}
+        {view === 'bulk' && <PlatformBulk companies={companies} onChange={() => void refreshCompanies()}/>}
         {view === 'create' && (
           <section aria-label="Create company" className="mt-5 max-w-2xl">
             <form onSubmit={(event) => void handleCreateCompany(event)} className="panel grid gap-4 px-4 py-5 sm:grid-cols-2 sm:px-5">

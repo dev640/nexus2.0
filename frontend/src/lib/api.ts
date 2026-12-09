@@ -500,6 +500,7 @@ export interface ApiAdminCompany {
   status: 'ACTIVE' | 'SUSPENDED'
   employeeCount: number
   createdAt: string
+  lastActiveAt?: string | null
 }
 
 export interface ApiAdminAccount {
@@ -512,6 +513,16 @@ export interface ApiAdminAccount {
   companyId: number | null
   companyName: string | null
   companyStatus: 'ACTIVE' | 'SUSPENDED' | null
+  lastLoginAt?: string | null
+  lastActiveAt?: string | null
+}
+
+export async function apiPlatformAccountCount(): Promise<number> {
+  return (await api.get<number>('/admin/accounts/count')).data
+}
+
+export async function apiRenameCompany(id: number, name: string): Promise<void> {
+  await api.patch(`/admin/companies/${id}`, { name })
 }
 
 export interface ApiCreateCompanyInput {
@@ -1006,26 +1017,6 @@ export async function apiChatUnread(): Promise<ApiChatUnread> {
 
 export async function apiChatSearch(q: string): Promise<ApiChatMessage[]> {
   const { data } = await api.get<ApiChatMessage[]>('/chat/search', { params: { q } })
-  return data
-}
-
-// ---------- Copilot ----------
-
-export interface ApiCopilotAnswer {
-  answer: string
-  mode: 'llm' | 'grounded'
-  /**
-   * Why the grounded answer was used, or null when the LLM answered. Safe to
-   * display: the backend sends a fixed string, never upstream error text.
-   */
-  reason?: string | null
-}
-
-export async function apiAskCopilot(question: string, projectId?: number): Promise<ApiCopilotAnswer> {
-  const { data } = await api.post<ApiCopilotAnswer>('/copilot/ask',
-    { question },
-    { params: projectId != null ? { projectId } : undefined },
-  )
   return data
 }
 

@@ -43,6 +43,7 @@ class ChatSocketRateLimitTest {
 
     private void connect() {
         Map<String, Object> attributes = new HashMap<>();
+        attributes.put(com.nexus.backend.security.SessionHandshake.CHECK, (java.util.function.BooleanSupplier) () -> true);
         attributes.put("email", "m@nexus.com");
         attributes.put(ChatSocketConfig.USER_ATTRIBUTE, 7L);
         attributes.put(ChatSocketConfig.COMPANY_ATTRIBUTE, 3L);
@@ -62,6 +63,7 @@ class ChatSocketRateLimitTest {
     @Test
     void closesASocketTheHandshakeCouldNotAttribute() throws Exception {
         Map<String, Object> attributes = new HashMap<>();
+        attributes.put(com.nexus.backend.security.SessionHandshake.CHECK, (java.util.function.BooleanSupplier) () -> true);
         attributes.put("email", "m@nexus.com");
         when(session.getAttributes()).thenReturn(attributes);
 

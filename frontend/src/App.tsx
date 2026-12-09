@@ -29,13 +29,14 @@ const Whiteboard = lazy(() =>
 )
 const ChatPage = lazy(() => import('./pages/Chat').then((m) => ({ default: m.ChatPage })))
 const Analytics = lazy(() => import('./pages/Analytics').then((m) => ({ default: m.Analytics })))
-const AICopilot = lazy(() => import('./pages/AICopilot').then((m) => ({ default: m.AICopilot })))
 const NexusAI = lazy(() => import('./pages/NexusAI').then((m) => ({ default: m.NexusAI })))
 const Team = lazy(() => import('./pages/Team').then((m) => ({ default: m.Team })))
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })))
 const Help = lazy(() => import('./pages/Help').then((m) => ({ default: m.Help })))
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
 const SuperAdmin = lazy(() => import('./pages/SuperAdmin').then((m) => ({ default: m.SuperAdmin })))
+const AcceptInvitation = lazy(() => import('./pages/AcceptInvitation'))
+const invitationRoute = <Route path="/invitation" element={<AcceptInvitation />} />
 // Public, so they are reachable signed out as well as signed in — a policy
 // behind a login is not much of a policy. NotFound replaces a catch-all
 // redirect that silently sent mistyped links to the marketing page.
@@ -75,6 +76,7 @@ function AppRoutes({
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          {invitationRoute}
           <Route path="/login" element={<Login />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
@@ -90,7 +92,8 @@ function AppRoutes({
     return (
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/platform-admin" element={<SuperAdmin />} />
+          <Route path="/platform-admin/:section?" element={<SuperAdmin />} />
+          {invitationRoute}
           <Route path="*" element={<Navigate to="/platform-admin" replace />} />
         </Routes>
       </Suspense>
@@ -101,6 +104,7 @@ function AppRoutes({
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/login" element={<Navigate to="/" replace />} />
+        {invitationRoute}
         {/* Standalone rather than inside the workspace shell: the same page a
             signed-out visitor reads, which is the point of publishing it. */}
         <Route path="/privacy" element={<Privacy />} />
@@ -122,7 +126,6 @@ function AppRoutes({
                 <Route path="/whiteboard" element={<Whiteboard />} />
                 <Route path="/slack" element={<ChatPage />} />
                 <Route path="/analytics" element={<Analytics />} />
-                <Route path="/copilot" element={<AICopilot />} />
                 <Route path="/ai" element={<NexusAI />} />
                 <Route path="/team" element={<Team />} />
                 <Route path="/settings" element={<Settings />} />

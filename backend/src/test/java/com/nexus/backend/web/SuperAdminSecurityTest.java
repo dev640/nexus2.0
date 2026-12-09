@@ -37,18 +37,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * imported so the {@code @PreAuthorize} is exercised as wired, not a copy: an
  * ordinary ADMIN, who manages one company, must be refused every one of them.
  */
-@WebMvcTest(controllers = {SuperAdminController.class, OperatorController.class})
+@WebMvcTest(controllers = {SuperAdminController.class, OperatorController.class, PlatformDirectoryController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class SuperAdminSecurityTest {
+    @MockitoBean private com.nexus.backend.service.PlatformSessionService previews;
 
     @Autowired private MockMvc mockMvc;
 
-    @MockitoBean private JwtUtil jwtUtil;
+    @MockitoBean private com.nexus.backend.security.SessionAuthenticator authenticator;
     @MockitoBean private SupabaseTokenVerifier supabaseTokenVerifier;
     @MockitoBean private SupabaseUserService supabaseUserService;
     @MockitoBean private SupabaseProperties supabaseProperties;
     @MockitoBean private UserDetailsService userDetailsService;
     @MockitoBean private SuperAdminService superAdminService;
+    @MockitoBean private com.nexus.backend.service.PlatformDirectoryService directory;
     @MockitoBean private CompanySuspensionService suspensionService;
     @MockitoBean private CompanyService companyService;
     @MockitoBean private com.nexus.backend.service.OperatorService operatorService;
@@ -58,6 +60,9 @@ class SuperAdminSecurityTest {
         "POST /api/admin/companies",
         "GET /api/admin/companies",
         "GET /api/admin/accounts",
+        "GET /api/admin/directory/companies",
+        "GET /api/admin/directory/accounts",
+        "GET /api/admin/directory/summary",
         "POST /api/admin/companies/1/suspend",
         "POST /api/admin/companies/1/resume",
         "GET /api/admin/companies/1",
@@ -85,6 +90,16 @@ class SuperAdminSecurityTest {
                 .andExpect(result -> org.junit.jupiter.api.Assertions.assertEquals(
                     403, result.getResponse().getStatus(),
                     route + " -> " + result.getResponse().getStatus()));
+        }
+    }
+
+    @Test
+    void directoryRequiresAnAuthenticatedOperator() throws Exception {
+        for (String path : List.of("companies", "accounts", "summary")) {
+            String url = "/api/admin/directory/" + path;
+            mockMvc.perform(get(url)).andExpect(status().isUnauthorized());
+            mockMvc.perform(get(url).with(SecurityMockMvcRequestPostProcessors.user("root").roles("SUPER_ADMIN")))
+                .andExpect(status().isOk());
         }
     }
 

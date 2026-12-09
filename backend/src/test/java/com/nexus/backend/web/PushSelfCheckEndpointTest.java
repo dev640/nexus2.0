@@ -36,13 +36,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = PushController.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class PushSelfCheckEndpointTest {
+    @MockitoBean private com.nexus.backend.service.PlatformSessionService previews;
 
     private static final String EMAIL = "ada@nexus.com";
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean private JwtUtil jwtUtil;
+    @MockitoBean private com.nexus.backend.security.SessionAuthenticator authenticator;
     @MockitoBean private SupabaseTokenVerifier supabaseTokenVerifier;
     @MockitoBean private SupabaseUserService supabaseUserService;
     @MockitoBean private SupabaseProperties supabaseProperties;

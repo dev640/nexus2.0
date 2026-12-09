@@ -121,7 +121,7 @@ public class SecurityConfig {
         // Allow only the headers the API actually uses. A wildcard is convenient for
         // local development but it broadens the cross-origin surface unnecessarily.
         config.setAllowedHeaders(List.of(
-                "Authorization", "Content-Type", "X-Requested-With", "Accept"));
+                "Authorization", "X-Support-Preview", "Content-Type", "X-Requested-With", "Accept"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

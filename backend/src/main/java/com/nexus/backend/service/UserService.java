@@ -26,6 +26,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final SessionService sessions;
     private final EmployeeCodeService employeeCodeService;
     private final AuditService auditService;
     private final CurrentTenant currentTenant;
@@ -36,7 +37,8 @@ public class UserService {
         JwtUtil jwtUtil,
         EmployeeCodeService employeeCodeService,
         AuditService auditService,
-        CurrentTenant currentTenant
+        CurrentTenant currentTenant,
+        SessionService sessions
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -44,6 +46,7 @@ public class UserService {
         this.employeeCodeService = employeeCodeService;
         this.auditService = auditService;
         this.currentTenant = currentTenant;
+        this.sessions = sessions;
     }
 
     /**
@@ -79,14 +82,7 @@ public class UserService {
         auditService.record(AuditAction.USER_CREATED, "User", savedUser.getId(),
             Map.of("email", savedUser.getEmail(), "role", savedUser.getRole().name(), "via", "register"));
 
-        String token = jwtUtil.generateToken(savedUser.getEmail(), savedUser.getTokenVersion());
-        String refreshToken = jwtUtil.generateRefreshToken(savedUser.getEmail(), savedUser.getTokenVersion());
-
-        return new AuthResponse(
-            token,
-            refreshToken,
-            mapToResponse(savedUser)
-        );
+        return sessions.start(savedUser);
     }
 
     /**
@@ -114,14 +110,8 @@ public class UserService {
         }
         refuseIfSuspended(user);
 
-        String token = jwtUtil.generateToken(user.getEmail(), user.getTokenVersion());
-        String refreshToken = jwtUtil.generateRefreshToken(user.getEmail(), user.getTokenVersion());
-
-        return new AuthResponse(
-            token,
-            refreshToken,
-            mapToResponse(user)
-        );
+        userRepository.recordLogin(user.getId(), java.time.Instant.now());
+        return sessions.start(user);
     }
 
     /** Not transactional with the refusal, so the row survives the exception. */
@@ -147,11 +137,7 @@ public class UserService {
         // requests are refused with; refuse it here for the same reason as login.
         refuseIfSuspended(user);
 
-        return new AuthResponse(
-            jwtUtil.generateToken(user.getEmail(), user.getTokenVersion()),
-            jwtUtil.generateRefreshToken(user.getEmail(), user.getTokenVersion()),
-            mapToResponse(user)
-        );
+        return sessions.refresh(user, refreshToken);
     }
 
     /**
@@ -203,6 +189,7 @@ public class UserService {
     @Transactional
     public void delete(Long id, String actingEmail) {
         Long companyId = currentTenant.require();
+        userRepository.lockCompanyForAccountChanges(companyId);
 
         User user = userRepository.findByIdAndCompanyId(id, companyId)
             .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));

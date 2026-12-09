@@ -40,13 +40,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = {ProjectController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class WorkspaceManageSecurityTest {
+    @MockitoBean private com.nexus.backend.service.PlatformSessionService previews;
 
     private static final String PROJECT_BODY = "{\"name\":\"Proj\"}";
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean private JwtUtil jwtUtil;
+    @MockitoBean private com.nexus.backend.security.SessionAuthenticator authenticator;
     @MockitoBean private SupabaseTokenVerifier supabaseTokenVerifier;
     @MockitoBean private SupabaseUserService supabaseUserService;
     @MockitoBean private SupabaseProperties supabaseProperties;

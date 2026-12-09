@@ -43,21 +43,12 @@ public class CompanySuspensionConfig {
         ObjectProvider<RedisConnectionFactory> connectionFactoryProvider,
         CompanySocketCloser socketCloser
     ) {
-        RedisMessageListenerContainer container = new RedisMessageListenerContainer();
-        container.setAutoStartup(false);
         RedisConnectionFactory connectionFactory = connectionFactoryProvider.getIfAvailable();
+        RedisMessageListenerContainer container = new com.nexus.backend.config.OptionalRedisListenerContainer(connectionFactory);
         if (connectionFactory == null) {
             log.info("No Redis connection factory configured - suspension runs single-instance");
             return container;
         }
-        container.setConnectionFactory(connectionFactory);
-        container.setTaskExecutor(runnable -> {
-            try {
-                runnable.run();
-            } catch (Exception e) {
-                log.warn("Company-suspension Redis listener stopped: {}", e.getMessage());
-            }
-        });
         container.addMessageListener(
             (message, pattern) -> {
                 try {
@@ -72,11 +63,6 @@ public class CompanySuspensionConfig {
             },
             new ChannelTopic(CompanySuspensionService.CHANNEL)
         );
-        try {
-            container.start();
-        } catch (Exception e) {
-            log.warn("Redis suspension control unavailable at startup: {}", e.getMessage());
-        }
         return container;
     }
 }

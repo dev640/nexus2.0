@@ -18,7 +18,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionSynchronization;
 import java.util.Optional;
 
 /**
@@ -32,6 +35,17 @@ class CompanySuspensionServiceTest {
     private final CompanyRepository companyRepository = mock(CompanyRepository.class);
     private final CompanySocketCloser socketCloser = mock(CompanySocketCloser.class);
     private final AuditService auditService = mock(AuditService.class);
+
+    @BeforeEach
+    void begin() { TransactionSynchronizationManager.initSynchronization(); }
+
+    @AfterEach
+    void end() { TransactionSynchronizationManager.clearSynchronization(); }
+
+    private void commit() {
+        verify(socketCloser, never()).closeCompany(any());
+        TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
+    }
 
     @SuppressWarnings("unchecked")
     private static ObjectProvider<StringRedisTemplate> provider(StringRedisTemplate template) {
@@ -55,23 +69,25 @@ class CompanySuspensionServiceTest {
     @Test
     void suspendMarksTheRowAndClosesSockets() {
         Company company = company(Company.STATUS_ACTIVE);
-        when(companyRepository.findById(3L)).thenReturn(Optional.of(company));
+        when(companyRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(company));
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
 
         service(redis).suspend(3L);
+        commit();
 
         verify(companyRepository).save(company);
         assertThat(company.isSuspended()).isTrue();
         verify(socketCloser).closeCompany(3L);
-        verify(auditService).record(eq(AuditAction.COMPANY_SUSPENDED), eq("Company"), eq(3L), any());
+        verify(auditService).recordForCompany(eq(3L), eq(AuditAction.COMPANY_SUSPENDED), eq("Company"), eq(3L), any());
     }
 
     @Test
     void suspendPublishesAControlMessageForOtherInstances() {
-        when(companyRepository.findById(3L)).thenReturn(Optional.of(company(Company.STATUS_ACTIVE)));
+        when(companyRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(company(Company.STATUS_ACTIVE)));
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
 
         service(redis).suspend(3L);
+        commit();
 
         verify(redis).convertAndSend(CompanySuspensionService.CHANNEL, "3");
     }
@@ -79,31 +95,31 @@ class CompanySuspensionServiceTest {
     /** Re-suspending is a no-op: no second close, no duplicate audit row. */
     @Test
     void suspendIsIdempotent() {
-        when(companyRepository.findById(3L))
+        when(companyRepository.findByIdForUpdate(3L))
             .thenReturn(Optional.of(company(Company.STATUS_SUSPENDED)));
 
         service(mock(StringRedisTemplate.class)).suspend(3L);
 
         verify(socketCloser, never()).closeCompany(any());
-        verify(auditService, never()).record(any(), anyString(), any(), any());
+        verify(auditService, never()).recordForCompany(any(), any(), anyString(), any(), any());
     }
 
     @Test
     void resumeRestoresTheRow() {
         Company company = company(Company.STATUS_SUSPENDED);
-        when(companyRepository.findById(3L)).thenReturn(Optional.of(company));
+        when(companyRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(company));
 
         service(mock(StringRedisTemplate.class)).resume(3L);
 
         verify(companyRepository).save(company);
         assertThat(company.isSuspended()).isFalse();
-        verify(auditService).record(eq(AuditAction.COMPANY_REINSTATED), eq("Company"), eq(3L), any());
+        verify(auditService).recordForCompany(eq(3L), eq(AuditAction.COMPANY_REINSTATED), eq("Company"), eq(3L), any());
     }
 
     /** An unknown company is a 404, not a silent success that looks like a lockout. */
     @Test
     void suspendingAnUnknownCompanyFails() {
-        when(companyRepository.findById(404L)).thenReturn(Optional.empty());
+        when(companyRepository.findByIdForUpdate(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service(mock(StringRedisTemplate.class)).suspend(404L))
             .isInstanceOf(ResourceNotFoundException.class);
@@ -113,9 +129,10 @@ class CompanySuspensionServiceTest {
     /** Redis being absent must not stop the local lockout. */
     @Test
     void suspendStillClosesSocketsWithoutRedis() {
-        when(companyRepository.findById(3L)).thenReturn(Optional.of(company(Company.STATUS_ACTIVE)));
+        when(companyRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(company(Company.STATUS_ACTIVE)));
 
         service(null).suspend(3L);
+        commit();
 
         verify(socketCloser).closeCompany(3L);
     }

@@ -50,8 +50,10 @@ public class SuperAdminService {
     @Transactional(readOnly = true)
     public List<CompanyAdminResponse> listCompanies() {
         Map<Long, Long> counts = new HashMap<>();
+        Map<Long, java.time.Instant> activity = new HashMap<>();
         for (Object[] row : userRepository.countGroupedByCompany()) {
             counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
+            activity.put(((Number) row[0]).longValue(), (java.time.Instant) row[2]);
         }
         return companyRepository.findAll().stream()
             .map(c -> new CompanyAdminResponse(
@@ -59,7 +61,7 @@ public class SuperAdminService {
                 c.getName(),
                 c.getStatus(),
                 counts.getOrDefault(c.getId(), 0L),
-                c.getCreatedAt()))
+                c.getCreatedAt(), activity.get(c.getId())))
             .toList();
     }
 
@@ -76,9 +78,14 @@ public class SuperAdminService {
     @Transactional(readOnly = true)
     public List<AdminAccountResponse> listAccounts(Long companyId) {
         List<User> users = companyId == null
-            ? userRepository.findAll()
-            : userRepository.findByCompanyIdOrderByIdAsc(companyId);
+            ? userRepository.findAllWithCompany()
+            : userRepository.findByCompanyIdWithCompany(companyId);
         return users.stream().map(SuperAdminService::toAdminResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public long countAccounts() {
+        return userRepository.count();
     }
 
     /** Maps one account, reading its company (already initialized in-transaction). */
@@ -93,6 +100,7 @@ public class SuperAdminService {
             user.isMustChangePassword(),
             user.getCompanyId(),
             company != null ? company.getName() : null,
-            company != null ? company.getStatus() : null);
+            company != null ? company.getStatus() : null,
+            user.getLastLoginAt(), user.getLastActiveAt());
     }
 }

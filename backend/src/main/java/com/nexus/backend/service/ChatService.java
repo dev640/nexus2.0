@@ -66,6 +66,7 @@ public class ChatService {
     private final UserRepository userRepository;
     private final CurrentTenant currentTenant;
     private final ChatBroadcaster broadcaster;
+    private final PlatformSettingsService settings;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ChatService(
@@ -75,7 +76,8 @@ public class ChatService {
         NotificationRepository notificationRepository,
         UserRepository userRepository,
         CurrentTenant currentTenant,
-        ChatBroadcaster broadcaster
+        ChatBroadcaster broadcaster,
+        PlatformSettingsService settings
     ) {
         this.channelRepository = channelRepository;
         this.memberRepository = memberRepository;
@@ -84,6 +86,7 @@ public class ChatService {
         this.userRepository = userRepository;
         this.currentTenant = currentTenant;
         this.broadcaster = broadcaster;
+        this.settings = settings;
     }
 
     // ---------- channels ----------
@@ -95,7 +98,9 @@ public class ChatService {
     @Transactional
     public List<ChatChannelResponse> myChannels() {
         User me = currentUser();
-        ensureSeedChannels(me);
+        if (!(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()
+            .getPrincipal() instanceof com.nexus.backend.security.SupportPreviewPrincipal)
+            && !settings.current().activeAt(java.time.Instant.now())) ensureSeedChannels(me);
         return toResponses(memberRepository.findWithChannelByUser(me), me);
     }
 

@@ -54,7 +54,7 @@ public class SupabaseTokenVerifier {
     private final SupabaseProperties properties;
     // Instantiated directly rather than injected: the app has no Jackson
     // ObjectMapper bean (Spring Boot 4 autoconfigures Jackson 3, while this
-    // codebase uses Jackson 2 explicitly). Same pattern as LlmClient and the
+    // codebase uses Jackson 2 explicitly). Same pattern as the
     // whiteboard classes.
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = HttpClient.newBuilder()
@@ -93,6 +93,11 @@ public class SupabaseTokenVerifier {
         if (subject == null || subject.isBlank()) {
             throw new JwtException("Supabase token has no subject");
         }
+        if (!"authenticated".equals(claims.get("role")) || claims.getAudience() == null || !claims.getAudience().contains("authenticated")
+            || Boolean.TRUE.equals(claims.get("is_anonymous")) || claims.get("session_id") == null) {
+            throw new JwtException("Expected an authenticated user session");
+        }
+        java.util.UUID.fromString(claims.get("session_id", String.class));
         return claims;
     }
 

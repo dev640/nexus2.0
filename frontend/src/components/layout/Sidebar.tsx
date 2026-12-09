@@ -15,7 +15,7 @@ const groups: { label: string; paths: string[] }[] = [
   { label: 'Today', paths: ['/', '/my-work', '/inbox'] },
   { label: 'Delivery', paths: ['/projects', '/sprints', '/board', '/backlog', '/calendar'] },
   { label: 'Knowledge', paths: ['/wiki', '/whiteboard', '/slack'] },
-  { label: 'Insight', paths: ['/analytics', '/copilot', '/ai'] },
+  { label: 'Insight', paths: ['/analytics', '/ai'] },
 ]
 
 const allItems: NavItem[] = [...primaryNav, ...secondaryNav]

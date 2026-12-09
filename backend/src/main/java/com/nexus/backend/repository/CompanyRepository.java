@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.List;
 
 public interface CompanyRepository extends JpaRepository<Company, Long> {
 
@@ -23,6 +24,9 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Company c where c.id = :id")
     Optional<Company> findByIdForUpdate(@Param("id") Long id);
+
+    @Query(value = "select * from companies where id in (:ids) order by id for update", nativeQuery = true)
+    List<Company> lockAllById(@Param("ids") List<Long> ids);
 
     /** Matches the case-insensitive unique index on company names. */
     @Query("select c from Company c where lower(c.name) = lower(:name)")

@@ -47,17 +47,7 @@ public class SupabaseUserService {
 
     /** Email from the verified token claims (Supabase stores it in user metadata too). */
     public String emailOf(Claims claims) {
-        String email = claims.get("email", String.class);
-        if (email == null || email.isBlank()) {
-            Object meta = claims.get("user_metadata");
-            if (meta instanceof java.util.Map<?, ?> map) {
-                Object fromMeta = map.get("email");
-                if (fromMeta instanceof String s && !s.isBlank()) {
-                    email = s;
-                }
-            }
-        }
-        return email;
+        return claims.get("email", String.class);
     }
 
     /** Preferred display name: metadata → email local part. */
@@ -98,6 +88,9 @@ public class SupabaseUserService {
         if (email != null && !email.isBlank()) {
             user = findByEmail(email);
             if (user != null) {
+                if (user.getSupabaseId() != null && !supabaseId.equals(user.getSupabaseId())) {
+                    throw new UsernameNotFoundException("Account identity mismatch");
+                }
                 if (user.getSupabaseId() == null) {
                     user.setSupabaseId(supabaseId);
                     // Null out the local password: from now on this account

@@ -16,7 +16,6 @@ export const primaryNav: NavItem[] = [
   { label: 'Whiteboard', path: '/whiteboard' },
   { label: 'Slack', path: '/slack' },
   { label: 'Analytics', path: '/analytics' },
-  { label: 'AI Copilot', path: '/copilot' },
   { label: 'Nexus AI', path: '/ai' },
 ]
 

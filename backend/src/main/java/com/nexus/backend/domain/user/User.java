@@ -15,6 +15,10 @@ public class User implements TenantAware {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion;
+
     @NotBlank(message = "Name is required")
     @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
     @Column(nullable = false, length = 100)
@@ -79,6 +83,15 @@ public class User implements TenantAware {
 
     @Column(name = "token_version", nullable = false)
     private int tokenVersion = 0;
+
+    // Updated independently of profile edits so saving an older entity cannot erase activity.
+    @Column(name = "last_login_at", insertable = false, updatable = false)
+    private java.time.Instant lastLoginAt;
+    @Column(name = "last_active_at", insertable = false, updatable = false)
+    private java.time.Instant lastActiveAt;
+
+    public java.time.Instant getLastLoginAt() { return lastLoginAt; }
+    public java.time.Instant getLastActiveAt() { return lastActiveAt; }
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

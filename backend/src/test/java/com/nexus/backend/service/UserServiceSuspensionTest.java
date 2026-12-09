@@ -33,11 +33,12 @@ class UserServiceSuspensionTest {
     private final UserRepository userRepository = mock(UserRepository.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final JwtUtil jwtUtil = mock(JwtUtil.class);
+    private final SessionService sessions = mock(SessionService.class);
     private final AuditService auditService = mock(AuditService.class);
 
     private final UserService userService = new UserService(
         userRepository, passwordEncoder, jwtUtil,
-        mock(EmployeeCodeService.class), auditService, mock(CurrentTenant.class));
+        mock(EmployeeCodeService.class), auditService, mock(CurrentTenant.class), sessions);
 
     private static User account(String companyStatus) {
         User user = new User("Ada", "ada@nexus.com", "hash", UserRole.MEMBER);
@@ -122,8 +123,7 @@ class UserServiceSuspensionTest {
         user.setTokenVersion(4);
         when(userRepository.findByEmailWithCompany("ada@nexus.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("pw", "hash")).thenReturn(true);
-        when(jwtUtil.generateToken("ada@nexus.com", 4)).thenReturn("access");
-        when(jwtUtil.generateRefreshToken("ada@nexus.com", 4)).thenReturn("refresh");
+        when(sessions.start(user)).thenReturn(new AuthResponse("access", "refresh", UserService.mapToResponse(user)));
 
         AuthResponse response = userService.login(new LoginRequest("ada@nexus.com", "pw"));
 

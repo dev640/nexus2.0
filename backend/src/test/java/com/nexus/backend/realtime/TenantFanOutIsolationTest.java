@@ -234,7 +234,9 @@ class TenantFanOutIsolationTest {
         WebSocketSession session = mock(WebSocketSession.class);
         when(session.getId()).thenReturn(id);
         when(session.isOpen()).thenReturn(true);
-        when(session.getAttributes()).thenReturn(new HashMap<>(suppliedAttributes));
+        Map<String, Object> attrs = new HashMap<>(suppliedAttributes);
+        attrs.put(com.nexus.backend.security.SessionHandshake.CHECK, (java.util.function.BooleanSupplier) () -> true);
+        when(session.getAttributes()).thenReturn(attrs);
         return session;
     }
 

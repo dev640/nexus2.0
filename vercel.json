@@ -80,14 +80,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/copilot",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/copilot/",
-      "destination": "/index.html"
-    },
-    {
       "source": "/help",
       "destination": "/index.html"
     },
@@ -101,6 +93,14 @@
     },
     {
       "source": "/inbox/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/invitation",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/invitation/",
       "destination": "/index.html"
     },
     {
@@ -125,6 +125,62 @@
     },
     {
       "source": "/platform-admin/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/accounts",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/accounts/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/bulk",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/bulk/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/create",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/create/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/invitations",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/invitations/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/reports",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/reports/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/requests",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/requests/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/platform-admin/settings/",
       "destination": "/index.html"
     },
     {

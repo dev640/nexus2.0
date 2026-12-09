@@ -44,14 +44,17 @@ import java.util.Optional;
  * Only the repository is replaced, so no database is needed.
  */
 @WebMvcTest(controllers = {AuthController.class, UserController.class, SuperAdminController.class})
-@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtUtil.class,
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtUtil.class, SessionAuthenticator.class,
     CustomUserDetailsService.class, UserService.class, CurrentTenant.class})
 @TestPropertySource(properties = "jwt.secret=test-only-secret-that-is-long-enough-for-hs256-signing-0123456789")
 class SuperAdminLoginTest {
+    @MockitoBean private com.nexus.backend.service.PlatformSessionService previews;
 
     private static final String EMAIL = "operator@nexus.test";
     private static final String PASSWORD = "Operator-Test-Password-42!";
 
+    @MockitoBean private com.nexus.backend.service.SessionService sessions;
+    @Autowired private JwtUtil jwt;
     @Autowired private MockMvc mockMvc;
     @Autowired private PasswordEncoder passwordEncoder;
 
@@ -76,6 +79,11 @@ class SuperAdminLoginTest {
         when(userRepository.findByEmailWithCompany(EMAIL)).thenReturn(Optional.of(operator));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(operator));
 
+        var sid = java.util.UUID.randomUUID();
+        when(sessions.start(operator)).thenReturn(new com.nexus.backend.dto.AuthResponse(
+            jwt.generateToken(EMAIL, 0, sid), jwt.generateRefreshToken(EMAIL, 0, sid, 0),
+            new com.nexus.backend.dto.UserResponse(8L, "Operator", EMAIL, UserRole.SUPER_ADMIN, null, null, null, false)));
+        when(sessions.localAccess(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyString())).thenReturn(sid);
         String body = mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + EMAIL + "\",\"password\":\"" + PASSWORD + "\"}"))

@@ -1,8 +1,5 @@
 -- Nexus AI assistant (RAG): permission-aware knowledge index + AI chat storage.
 --
--- The standalone Copilot (/copilot) has been removed; workspace questions
--- are answered by the Nexus AI assistant at /ai.
---
 -- Numbered V13 because V8-V12 are already applied by the team chat,
 -- Supabase identity, password reset and task-flag migrations. The AI tables
 -- are prefixed ai_ so they never collide with the workspace team chat.
