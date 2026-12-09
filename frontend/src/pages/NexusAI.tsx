@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import {
   apiAiKnowledgeStatus,
   apiAiReindex,
@@ -18,6 +19,7 @@ import {
   type ApiAnalyticsOverview,
 } from '../lib/api'
 import { Markdown } from '../components/ai/Markdown'
+import { parseId } from '../store/ids'
 import { useAppStore } from '../store/useAppStore'
 
 const sourceTypeLabel: Record<string, string> = {
@@ -39,6 +41,48 @@ function sourceLabel(source: AiSource): string {
   return sourceTypeLabel[source.type] ?? source.type
 }
 
+function sourcePath(source: AiSource): string | null {
+  switch (source.type) {
+    case 'WIKI_PAGE': return `/wiki?page=${source.sourceId}`
+    case 'PROJECT': return `/projects?project=${source.sourceId}`
+    case 'TASK': return `/board?task=${source.sourceId}`
+    case 'SPRINT': return `/sprints?sprint=${source.sourceId}`
+    case 'WHITEBOARD_NOTE': return `/whiteboard?note=${source.sourceId}`
+    default: return null
+  }
+}
+
+function SourceList({ sources }: { sources: AiSource[] }) {
+  return (
+    <div className="border-t border-line/70 px-3 py-2">
+      <div className="mb-1.5 text-[10px] font-medium uppercase tracking-widest text-mute">Sources</div>
+      <ol className="flex flex-wrap gap-1.5">
+        {sources.map((source, sourceIndex) => {
+          const path = sourcePath(source)
+          const label = `[${sourceIndex + 1}] ${sourceLabel(source)}: ${source.title}`
+          return (
+            <li key={`${source.type}-${source.sourceId}`}>
+              {path ? (
+                <Link
+                  to={path}
+                  className="nexus-ai-source"
+                  title={source.updatedAt ? `Updated ${source.updatedAt}` : `Open ${source.title}`}
+                  aria-label={`Open source ${sourceIndex + 1}: ${sourceLabel(source)}, ${source.title}`}
+                >
+                  <span className="truncate">{label}</span>
+                  <ArrowUpRight size={11} aria-hidden="true" />
+                </Link>
+              ) : (
+                <span className="nexus-ai-source" title={source.updatedAt ?? undefined}>{label}</span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
 /**
  * Nexus AI: a RAG assistant over the workspace knowledge index. Questions
  * stream over SSE from the backend, which retrieves only permission-relevant
@@ -50,6 +94,7 @@ export function NexusAI() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [messages, setMessages] = useState<AiMessage[]>([])
   const [input, setInput] = useState('')
+  const [projectScope, setProjectScope] = useState('')
   const [busy, setBusy] = useState(false)
   const [streamText, setStreamText] = useState<string | null>(null)
   const [streamSources, setStreamSources] = useState<AiSource[]>([])
@@ -63,6 +108,7 @@ export function NexusAI() {
   // every other role, so the button is only offered where it can succeed.
   const currentUser = useAppStore((s) => s.currentUser)
   const isAdmin = currentUser?.role === 'ADMIN'
+  const projects = useAppStore((s) => s.projects)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
@@ -82,12 +128,21 @@ export function NexusAI() {
       .then(setStatus)
       .catch((err) => setError(apiErrorMessage(err, 'Could not load AI status')))
     refreshConversations()
-    apiGetAnalyticsOverview()
-      .then(setAnalytics)
-      .catch(() => {
-        /* panels degrade to empty states */
-      })
   }, [refreshConversations])
+
+  useEffect(() => {
+    let current = true
+    apiGetAnalyticsOverview(projectScope ? parseId(projectScope) : undefined)
+      .then((overview) => {
+        if (current) setAnalytics(overview)
+      })
+      .catch(() => {
+        /* keep the existing pulse while the scoped request is unavailable */
+      })
+    return () => {
+      current = false
+    }
+  }, [projectScope])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -242,7 +297,11 @@ export function NexusAI() {
     setInput('')
 
     await runStream(
-      (handlers) => streamAiAsk({ question: q, conversationId: activeId }, handlers),
+      (handlers) => streamAiAsk({
+        question: q,
+        conversationId: activeId,
+        projectId: projectScope ? parseId(projectScope) : null,
+      }, handlers),
       prior,
     )
   }
@@ -255,7 +314,10 @@ export function NexusAI() {
 
     // The backend drops the stale assistant reply and re-answers the last question.
     setMessages(prior)
-    await runStream((handlers) => streamAiRegenerate(activeId, handlers), prior)
+    await runStream(
+      (handlers) => streamAiRegenerate(activeId, projectScope ? parseId(projectScope) : null, handlers),
+      prior,
+    )
   }
 
   // ---------- derived ----------
@@ -267,6 +329,15 @@ export function NexusAI() {
   const teamLoad = analytics?.teamLoad ?? []
   const latestSprint = analytics?.velocity.perSprint[analytics.velocity.perSprint.length - 1]
   const isLastIndex = messages.length - 1
+  const scopedProject = projects.find((project) => project.id === projectScope)
+  const prompts = scopedProject
+    ? [
+        `Summarize ${scopedProject.name} and its current status.`,
+        `What are the highest-risk open tasks in ${scopedProject.name}?`,
+        `What changed recently in ${scopedProject.name}?`,
+        'Which project documents should I read first?',
+      ]
+    : suggestedPrompts
 
   return (
     <div className="page nexus-ai-page">
@@ -383,6 +454,14 @@ export function NexusAI() {
                 then answer with sources.
               </div>
             )}
+            {status?.indexedChunks === 0 && messages.length === 0 && streamText === null && (
+              <div className="nexus-ai-index-empty" role="status">
+                <strong>No knowledge has been indexed yet.</strong>
+                <span>{isAdmin
+                  ? 'Rebuild the index above to prepare workspace records for grounded answers.'
+                  : 'Ask a workspace admin to rebuild the AI index before asking about company records.'}</span>
+              </div>
+            )}
 
             {messages.map((message, index) =>
               message.role === 'USER' ? (
@@ -402,7 +481,7 @@ export function NexusAI() {
                   </div>
                   <div className="flex items-center justify-between gap-3 border-t border-line/70 px-3 py-2 text-[11px] text-mute">
                     <span>
-                      {message.mode === 'openai'
+                      {message.mode === 'openai' || message.mode === 'generated'
                         ? `Nexus AI · ${message.model ?? 'AI'}`
                         : message.mode === 'action'
                           ? 'Action completed'
@@ -426,24 +505,7 @@ export function NexusAI() {
                       )}
                     </div>
                   </div>
-                  {message.sources.length > 0 && (
-                    <div className="border-t border-line/70 px-3 py-2">
-                      <div className="mb-1.5 text-[10px] font-medium uppercase tracking-widest text-mute">
-                        Sources
-                      </div>
-                      <ol className="flex flex-wrap gap-1.5">
-                        {message.sources.map((source, sourceIndex) => (
-                          <li
-                            key={`${source.type}-${source.sourceId}`}
-                            className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] text-ink"
-                            title={source.updatedAt ? `Updated ${source.updatedAt}` : undefined}
-                          >
-                            [{sourceIndex + 1}] {sourceLabel(source)}: {source.title}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  )}
+                  {message.sources.length > 0 && <SourceList sources={message.sources} />}
                 </div>
               ),
             )}
@@ -453,23 +515,7 @@ export function NexusAI() {
                 <div className="px-4 py-3">
                   <Markdown>{streamText}</Markdown>
                 </div>
-                {streamSources.length > 0 && (
-                  <div className="border-t border-line/70 px-3 py-2">
-                    <div className="mb-1.5 text-[10px] font-medium uppercase tracking-widest text-mute">
-                      Sources
-                    </div>
-                    <ol className="flex flex-wrap gap-1.5">
-                      {streamSources.map((source, sourceIndex) => (
-                        <li
-                          key={`${source.type}-${source.sourceId}`}
-                          className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] text-ink"
-                        >
-                          [{sourceIndex + 1}] {sourceLabel(source)}: {source.title}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
+                {streamSources.length > 0 && <SourceList sources={streamSources} />}
               </div>
             )}
 
@@ -481,8 +527,25 @@ export function NexusAI() {
           </div>
 
           <div className="nexus-ai-composer border-t border-line p-4">
+            <div className="nexus-ai-scope">
+              <label htmlFor="nexus-ai-project-scope">Answer from</label>
+              <select
+                id="nexus-ai-project-scope"
+                value={projectScope}
+                onChange={(event) => setProjectScope(event.target.value)}
+                disabled={busy}
+              >
+                <option value="">Entire workspace</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>{project.name}</option>
+                ))}
+              </select>
+              <p>{scopedProject
+                ? `Search, live figures, and the workspace pulse are limited to ${scopedProject.name}. Admin actions are disabled in project scope.`
+                : 'Search permission-filtered sources and view live figures for the entire workspace.'}</p>
+            </div>
             <div className="nexus-ai-prompts">
-              {suggestedPrompts.map((prompt) => (
+              {prompts.map((prompt) => (
                 <button
                   key={prompt}
                   onClick={() => void send(prompt)}

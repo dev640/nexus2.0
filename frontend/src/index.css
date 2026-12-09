@@ -1083,6 +1083,82 @@ select {
     background: var(--color-paper);
   }
 
+  .nexus-ai-scope {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .nexus-ai-scope label {
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .nexus-ai-scope select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+  }
+
+  .nexus-ai-scope select:focus-visible,
+  .nexus-ai-source:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .nexus-ai-scope p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-mute);
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+
+  .nexus-ai-index-empty {
+    display: flex;
+    max-width: min(34rem, 100%);
+    flex-direction: column;
+    gap: 0.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    background: rgb(255 255 255 / 88%);
+    color: var(--color-mute);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .nexus-ai-index-empty strong {
+    color: var(--color-ink);
+  }
+
+  .nexus-ai-source {
+    display: inline-flex;
+    max-width: min(100%, 24rem);
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.25rem 0.55rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+
+  a.nexus-ai-source:hover {
+    border-color: var(--color-ink);
+    background: var(--color-paper);
+  }
+
   .nexus-ai-admin-help summary {
     cursor: pointer;
     color: var(--color-ink);

@@ -19,6 +19,9 @@ public interface WikiPageRepository extends JpaRepository<WikiPage, Long> {
     /** How many pages the company has, without loading their content. */
     long countByCompanyId(Long companyId);
 
+    /** Number of wiki pages attached to a project in the caller's company. */
+    long countByProjectIdAndCompanyId(Long projectId, Long companyId);
+
     /**
      * One page, only if it belongs to this company.
      *

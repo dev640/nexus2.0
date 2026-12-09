@@ -139,8 +139,7 @@ public class VectorIndex {
             // filter is applied here, on every hit, alongside the permission check.
             if (!companyId.equals(entry.companyId())) continue;
             if (!permissionService.canRead(entry.accessScope(), entry.ownerId(), user)) continue;
-            if (projectIdFilter != null && entry.projectId() != null
-                    && !entry.projectId().equals(projectIdFilter)) continue;
+            if (projectIdFilter != null && !projectIdFilter.equals(entry.projectId())) continue;
             float cosine = cosine(query, entry.vector());
             scored.add(new Scored(entry, cosine));
         }

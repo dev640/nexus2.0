@@ -6,6 +6,7 @@ import com.nexus.backend.domain.knowledge.KnowledgeSourceType;
 import com.nexus.backend.repository.KnowledgeChunkRepository;
 import com.nexus.backend.service.ai.AiEngine;
 import com.nexus.backend.service.ai.AiEngineException;
+import com.nexus.backend.service.ai.OpenAiEngine;
 import com.nexus.backend.service.ai.VectorIndex;
 import com.nexus.backend.tenant.CurrentTenant;
 import org.slf4j.Logger;
@@ -224,6 +225,7 @@ public class KnowledgeIndexService {
     private List<float[]> embed(List<String> pieces) {
         if (!engine.isConfigured()) return null;
         try {
+            if (engine instanceof OpenAiEngine compatible) return compatible.embedPassages(pieces);
             return engine.embed(pieces);
         } catch (AiEngineException e) {
             log.warn("Embedding {} chunk(s) failed ({}); storing text without vectors",

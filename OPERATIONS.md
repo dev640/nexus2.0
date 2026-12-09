@@ -126,7 +126,7 @@ Then confirm by hand, because no probe covers these:
   increments and clears on read.
 - **Nexus AI** (`/ai`) — asks a workspace question and the answer streams in with citations. A
   `Context mode` badge, or `configured: false` from `GET /api/ai/knowledge/status`, means the
-  backend has no `OPENAI_API_KEY` yet (see §6) — retrieval still works, generation does not.
+  backend has no AI provider key yet (see §6) — retrieval still works, generation does not.
 
 ---
 
@@ -182,15 +182,15 @@ a much worse outcome than a bad column.
 
 ## 6. Turning on Nexus AI
 
-The `/ai` page answers from the workspace knowledge index with an OpenAI-compatible chat and
+The `/ai` page answers from the workspace knowledge index through an OpenAI-compatible chat and
 embeddings API (the `nexus.ai.*` keys in `application.properties`). Without a key it still
-retrieves and cites workspace records; it cannot write the answer.
+retrieves and cites workspace records; it cannot compose a generated answer.
 
 Set on **Railway** (backend), then redeploy:
 
 | Variable | Value |
 |----------|-------|
-| `OPENAI_API_KEY` | **Required for written answers.** Server-only; never on Vercel. Left empty, the page runs in **context-only mode** — it still retrieves and cites Nexus records, but the reply restates that context instead of composing an answer |
+| `OPENAI_API_KEY` | Legacy provider key. Server-only; never on Vercel. Left empty, the page runs in **context-only mode** |
 | `OPENAI_MODEL` | Optional. Default `gpt-4o-mini` |
 | `OPENAI_EMBEDDING_MODEL` | Optional. Default `text-embedding-3-small`. Changing it invalidates every stored embedding — rebuild the index below afterwards |
 | `OPENAI_BASE_URL` | Optional. Default `https://api.openai.com/v1` |
@@ -202,6 +202,17 @@ Set on **Railway** (backend), then redeploy:
 over it: with `OPENAI_MODEL=` set, the model becomes the empty string and every call fails over to
 context-only. That is also why `docker-compose.yml` comments these out instead of forwarding an
 empty value.
+
+For local development, the optional NVIDIA provider can use the free catalog endpoints. The
+recommended answer model is `nvidia/nemotron-3.5-super-vl-120b-a12b`; pair it with
+`nvidia/nemotron-3.5-embed-1b` for semantic retrieval. Set `NEXUS_AI_API_KEY`, `NEXUS_AI_BASE_URL`,
+`NEXUS_AI_MODEL`, `NEXUS_AI_EMBEDDING_API_KEY`, `NEXUS_AI_EMBEDDING_BASE_URL`,
+`NEXUS_AI_EMBEDDING_MODEL`, and `NEXUS_AI_EMBEDDING_QUERY_PASSAGE=true` in the local environment.
+The embedding model needs distinct passage and query modes, which Nexus selects automatically.
+Changing the embedding model requires a **full** index rebuild. The free hosted catalog is for
+prototyping, development and evaluation, not production; NVIDIA's trial terms warn that prompts may
+be logged. Do not send confidential or personal workspace data to that trial endpoint. Keep it off
+Railway; use an appropriately licensed production provider for real users.
 
 **Build the index once, by hand.** Migrations create the tables, not the embeddings, and the
 5-minute background job (`nexus.ai.retrieval.refresh-ms=300000`) only **reloads** embeddings into
@@ -235,7 +246,7 @@ runtime (Railway, server-only).
 | `NEXUS_JWT_SECRET` | Railway | **yes** | ≥32 bytes for HS256 (`openssl rand -hex 32`). Rotating it invalidates every issued token, i.e. signs everyone out |
 | `NEXUS_CORS_ALLOWED_ORIGINS` | Railway | no | Comma-separated browser origins; must include the deployed frontend origin |
 | `NEXUS_AUTH_RATE_LIMIT` | Railway | no | Requests per 60 s per IP on `/api/auth/**`. Default 20 |
-| `OPENAI_API_KEY` | Railway | **yes** | Nexus AI (`/ai`). Without it answers stay context-only. Never set on Vercel |
+| `OPENAI_API_KEY` / `NEXUS_AI_API_KEY` | Railway | **yes** | Production Nexus AI provider key. Never set on Vercel. Keep NVIDIA free trial keys local for development only (§6) |
 | `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_BASE_URL` | Railway | no | Optional; default `gpt-4o-mini` / `text-embedding-3-small` / `api.openai.com/v1`. An **empty** value overrides the default, so leave them unset rather than blank |
 | `NEXUS_AI_TIMEOUT_SECONDS`, `NEXUS_AI_RATE_LIMIT` | Railway | no | Provider-call timeout (90 s) and per-user questions per 60 s (20) for Nexus AI |
 | `NEXUS_AI_FTS_CANDIDATES`, `NEXUS_AI_KEYWORD_CANDIDATES`, `NEXUS_AI_MAX_CONTEXT_CHUNKS` | Railway | no | Nexus AI retrieval tuning; defaults 80 / 60 / 6 |
@@ -263,7 +274,7 @@ runtime (Railway, server-only).
 | Supabase sign-in unavailable, built-in login gone | Half-configured Supabase (no usable credential) | Set the URL **and** a JWT secret or `NEXUS_SUPABASE_USE_JWKS=true`; the integration stays off until complete |
 | Admin → Create an account, or a password reset, returns 401 from Supabase | The key's generation does not match the headers sent, or the legacy keys were disabled before the new key was set | §12: a legacy `service_role` JWT needs `apikey` **and** `Authorization: Bearer`; an `sb_secret_…` key needs `apikey` alone |
 | `Supabase admin API is not configured` after a rotation | `NEXUS_SUPABASE_SERVICE_ROLE_KEY` is empty or was set on the wrong service/environment | Re-set it on the Railway backend service, then redeploy — the value is read at startup |
-| Nexus AI shows `Context mode` and only restates retrieved records | No `OPENAI_API_KEY`, or the provider call is failing | §6; the page names the reason above the composer |
+| Nexus AI shows `Context mode` and only restates retrieved records | No AI provider key, or the provider call is failing | §6; the page names the reason above the composer |
 | Nexus AI is configured but cites nothing | The knowledge index is empty (fresh deploy, no record saved since) | Run `POST /api/ai/knowledge/reindex` as ADMIN, then check `/api/ai/knowledge/status` (§6) |
 | Notifications appear in the Inbox but never as a popup | The browser never granted notification permission, or nothing has asked for it with a user gesture | Settings → Device Alerts → **Enable notifications** (a click is required on Android and Safari) |
 | Popups work on the laptop but nothing arrives on the phone | No push subscription for that device, or iOS without the home-screen install | §13; the phone must be subscribed separately from the laptop, and iPhone/iPad require *Add to Home Screen* |

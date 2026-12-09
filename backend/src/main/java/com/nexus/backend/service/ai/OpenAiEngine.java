@@ -28,8 +28,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Server-side OpenAI client (chat completions + embeddings) using the current
- * recommended REST API: streaming chat completions and the /embeddings endpoint.
+ * Server-side OpenAI-compatible client (chat completions + embeddings) using
+ * streaming chat completions and the /embeddings endpoint.
  *
  * The API key is read from the environment on the server only and is never
  * logged, never returned to callers and never leaves this class. The model is
@@ -49,19 +49,28 @@ public class OpenAiEngine implements AiEngine {
     private final String apiKey;
     private final String baseUrl;
     private final String model;
+    private final String embeddingApiKey;
+    private final String embeddingBaseUrl;
     private final String embeddingModel;
+    private final boolean embeddingUsesQueryPassage;
     private final Duration requestTimeout;
 
     public OpenAiEngine(
             @Value("${nexus.ai.openai.api-key:}") String apiKey,
             @Value("${nexus.ai.openai.base-url:https://api.openai.com/v1}") String baseUrl,
             @Value("${nexus.ai.openai.model:gpt-4o-mini}") String model,
+            @Value("${nexus.ai.openai.embedding-api-key:}") String embeddingApiKey,
+            @Value("${nexus.ai.openai.embedding-base-url:https://api.openai.com/v1}") String embeddingBaseUrl,
             @Value("${nexus.ai.openai.embedding-model:text-embedding-3-small}") String embeddingModel,
+            @Value("${nexus.ai.openai.embedding-query-passage:false}") boolean embeddingUsesQueryPassage,
             @Value("${nexus.ai.openai.timeout-seconds:90}") long timeoutSeconds) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.baseUrl = baseUrl == null ? "" : baseUrl.trim().replaceAll("/+$", "");
         this.model = model;
+        this.embeddingApiKey = embeddingApiKey == null ? "" : embeddingApiKey.trim();
+        this.embeddingBaseUrl = embeddingBaseUrl == null ? "" : embeddingBaseUrl.trim().replaceAll("/+$", "");
         this.embeddingModel = embeddingModel;
+        this.embeddingUsesQueryPassage = embeddingUsesQueryPassage;
         this.requestTimeout = Duration.ofSeconds(timeoutSeconds);
         this.http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
@@ -93,7 +102,7 @@ public class OpenAiEngine implements AiEngine {
         payload.put("temperature", 0.2);
         payload.put("stream", true);
 
-        HttpResponse<InputStream> response = send("/chat/completions", json(payload), "text/event-stream");
+        HttpResponse<InputStream> response = send(baseUrl, apiKey, "/chat/completions", json(payload), "text/event-stream");
 
         StringBuilder full = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(
@@ -137,7 +146,7 @@ public class OpenAiEngine implements AiEngine {
         payload.put("temperature", 0);
         payload.put("stream", false);
 
-        HttpResponse<InputStream> response = send("/chat/completions", json(payload), "application/json");
+        HttpResponse<InputStream> response = send(baseUrl, apiKey, "/chat/completions", json(payload), "application/json");
         try (InputStream in = response.body()) {
             JsonNode root = mapper.readTree(in);
             // Reasoning models put their scratch work in a sibling field; only
@@ -154,7 +163,21 @@ public class OpenAiEngine implements AiEngine {
 
     @Override
     public List<float[]> embed(List<String> texts) {
-        requireConfigured();
+        return embed(texts, null);
+    }
+
+    /** Embed knowledge records in the passage mode used by NVIDIA's retrieval model. */
+    public List<float[]> embedPassages(List<String> texts) {
+        return embed(texts, embeddingUsesQueryPassage ? "passage" : null);
+    }
+
+    /** Embed questions in the query mode used by NVIDIA's retrieval model. */
+    public List<float[]> embedQueries(List<String> texts) {
+        return embed(texts, embeddingUsesQueryPassage ? "query" : null);
+    }
+
+    private List<float[]> embed(List<String> texts, String inputType) {
+        requireEmbeddingConfigured();
         List<float[]> vectors = new ArrayList<>(texts.size());
 
         for (int start = 0; start < texts.size(); start += EMBED_BATCH) {
@@ -162,8 +185,10 @@ public class OpenAiEngine implements AiEngine {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("model", embeddingModel);
             payload.put("input", batch);
+            if (inputType != null && !inputType.isBlank()) payload.put("input_type", inputType);
 
-            HttpResponse<InputStream> response = send("/embeddings", json(payload), "application/json");
+            HttpResponse<InputStream> response = send(
+                embeddingBaseUrl, embeddingApiKey, "/embeddings", json(payload), "application/json");
             try (InputStream in = response.body()) {
                 JsonNode root = mapper.readTree(in);
                 JsonNode data = root.path("data");
@@ -187,15 +212,21 @@ public class OpenAiEngine implements AiEngine {
 
     private void requireConfigured() {
         if (!isConfigured()) {
-            throw new AiEngineException(Kind.NOT_CONFIGURED, "OPENAI_API_KEY is not set");
+            throw new AiEngineException(Kind.NOT_CONFIGURED, "NEXUS_AI_API_KEY is not set");
         }
     }
 
-    private HttpResponse<InputStream> send(String path, String body, String accept) {
+    private void requireEmbeddingConfigured() {
+        if (embeddingApiKey.isBlank()) {
+            throw new AiEngineException(Kind.NOT_CONFIGURED, "NEXUS_AI_EMBEDDING_API_KEY is not set");
+        }
+    }
+
+    private HttpResponse<InputStream> send(String endpoint, String key, String path, String body, String accept) {
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(baseUrl + path))
+            .uri(URI.create(endpoint + path))
             .timeout(requestTimeout)
-            .header("Authorization", "Bearer " + apiKey)
+            .header("Authorization", "Bearer " + key)
             .header("Content-Type", "application/json")
             .header("Accept", accept)
             .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))

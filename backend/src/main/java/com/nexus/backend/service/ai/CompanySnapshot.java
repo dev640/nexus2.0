@@ -19,10 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * A live, bounded briefing of the caller's whole company, for the AI prompt.
+ * A live, bounded briefing of the caller's company or selected project, for the AI prompt.
  *
  * <p>Retrieval answers "what does this document say"; it cannot answer "how many
  * open tasks does this company have" or "who owns the most urgent work", because
@@ -72,6 +74,12 @@ public class CompanySnapshot {
     /** The briefing block, or an empty string when there is nothing to say. */
     @Transactional(readOnly = true)
     public String briefing() {
+        return briefing(null);
+    }
+
+    /** A workspace briefing, optionally narrowed to one company-owned project. */
+    @Transactional(readOnly = true)
+    public String briefing(Long projectId) {
         Long companyId = currentTenant.orNull();
         if (companyId == null) {
             // A SUPER_ADMIN belongs to no company, so there is no correct
@@ -79,7 +87,7 @@ public class CompanySnapshot {
             return "";
         }
         try {
-            return build(companyId);
+            return build(companyId, projectId);
         } catch (RuntimeException e) {
             // The briefing is an enhancement; a broken read must not cost the
             // user their answer.
@@ -88,12 +96,37 @@ public class CompanySnapshot {
         }
     }
 
-    private String build(Long companyId) {
-        List<Project> projects = projectRepository.findByCompanyId(companyId);
-        List<Sprint> sprints = sprintRepository.findByCompanyId(companyId);
-        List<Task> tasks = taskRepository.findByCompanyId(companyId);
-        List<User> members = userRepository.findByCompanyIdOrderByIdAsc(companyId);
-        long wikiPages = wikiPageRepository.countByCompanyId(companyId);
+    private String build(Long companyId, Long projectId) {
+        List<Project> projects;
+        List<Sprint> sprints;
+        List<Task> tasks;
+        List<User> members;
+        long wikiPages;
+
+        if (projectId == null) {
+            projects = projectRepository.findByCompanyId(companyId);
+            // Fetch relations used below in one query instead of triggering
+            // lazy loads while rendering each task and sprint.
+            sprints = sprintRepository.findByCompanyIdWithProject(companyId);
+            tasks = taskRepository.findWithDetailsByCompanyId(companyId);
+            members = userRepository.findByCompanyIdOrderByIdAsc(companyId);
+            wikiPages = wikiPageRepository.countByCompanyId(companyId);
+        } else {
+            Project project = projectRepository.findByIdAndCompanyId(projectId, companyId).orElse(null);
+            // A foreign or deleted project must never fall back to a global
+            // briefing; retrieval is scoped to this same company and project.
+            if (project == null) return "";
+            projects = List.of(project);
+            sprints = sprintRepository.findByProjectIdWithProject(projectId, companyId);
+            tasks = taskRepository.findWithDetailsByProjectId(projectId, companyId);
+            Map<Long, User> assignedMembers = new LinkedHashMap<>();
+            for (Task task : tasks) {
+                User assignee = task.getAssignee();
+                if (assignee != null) assignedMembers.putIfAbsent(assignee.getId(), assignee);
+            }
+            members = List.copyOf(assignedMembers.values());
+            wikiPages = wikiPageRepository.countByProjectIdAndCompanyId(projectId, companyId);
+        }
 
         int done = 0;
         int blocked = 0;
@@ -109,8 +142,13 @@ public class CompanySnapshot {
         int open = tasks.size() - done;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("COMPANY BRIEFING (live workspace data for the whole company — authoritative for ")
-          .append("totals, status and ownership):\n");
+        if (projectId == null) {
+            sb.append("COMPANY BRIEFING (live workspace data for the whole company — authoritative for ")
+              .append("totals, status and ownership):\n");
+        } else {
+            sb.append("PROJECT BRIEFING (live data for project #").append(projectId)
+              .append(" — authoritative for project totals, status and ownership):\n");
+        }
         sb.append("Today is ").append(LocalDate.now()).append(".\n");
         sb.append("Projects: ").append(projects.size())
           .append(" · Sprints: ").append(sprints.size())

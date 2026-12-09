@@ -10,9 +10,9 @@ import java.util.function.Consumer;
  * {@code aiService.ask(question, context, conversation, onDelta)}.
  *
  * It packs only the smallest relevant context plus bounded conversation
- * history, delegates to the configured {@link AiEngine} (OpenAI server-side),
+ * history, delegates to the configured {@link AiEngine} server-side,
  * and degrades to an honest context-only answer when no engine is configured.
- * Callers never see OpenAI request shapes, keys or endpoints.
+ * Callers never see provider request shapes, keys or endpoints.
  */
 @Service
 public class AiService {
@@ -68,12 +68,12 @@ public class AiService {
                     partial.append(delta);
                     onDelta.accept(delta);
                 });
-            return new AiAnswer(full, "openai", engine.answerModel());
+            return new AiAnswer(full, "generated", engine.answerModel());
         } catch (AiEngineException e) {
             if (partial.length() > 0) {
                 // Keep what streamed before the failure, clearly marked.
                 String content = partial + "\n\n---\n*Answer interrupted — " + e.userMessage() + "*";
-                return new AiAnswer(content, "openai", engine.answerModel());
+                return new AiAnswer(content, "generated", engine.answerModel());
             }
             throw e;
         }

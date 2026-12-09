@@ -220,7 +220,9 @@ public class RetrievalService {
     private float[] embedQuery(String question) {
         if (!engine.isConfigured()) return null;
         try {
-            List<float[]> vectors = engine.embed(List.of(question));
+            List<float[]> vectors = engine instanceof OpenAiEngine compatible
+                ? compatible.embedQueries(List.of(question))
+                : engine.embed(List.of(question));
             return vectors.isEmpty() ? null : vectors.get(0);
         } catch (Exception e) {
             // Degrade to text search rather than failing the question.

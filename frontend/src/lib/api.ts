@@ -1245,8 +1245,12 @@ export function streamAiAsk(
   return streamSse('/ai/ask', payload, handlers)
 }
 
-export function streamAiRegenerate(conversationId: string, handlers: AiStreamHandlers): Promise<void> {
-  return streamSse(`/ai/conversations/${conversationId}/regenerate`, null, handlers)
+export function streamAiRegenerate(
+  conversationId: string,
+  projectId: number | null,
+  handlers: AiStreamHandlers,
+): Promise<void> {
+  return streamSse(`/ai/conversations/${conversationId}/regenerate`, { projectId }, handlers)
 }
 
 /** The most current auth token: the live Supabase session when enabled, else the stored Nexus JWT. */

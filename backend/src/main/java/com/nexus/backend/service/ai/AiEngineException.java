@@ -42,8 +42,8 @@ public class AiEngineException extends RuntimeException {
     /** A safe, user-facing message — never includes keys or provider payloads. */
     public String userMessage() {
         return switch (kind) {
-            case NOT_CONFIGURED -> "The AI engine is not configured. Set OPENAI_API_KEY on the server to enable AI answers.";
-            case AUTH -> "The AI service rejected the configured credentials. Ask an administrator to check OPENAI_API_KEY.";
+            case NOT_CONFIGURED -> "The AI engine is not configured. Set NEXUS_AI_API_KEY on the server to enable AI answers.";
+            case AUTH -> "The AI service rejected the configured credentials. Ask an administrator to check the server-side AI key.";
             case RATE_LIMIT -> "The AI service is rate-limiting requests right now. Try again in a moment.";
             case TIMEOUT -> "The AI service took too long to respond. Try again.";
             case UNAVAILABLE -> "The AI service is temporarily unavailable. Try again shortly.";

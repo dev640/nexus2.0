@@ -46,17 +46,19 @@ public class AnalyticsService {
     @Transactional(readOnly = true)
     public AnalyticsResponse getOverview(Long projectId) {
         Long companyId = currentTenant.require();
-        Project project = projectId != null
-            ? projectRepository.findByIdAndCompanyId(projectId, companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Project", "id", projectId))
-            : projectRepository.findByCompanyId(companyId).stream().findFirst().orElse(null);
+        Project project = projectId == null ? null
+            : projectRepository.findByIdAndCompanyId(projectId, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Project", "id", projectId));
 
-        List<Task> tasks = project != null
-            ? taskRepository.findByProject(project)
-            : taskRepository.findByCompanyId(companyId);
-        List<Sprint> sprints = project != null
-            ? sprintRepository.findByProject(project)
-            : sprintsOf(tasks);
+        // A missing project filter means the full workspace. Use eager relation
+        // queries so the risk and team-load calculations do not issue one query
+        // per task, sprint, or assignee.
+        List<Task> tasks = project == null
+            ? taskRepository.findWithDetailsByCompanyId(companyId)
+            : taskRepository.findWithDetailsByProjectId(project.getId(), companyId);
+        List<Sprint> sprints = project == null
+            ? sprintRepository.findByCompanyIdWithProject(companyId)
+            : sprintRepository.findByProjectIdWithProject(project.getId(), companyId);
 
         // Velocity per sprint (ordered by number)
         List<AnalyticsResponse.SprintVelocity> perSprint = sprints.stream()
@@ -153,10 +155,4 @@ public class AnalyticsService {
         );
     }
 
-    private List<Sprint> sprintsOf(List<Task> tasks) {
-        return tasks.stream().map(Task::getSprint)
-            .filter(java.util.Objects::nonNull)
-            .distinct()
-            .toList();
-    }
 }

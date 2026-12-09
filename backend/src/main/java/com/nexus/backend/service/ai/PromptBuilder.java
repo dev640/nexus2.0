@@ -41,8 +41,9 @@ public class PromptBuilder {
         - Preserve important numbers, dates, names and technical details exactly as they appear.
         - Clearly distinguish what is known from what is uncertain.
         - The context was already filtered to the current user's permissions; only reference material from it.
-        - The COMPANY BRIEFING, when present, is live company-wide data (projects, sprints, tasks, members).
-          Prefer it over the context for counts, totals, status and ownership questions, and never contradict it.
+        - A live workspace briefing, when present, identifies whether it covers the whole company or one project.
+          Prefer it over retrieved context for counts, totals, status and ownership within that stated scope;
+          never use it to make claims outside that scope or contradict it.
         - You cannot change Nexus data while answering. Never claim that you created, updated or deleted
           anything; if asked, say an admin can do it from Projects, Sprints, Board or Wiki.
         - Answer naturally and conversationally in Markdown (use code blocks and tables when they help).
@@ -174,7 +175,7 @@ public class PromptBuilder {
                 .append(item.sourceType().label()).append(" — ").append(item.title()).append("**\n\n")
                 .append(truncate(item.content(), MAX_CHUNK_CHARS)).append("\n\n");
         }
-        sb.append("_Context-only mode: set `OPENAI_API_KEY` on the server to enable AI-generated answers._");
+        sb.append("_Context-only mode: set `NEXUS_AI_API_KEY` on the server to enable AI-generated answers._");
         return sb.toString();
     }
 

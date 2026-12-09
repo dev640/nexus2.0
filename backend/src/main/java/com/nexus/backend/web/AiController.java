@@ -8,6 +8,7 @@ import com.nexus.backend.dto.AiAskRequest;
 import com.nexus.backend.dto.AiConversationDetailResponse;
 import com.nexus.backend.dto.AiConversationResponse;
 import com.nexus.backend.dto.AiKnowledgeStatusResponse;
+import com.nexus.backend.dto.AiRegenerateRequest;
 import com.nexus.backend.dto.AiReindexResponse;
 import com.nexus.backend.dto.AiSourceResponse;
 import com.nexus.backend.exception.ResourceNotFoundException;
@@ -163,14 +164,17 @@ public class AiController {
 
     /** Re-ask the last question of a conversation with freshly retrieved context. */
     @PostMapping(value = "/conversations/{id}/regenerate", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter regenerate(@PathVariable UUID id) {
+    public SseEmitter regenerate(
+            @PathVariable UUID id,
+            @RequestBody(required = false) AiRegenerateRequest request) {
         User user = permissionService.currentUser();
         conversationService.history(id, user); // ownership check before streaming
+        Long projectId = request == null ? null : request.projectId();
 
         return startStream(emitter -> {
             try {
                 ConversationService.RegeneratePlan plan = conversationService.prepareRegenerate(id, user);
-                answerLoop(emitter, id, plan.question(), plan.history(), null, user, false);
+                answerLoop(emitter, id, plan.question(), plan.history(), projectId, user, false);
             } catch (ValidationException | ResourceNotFoundException e) {
                 sendError(emitter, e.getMessage());
             }
@@ -243,8 +247,9 @@ public class AiController {
             // operator who asked for a change should not pay for a retrieval pass
             // first. Everyone else — and every non-command message — falls through
             // to the normal grounded answer below.
-            Optional<AiActionService.Outcome> outcome =
-                aiActionService.executeIfRequested(user, question);
+            Optional<AiActionService.Outcome> outcome = persistUserMessage && projectId == null
+                ? aiActionService.executeIfRequested(user, question)
+                : Optional.empty();
 
             List<RetrievedContext> context = outcome.isPresent()
                 ? List.of()
@@ -276,7 +281,7 @@ public class AiController {
                 return;
             }
 
-            AiService.AiAnswer answer = aiService.ask(question, context, history, companyBriefing(),
+            AiService.AiAnswer answer = aiService.ask(question, context, history, companyBriefing(projectId),
                 delta -> send(emitter, "delta", Map.of("text", delta)));
 
             var saved = conversationService.saveAssistantMessage(
@@ -325,9 +330,9 @@ public class AiController {
     }
 
     /** The live company briefing, or nothing when it cannot be built. */
-    private String companyBriefing() {
+    private String companyBriefing(Long projectId) {
         try {
-            return companySnapshot.briefing();
+            return companySnapshot.briefing(projectId);
         } catch (RuntimeException e) {
             log.debug("Company briefing unavailable: {}", e.getMessage());
             return "";
