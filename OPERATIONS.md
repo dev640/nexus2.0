@@ -208,6 +208,10 @@ recommended answer model is `nvidia/nemotron-3.5-super-vl-120b-a12b`; pair it wi
 `nvidia/nemotron-3.5-embed-1b` for semantic retrieval. Set `NEXUS_AI_API_KEY`, `NEXUS_AI_BASE_URL`,
 `NEXUS_AI_MODEL`, `NEXUS_AI_EMBEDDING_API_KEY`, `NEXUS_AI_EMBEDDING_BASE_URL`,
 `NEXUS_AI_EMBEDDING_MODEL`, and `NEXUS_AI_EMBEDDING_QUERY_PASSAGE=true` in the local environment.
+For Docker Compose, you may keep a single `NVIDIA_API_KEY` in a private env file outside the repo;
+Compose maps it to both chat and embedding credentials. Supply the file with `docker compose --env-file
+<path-to-private-env-file> up --build`. Set the model and endpoint variables in that file or in the
+local environment. The backend also recognizes `NVIDIA_API_KEY` when started directly.
 The embedding model needs distinct passage and query modes, which Nexus selects automatically.
 Changing the embedding model requires a **full** index rebuild. The free hosted catalog is for
 prototyping, development and evaluation, not production; NVIDIA's trial terms warn that prompts may
