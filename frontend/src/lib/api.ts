@@ -3,6 +3,10 @@ import { supabase, supabaseEnabled } from './supabase'
 
 const TOKEN_KEY = 'nexus-auth-token'
 const REFRESH_KEY = 'nexus-auth-refresh-token'
+// The production API runs on a free Render instance, which can sleep when idle
+// and takes about a minute to wake. Let the first auth/profile request survive
+// that expected startup instead of turning it into a misleading login failure.
+export const AUTH_REQUEST_TIMEOUT_MS = 90_000
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
@@ -98,7 +102,7 @@ api.interceptors.request.use(async (config) => {
  */
 export const authClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-  timeout: 15_000,
+  timeout: AUTH_REQUEST_TIMEOUT_MS,
 })
 
 /** Marker so a replayed request is never refreshed a second time. */
@@ -359,7 +363,11 @@ export interface ApiAuthResponse {
 // ---------- Auth ----------
 
 export async function apiLogin(email: string, password: string): Promise<ApiAuthResponse> {
-  const { data } = await api.post<ApiAuthResponse>('/auth/login', { email, password })
+  const { data } = await api.post<ApiAuthResponse>(
+    '/auth/login',
+    { email, password },
+    { timeout: AUTH_REQUEST_TIMEOUT_MS },
+  )
   return data
 }
 
@@ -1262,6 +1270,9 @@ export function whiteboardSocketUrl(): string {
 /** Extract a human-readable message from an axios/network error. */
 export function apiErrorMessage(err: unknown, fallback = 'Something went wrong'): string {
   if (axios.isAxiosError(err)) {
+    if (!err.response && (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT')) {
+      return 'The workspace took too long to start. Wait a moment, then try again.'
+    }
     const data = err.response?.data
     if (data && typeof data === 'object') {
       const body = data as Record<string, unknown>

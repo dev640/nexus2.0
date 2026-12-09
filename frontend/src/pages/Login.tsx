@@ -24,6 +24,7 @@ export function Login() {
     () => ((location.state ?? {}) as { notice?: string }).notice ?? '',
   )
   const [busy, setBusy] = useState(false)
+  const [slowConnection, setSlowConnection] = useState(false)
   const [requesting, setRequesting] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
@@ -42,8 +43,16 @@ export function Login() {
     setError('')
     setNotice('')
     setBusy(true)
-    const result = await login(email, password)
-    setBusy(false)
+    setSlowConnection(false)
+    const startupHintTimer = window.setTimeout(() => setSlowConnection(true), 8_000)
+    let result: Awaited<ReturnType<typeof login>>
+    try {
+      result = await login(email, password)
+    } finally {
+      window.clearTimeout(startupHintTimer)
+      setBusy(false)
+      setSlowConnection(false)
+    }
     if (!result.ok) {
       setError(result.error ?? 'Something went wrong')
       return
@@ -169,12 +178,17 @@ export function Login() {
               {notice}
             </p>
           )}
+          {busy && slowConnection && (
+            <p role="status" aria-live="polite" className="text-xs text-mute">
+              The workspace may be waking after inactivity. This can take about a minute; keep this page open.
+            </p>
+          )}
           <MagneticButton
             type="submit"
             disabled={busy}
             className="mt-2 btn-ink disabled:opacity-60"
           >
-            {busy ? 'Please wait…' : 'Continue'}
+            {busy ? (slowConnection ? 'Waking workspace…' : 'Please wait…') : 'Continue'}
           </MagneticButton>
           {supabaseEnabled && (
             <p className="text-center text-xs text-mute">

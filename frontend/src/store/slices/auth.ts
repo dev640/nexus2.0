@@ -4,6 +4,7 @@ import {
   apiChangePassword,
   apiErrorMessage,
   apiLogin,
+  AUTH_REQUEST_TIMEOUT_MS,
   clearStoredTokens,
   getStoredToken,
   registerPasswordChangeRequiredHandler,
@@ -44,7 +45,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
   // fix is to read the profile again, from an endpoint the gate allows.
   registerPasswordChangeRequiredHandler(() => {
     void api
-      .get<ApiUser>('/users/me')
+      .get<ApiUser>('/users/me', { timeout: AUTH_REQUEST_TIMEOUT_MS })
       .then(({ data }) => get().applyCurrentUser(data))
       // Nothing to do on failure: the request that hit the gate already failed.
       .catch(() => undefined)
@@ -103,7 +104,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
           if (!result.ok) return { ok: false, error: result.error }
           // The Supabase JWT is accepted by the backend's auth filter, which
           // resolves (or auto-provisions) the matching local account.
-          const { data } = await api.get<ApiUser>('/users/me')
+          const { data } = await api.get<ApiUser>('/users/me', { timeout: AUTH_REQUEST_TIMEOUT_MS })
           await enterWorkspace(data)
           return { ok: true }
         }
@@ -201,7 +202,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
             return
           }
           try {
-            const me = await api.get<ApiUser>('/users/me')
+            const me = await api.get<ApiUser>('/users/me', { timeout: AUTH_REQUEST_TIMEOUT_MS })
             await enterWorkspace(me.data)
           } catch (err) {
             const status = (err as { response?: { status?: number } })?.response?.status
@@ -231,7 +232,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
           // Restore the session profile on reload — loadWorkspace only fills the
           // workspace collections, leaving currentUser null (used by the sidebar,
           // profile page and unread badge).
-          const me = await api.get<ApiUser>('/users/me')
+          const me = await api.get<ApiUser>('/users/me', { timeout: AUTH_REQUEST_TIMEOUT_MS })
           get().applyCurrentUser(me.data)
           gated = me.data.mustChangePassword === true
           superAdmin = me.data.role === 'SUPER_ADMIN'
