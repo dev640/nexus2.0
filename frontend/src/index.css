@@ -1015,8 +1015,53 @@ select {
     padding: 0.75rem;
   }
 
+  .nexus-ai-history__count {
+    display: inline-grid;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    place-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding-inline: 0.3rem;
+    color: var(--color-mute);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
   .nexus-ai-history__list {
-    max-height: 26rem;
+    min-height: 0;
+    max-height: min(22rem, 44vh);
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-color: rgb(30 30 30 / 36%) rgb(30 30 30 / 7%);
+    scrollbar-width: thin;
+  }
+
+  .nexus-ai-history__list::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .nexus-ai-history__list::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: rgb(30 30 30 / 7%);
+  }
+
+  .nexus-ai-history__list::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: rgb(30 30 30 / 36%);
+    background-clip: content-box;
+  }
+
+  .nexus-ai-history__list::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(30 30 30 / 54%);
+  }
+
+  .nexus-ai-history__list:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -3px;
   }
 
   .nexus-ai-chat {
@@ -1267,12 +1312,12 @@ select {
     .nexus-ai-history {
       order: 2;
       width: 100%;
-      max-height: 12rem;
+      max-height: 16rem;
       flex: none;
     }
 
     .nexus-ai-history__list {
-      max-height: 7rem;
+      max-height: 10rem;
     }
 
     .nexus-ai-pulse {
@@ -3208,13 +3253,13 @@ select {
       grid-column: 2;
       grid-row: 2;
       width: auto;
-      max-height: 14rem;
+      max-height: 19rem;
       flex: none;
       order: 0;
     }
 
     .nexus-ai-history__list {
-      max-height: 8rem;
+      max-height: 13rem;
     }
 
     .nexus-ai-messages {
@@ -3251,13 +3296,13 @@ select {
       grid-column: 2;
       grid-row: 1;
       width: auto;
-      max-height: 14rem;
+      max-height: 21rem;
       flex: none;
       align-self: start;
     }
 
     .nexus-ai-history__list {
-      max-height: 8rem;
+      max-height: 15rem;
     }
 
     .nexus-ai-pulse {

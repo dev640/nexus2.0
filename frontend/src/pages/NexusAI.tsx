@@ -430,8 +430,11 @@ export function NexusAI() {
         {/* Conversations */}
         <div className="nexus-ai-history panel">
           <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-            <span className="panel-title">
+            <span className="panel-title flex items-center gap-2">
               Chats
+              <span className="nexus-ai-history__count" aria-label={`${conversations.length} conversations`}>
+                {conversations.length}
+              </span>
             </span>
             <button
               onClick={newChat}
@@ -441,7 +444,12 @@ export function NexusAI() {
               <Plus size={12} /> New
             </button>
           </div>
-          <div className="nexus-ai-history__list flex flex-col overflow-y-auto p-2">
+          <div
+            className="nexus-ai-history__list flex flex-col overflow-y-auto p-2"
+            role="region"
+            aria-label="Chat history"
+            tabIndex={0}
+          >
             {conversations.length === 0 && (
               <p className="px-1 py-2 text-xs text-mute">No conversations yet.</p>
             )}
