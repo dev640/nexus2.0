@@ -64,6 +64,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("select u from User u where u.id = :id and u.company.id = :companyId")
     Optional<User> findByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
 
+    @Query("select count(u) > 0 from User u where u.id = :id and u.company.id = :companyId")
+    boolean existsByIdAndCompanyId(@Param("id") Long id, @Param("companyId") Long companyId);
+
     /** The company's people, in a stable order. */
     @Query("select u from User u where u.company.id = :companyId order by u.id asc")
     List<User> findByCompanyIdOrderByIdAsc(@Param("companyId") Long companyId);

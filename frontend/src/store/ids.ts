@@ -6,6 +6,7 @@
 export const toProjectId = (n: number) => `p-${n}`
 export const toSprintId = (n: number) => `s-${n}`
 export const toTaskId = (n: number) => `t-${n}`
+export const toTeamId = (n: number) => `team-${n}`
 // Exported so pages can match a signed-in user against a task's assigneeId
 // without re-deriving the id format.
 export const toUserId = (n: number) => `u-${n}`

@@ -8,6 +8,7 @@ export function Team() {
   const teams = useAppStore((s) => s.teams)
   const projects = useAppStore((s) => s.projects)
   const members = useAppStore((s) => s.members)
+  const userRole = useAppStore((s) => s.userRole)
   const addMemberToTeam = useAppStore((s) => s.addMemberToTeam)
   const removeMemberFromTeam = useAppStore((s) => s.removeMemberFromTeam)
   const assignProjectToTeam = useAppStore((s) => s.assignProjectToTeam)
@@ -15,6 +16,7 @@ export function Team() {
   const deleteTeam = useAppStore((s) => s.deleteTeam)
 
   const [modalOpen, setModalOpen] = useState(false)
+  const canManage = userRole === 'ADMIN' || userRole === 'MANAGER'
 
   return (
     <div className="page">
@@ -22,19 +24,20 @@ export function Team() {
         <div className="eyebrow">
           Organization
         </div>
-        <button
-          onClick={() => setModalOpen(true)}
-          className="btn-ink"
-        >
-          + New Team
-        </button>
+        {canManage && (
+          <button onClick={() => setModalOpen(true)} className="btn-ink">
+            + New Team
+          </button>
+        )}
       </div>
       <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Team</h1>
 
       <div className="mt-8 flex flex-col gap-6">
         {teams.length === 0 && (
           <div className="panel p-8 text-sm text-mute">
-            No teams yet. Create one to start assigning members and projects.
+            {canManage
+              ? 'No teams yet. Create one to start assigning members and projects.'
+              : 'No teams have been created in this workspace yet.'}
           </div>
         )}
 
@@ -61,12 +64,14 @@ export function Team() {
                     utilization {avgUtilization}%
                   </p>
                 </div>
-                <button
-                  onClick={() => deleteTeam(team.id)}
-                  className="shrink-0 text-xs font-medium text-mute hover:text-danger"
-                >
-                  Delete team
-                </button>
+                {canManage && (
+                  <button
+                    onClick={() => void deleteTeam(team.id)}
+                    className="shrink-0 text-xs font-medium text-mute hover:text-danger"
+                  >
+                    Delete team
+                  </button>
+                )}
               </div>
 
               <div className="mt-2 h-1.5 w-full max-w-xs rounded-full bg-line">
@@ -92,12 +97,14 @@ export function Team() {
                           )}
                           <span className="text-xs text-mute">{m.role}</span>
                         </div>
-                        <button
-                          onClick={() => removeMemberFromTeam(team.id, m.id)}
-                          className="text-xs text-mute hover:text-danger"
-                        >
-                          Remove
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => void removeMemberFromTeam(team.id, m.id)}
+                            className="text-xs text-mute hover:text-danger"
+                          >
+                            Remove
+                          </button>
+                        )}
                       </div>
                     ))}
                     {teamMembers.length === 0 && (
@@ -105,10 +112,11 @@ export function Team() {
                     )}
                   </div>
 
-                  {availableMembers.length > 0 && (
+                  {canManage && availableMembers.length > 0 && (
                     <select
+                      aria-label={`Add a member to ${team.name}`}
                       value=""
-                      onChange={(e) => e.target.value && addMemberToTeam(team.id, e.target.value)}
+                      onChange={(e) => e.target.value && void addMemberToTeam(team.id, e.target.value)}
                       className="mt-3 field"
                     >
                       <option value="">+ Add member</option>
@@ -129,12 +137,14 @@ export function Team() {
                     {teamProjects.map((p) => (
                       <div key={p.id} className="flex items-center justify-between text-sm">
                         <span>{p.name}</span>
-                        <button
-                          onClick={() => unassignProjectFromTeam(team.id, p.id)}
-                          className="text-xs text-mute hover:text-danger"
-                        >
-                          Unassign
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => void unassignProjectFromTeam(team.id, p.id)}
+                            className="text-xs text-mute hover:text-danger"
+                          >
+                            Unassign
+                          </button>
+                        )}
                       </div>
                     ))}
                     {teamProjects.length === 0 && (
@@ -142,10 +152,11 @@ export function Team() {
                     )}
                   </div>
 
-                  {availableProjects.length > 0 && (
+                  {canManage && availableProjects.length > 0 && (
                     <select
+                      aria-label={`Assign a project to ${team.name}`}
                       value=""
-                      onChange={(e) => e.target.value && assignProjectToTeam(team.id, e.target.value)}
+                      onChange={(e) => e.target.value && void assignProjectToTeam(team.id, e.target.value)}
                       className="mt-3 field"
                     >
                       <option value="">+ Assign project</option>

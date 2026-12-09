@@ -311,6 +311,13 @@ export interface ApiProject {
   updatedAt: string
 }
 
+export interface ApiTeam {
+  id: number
+  name: string
+  memberIds: number[]
+  projectIds: number[]
+}
+
 export interface ApiSprint {
   id: number
   projectId: number
@@ -599,6 +606,42 @@ export async function apiUpdateProject(id: number, input: ApiProjectInput): Prom
 
 export async function apiDeleteProject(id: number): Promise<void> {
   await api.delete(`/projects/${id}`)
+}
+
+// ---------- Teams ----------
+
+export async function apiListTeams(): Promise<ApiTeam[]> {
+  const { data } = await api.get<ApiTeam[]>('/teams')
+  return data
+}
+
+export async function apiCreateTeam(name: string): Promise<ApiTeam> {
+  const { data } = await api.post<ApiTeam>('/teams', { name })
+  return data
+}
+
+export async function apiDeleteTeam(id: number): Promise<void> {
+  await api.delete(`/teams/${id}`)
+}
+
+export async function apiAddTeamMember(teamId: number, userId: number): Promise<ApiTeam> {
+  const { data } = await api.put<ApiTeam>(`/teams/${teamId}/members/${userId}`)
+  return data
+}
+
+export async function apiRemoveTeamMember(teamId: number, userId: number): Promise<ApiTeam> {
+  const { data } = await api.delete<ApiTeam>(`/teams/${teamId}/members/${userId}`)
+  return data
+}
+
+export async function apiAssignProjectToTeam(teamId: number, projectId: number): Promise<ApiTeam> {
+  const { data } = await api.put<ApiTeam>(`/teams/${teamId}/projects/${projectId}`)
+  return data
+}
+
+export async function apiUnassignProjectFromTeam(teamId: number, projectId: number): Promise<ApiTeam> {
+  const { data } = await api.delete<ApiTeam>(`/teams/${teamId}/projects/${projectId}`)
+  return data
 }
 
 // ---------- Sprints ----------

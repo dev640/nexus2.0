@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand'
-import { apiErrorMessage, apiListProjects, apiListSprints, apiListTasks, apiListUsers } from '../../lib/api'
+import { apiErrorMessage, apiListProjects, apiListSprints, apiListTasks, apiListTeams, apiListUsers } from '../../lib/api'
 import { toProjectId, toSprintId } from '../ids'
-import { mapTask, mapUser } from '../mappers'
+import { mapTask, mapTeam, mapUser } from '../mappers'
 import type { AppState } from '../state'
 
 export interface SyncSlice {
@@ -19,11 +19,12 @@ export const createSyncSlice: StateCreator<AppState, [], [], SyncSlice> = (set, 
   loadWorkspace: async () => {
     set({ isLoading: true, syncError: null })
     try {
-      const [users, projects, sprints, tasks] = await Promise.all([
+      const [users, projects, sprints, tasks, teams] = await Promise.all([
         apiListUsers(),
         apiListProjects(),
         apiListSprints(),
         apiListTasks(),
+        apiListTeams(),
       ])
 
       void get().loadWikiPages()
@@ -59,6 +60,7 @@ export const createSyncSlice: StateCreator<AppState, [], [], SyncSlice> = (set, 
           status: s.status,
         })),
         tasks: tasks.map(mapTask),
+        teams: teams.map(mapTeam),
         settings: { ...get().settings, displayName },
         isBootstrapped: true,
         isLoading: false,

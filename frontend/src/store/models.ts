@@ -1,7 +1,7 @@
 import type { ApiUser } from '../lib/api'
 
 // ---------------------------------------------------------------------------
-// Local-only models (replaced by backend domains in later phases)
+// Workspace models that do not mirror a single backend DTO directly.
 // ---------------------------------------------------------------------------
 
 export interface Team {
@@ -10,15 +10,6 @@ export interface Team {
   memberIds: string[]
   projectIds: string[]
 }
-
-export const seedTeams: Team[] = [
-  {
-    id: 'core-engineering',
-    name: 'Core Engineering',
-    memberIds: ['u-1', 'u-2', 'u-3', 'u-4'],
-    projectIds: ['p-1'],
-  },
-]
 
 export interface WikiPage {
   id: string

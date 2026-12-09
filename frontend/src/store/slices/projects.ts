@@ -77,6 +77,10 @@ export const createProjectsSlice: StateCreator<AppState, [], [], ProjectsSlice> 
         projects: state.projects.filter((p) => p.id !== id),
         sprints: state.sprints.filter((s) => s.projectId !== id),
         tasks: state.tasks.filter((t) => t.projectId !== id),
+        teams: state.teams.map((team) => ({
+          ...team,
+          projectIds: team.projectIds.filter((projectId) => projectId !== id),
+        })),
         syncError: null,
       }))
       return { ok: true }

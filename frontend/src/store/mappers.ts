@@ -1,7 +1,7 @@
-import type { ApiMessage, ApiTask, ApiUser } from '../lib/api'
+import type { ApiMessage, ApiTask, ApiTeam, ApiUser } from '../lib/api'
 import type { Member, Task } from '../lib/mockData'
-import { toProjectId, toSprintId, toTaskId, toUserId } from './ids'
-import type { MailMessage, NoteColor, StickyNote } from './models'
+import { toProjectId, toSprintId, toTaskId, toTeamId, toUserId } from './ids'
+import type { MailMessage, NoteColor, StickyNote, Team } from './models'
 import { timeAgo } from './models'
 
 export function initialsOf(name: string): string {
@@ -23,6 +23,15 @@ export function mapUser(u: ApiUser): Member {
     utilization: 0,
     employeeCode: u.employeeCode ?? undefined,
     designation: u.designation ?? undefined,
+  }
+}
+
+export function mapTeam(team: ApiTeam): Team {
+  return {
+    id: toTeamId(team.id),
+    name: team.name,
+    memberIds: team.memberIds.map(toUserId),
+    projectIds: team.projectIds.map(toProjectId),
   }
 }
 

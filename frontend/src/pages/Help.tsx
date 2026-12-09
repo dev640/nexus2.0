@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 interface FaqItem {
   question: string
@@ -32,9 +33,9 @@ const faqs: FaqItem[] = [
 ]
 
 const contactChannels = [
-  { label: 'Support Email', value: 'support@nexus.dev' },
-  { label: 'Team Chat', value: '#nexus-help' },
-  { label: 'Docs', value: 'docs.nexus.dev' },
+  { label: 'Support Email', value: 'support@nexus.dev', href: 'mailto:support@nexus.dev' },
+  { label: 'Team Chat', value: 'Open Slack', to: '/slack' },
+  { label: 'Docs', value: 'Open workspace Wiki', to: '/wiki' },
 ]
 
 export function Help() {
@@ -77,7 +78,15 @@ export function Help() {
             {contactChannels.map((c) => (
               <div key={c.label}>
                 <div className="text-xs text-mute">{c.label}</div>
-                <div className="text-sm font-medium text-ink">{c.value}</div>
+                {c.to ? (
+                  <Link to={c.to} className="text-sm font-medium text-ink underline-offset-4 hover:underline">
+                    {c.value}
+                  </Link>
+                ) : (
+                  <a href={c.href} className="text-sm font-medium text-ink underline-offset-4 hover:underline">
+                    {c.value}
+                  </a>
+                )}
               </div>
             ))}
           </div>
