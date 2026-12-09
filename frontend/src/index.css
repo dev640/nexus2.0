@@ -3065,4 +3065,74 @@ select {
       transform: none;
     }
   }
+
+  /* Keep tablet layouts composed instead of stretching phone rules upward. */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .nexus-ai-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr);
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .nexus-ai-chat {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      order: 0;
+    }
+
+    .nexus-ai-pulse {
+      grid-column: 2;
+      grid-row: 1;
+      width: auto;
+      flex: none;
+      gap: 0.75rem;
+      order: 0;
+    }
+
+    .nexus-ai-history {
+      grid-column: 2;
+      grid-row: 2;
+      width: auto;
+      max-height: 14rem;
+      flex: none;
+      order: 0;
+    }
+
+    .nexus-ai-history__list {
+      max-height: 8rem;
+    }
+
+    .nexus-ai-messages {
+      height: clamp(24rem, 56vh, 32rem);
+      min-height: 24rem;
+    }
+
+    .nexus-ai-prompts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nexus-ai-prompt {
+      min-height: 3.15rem;
+      white-space: normal;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .chat-page {
+      padding-right: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .chat-page__layout {
+      grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.6fr);
+      gap: 0.85rem;
+    }
+
+    .chat-page__sidebar,
+    .chat-page__thread {
+      min-width: 0;
+    }
+  }
 }
