@@ -368,7 +368,12 @@ export function NexusAI() {
 
         {/* Chat */}
         <div className="nexus-ai-chat panel">
-          <div ref={scrollRef} className="nexus-ai-messages flex flex-col gap-3 overflow-y-auto">
+          <div
+            ref={scrollRef}
+            className={`nexus-ai-messages flex flex-col gap-3 overflow-y-auto ${
+              messages.length === 0 && streamText === null ? 'nexus-ai-messages--empty' : ''
+            }`}
+          >
             {messages.length === 0 && !streamText && (
               <div className="nexus-ai-welcome mr-auto max-w-[85%] rounded-2xl border border-ink/10 bg-ink px-4 py-3 text-sm leading-relaxed text-white shadow-lift">
                 <div className="mb-1 flex items-center gap-1.5 font-medium">
@@ -553,11 +558,11 @@ export function NexusAI() {
               Sprint Progress
             </h2>
             {!latestSprint ? (
-              <p className="text-sm text-mute">No sprint data yet.</p>
+              <p className="nexus-ai-sprint-meta text-sm">No sprint data yet.</p>
             ) : (
               <div className="text-sm">
                 <div className="font-medium text-ink">Sprint {latestSprint.number}</div>
-                <div className="mt-1 text-xs text-mute">{latestSprint.goal}</div>
+                <div className="nexus-ai-sprint-meta mt-1 text-xs">{latestSprint.goal}</div>
                 <div className="mt-3 h-2 w-full rounded-full bg-line">
                   <div
                     className="h-2 rounded-full bg-info"
@@ -575,7 +580,7 @@ export function NexusAI() {
                     }}
                   />
                 </div>
-                <div className="mt-1 text-xs text-mute">
+                <div className="nexus-ai-sprint-meta mt-1 text-xs">
                   {latestSprint.donePoints} / {latestSprint.committedPoints} points
                 </div>
               </div>
