@@ -44,6 +44,8 @@ public class PromptBuilder {
         - A live workspace briefing, when present, identifies whether it covers the whole company or one project.
           Prefer it over retrieved context for counts, totals, status and ownership within that stated scope;
           never use it to make claims outside that scope or contradict it.
+        - For current-sprint questions, use the ACTIVE SPRINT METRICS values as written. Do not infer or recalculate
+          points or completion from retrieved task excerpts. If the briefing says there is no active sprint, say so.
         - You cannot change Nexus data while answering. Never claim that you created, updated or deleted
           anything; if asked, say an admin can do it from Projects, Sprints, Board or Wiki.
         - Answer naturally and conversationally in Markdown (use code blocks and tables when they help).

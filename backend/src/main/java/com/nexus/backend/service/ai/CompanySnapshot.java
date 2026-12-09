@@ -2,6 +2,7 @@ package com.nexus.backend.service.ai;
 
 import com.nexus.backend.domain.project.Project;
 import com.nexus.backend.domain.sprint.Sprint;
+import com.nexus.backend.domain.sprint.SprintStatus;
 import com.nexus.backend.domain.task.Task;
 import com.nexus.backend.domain.task.TaskPriority;
 import com.nexus.backend.domain.task.TaskStatus;
@@ -160,7 +161,7 @@ public class CompanySnapshot {
           .append(unassigned).append(" open and unassigned.\n");
 
         appendProjects(sb, projects);
-        appendSprints(sb, sprints);
+        appendSprints(sb, sprints, tasks);
         appendOpenTasks(sb, tasks, open);
         appendMembers(sb, members);
         return sb.toString();
@@ -183,8 +184,23 @@ public class CompanySnapshot {
         }
     }
 
-    private void appendSprints(StringBuilder sb, List<Sprint> sprints) {
-        if (sprints.isEmpty()) return;
+    private void appendSprints(StringBuilder sb, List<Sprint> sprints, List<Task> tasks) {
+        if (sprints.isEmpty()) {
+            sb.append("ACTIVE SPRINT METRICS: no active sprint.\n");
+            return;
+        }
+        List<Sprint> activeSprints = sprints.stream()
+            .filter(sprint -> sprint.getStatus() == SprintStatus.ACTIVE)
+            .toList();
+        if (!activeSprints.isEmpty()) {
+            sb.append("ACTIVE SPRINT METRICS (authoritative live totals; use these exact values for current-sprint questions):\n");
+            for (Sprint sprint : activeSprints) {
+                appendSprintMetrics(sb, sprint, tasks);
+            }
+        } else {
+            sb.append("ACTIVE SPRINT METRICS: no active sprint.\n");
+        }
+
         sb.append("SPRINTS (newest last):\n");
         int start = Math.max(0, sprints.size() - MAX_SPRINTS);
         for (int i = start; i < sprints.size(); i++) {
@@ -195,8 +211,29 @@ public class CompanySnapshot {
               .append(" — ").append(sprint.getStatus())
               .append(", ").append(sprint.getStartDate()).append(" → ").append(sprint.getEndDate())
               .append(", ").append(sprint.getCommittedPoints() == null ? 0 : sprint.getCommittedPoints())
-              .append(" pts, goal: ").append(trim(sprint.getGoal(), MAX_GOAL_CHARS)).append('\n');
+              .append(" committed pts, goal: ").append(trim(sprint.getGoal(), MAX_GOAL_CHARS)).append('\n');
         }
+    }
+
+    private void appendSprintMetrics(StringBuilder sb, Sprint sprint, List<Task> tasks) {
+        String projectName = sprint.getProject() != null ? sprint.getProject().getName() : "no project";
+        int committed = sprint.getCommittedPoints() == null ? 0 : sprint.getCommittedPoints();
+        int completed = tasks.stream()
+            .filter(task -> task.getSprint() != null && sprint.getId().equals(task.getSprint().getId()))
+            .filter(task -> task.getStatus() == TaskStatus.DONE)
+            .mapToInt(task -> task.getStoryPoints() == null ? 0 : task.getStoryPoints())
+            .sum();
+        int remaining = Math.max(committed - completed, 0);
+        int completionPercent = committed > 0
+            ? Math.min(100, Math.round(100.0f * completed / committed))
+            : 0;
+
+        sb.append("- Sprint ").append(sprint.getNumber()).append(" of ").append(projectName)
+          .append(" (#").append(sprint.getId()).append(") — ").append(sprint.getStatus())
+          .append(": ").append(completed).append(" points completed / ").append(committed)
+          .append(" committed, ").append(remaining).append(" remaining, ")
+          .append(completionPercent).append("% complete; goal: ")
+          .append(trim(sprint.getGoal(), MAX_GOAL_CHARS)).append('\n');
     }
 
     private void appendOpenTasks(StringBuilder sb, List<Task> tasks, int openCount) {
