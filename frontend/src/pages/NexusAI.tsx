@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Check, Copy, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   apiAiKnowledgeStatus,
@@ -103,6 +103,7 @@ export function NexusAI() {
   const [reindexNote, setReindexNote] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [analytics, setAnalytics] = useState<ApiAnalyticsOverview | null>(null)
+  const [showJumpToLatest, setShowJumpToLatest] = useState(false)
 
   // Index maintenance is a company-scoped admin action: the endpoint refuses
   // every other role, so the button is only offered where it can succeed.
@@ -111,6 +112,7 @@ export function NexusAI() {
   const projects = useAppStore((s) => s.projects)
 
   const scrollRef = useRef<HTMLDivElement>(null)
+  const shouldFollowLatestRef = useRef(true)
   const nextId = useRef(1)
 
   // ---------- loading ----------
@@ -145,8 +147,35 @@ export function NexusAI() {
   }, [projectScope])
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages, streamText])
+    const transcript = scrollRef.current
+    if (!transcript) return
+
+    if (!shouldFollowLatestRef.current) {
+      setShowJumpToLatest(true)
+      return
+    }
+
+    transcript.scrollTop = transcript.scrollHeight
+    setShowJumpToLatest(false)
+  }, [messages, streamText, streamSources])
+
+  function handleMessagesScroll() {
+    const transcript = scrollRef.current
+    if (!transcript) return
+
+    const atLatest = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 72
+    shouldFollowLatestRef.current = atLatest
+    if (atLatest) setShowJumpToLatest(false)
+  }
+
+  function jumpToLatest() {
+    const transcript = scrollRef.current
+    if (!transcript) return
+
+    shouldFollowLatestRef.current = true
+    setShowJumpToLatest(false)
+    transcript.scrollTo({ top: transcript.scrollHeight, behavior: 'smooth' })
+  }
 
   // ---------- actions ----------
 
@@ -155,6 +184,8 @@ export function NexusAI() {
     setError('')
     try {
       const detail = await apiGetAiConversation(id)
+      shouldFollowLatestRef.current = true
+      setShowJumpToLatest(false)
       setActiveId(id)
       setMessages(detail.messages)
     } catch (err) {
@@ -190,6 +221,8 @@ export function NexusAI() {
 
   function newChat() {
     if (busy) return
+    shouldFollowLatestRef.current = true
+    setShowJumpToLatest(false)
     setActiveId(null)
     setMessages([])
     setError('')
@@ -439,12 +472,14 @@ export function NexusAI() {
 
         {/* Chat */}
         <div className="nexus-ai-chat panel">
-          <div
-            ref={scrollRef}
-            className={`nexus-ai-messages flex flex-col gap-3 overflow-y-auto ${
-              messages.length === 0 && streamText === null ? 'nexus-ai-messages--empty' : ''
-            }`}
-          >
+          <div className="nexus-ai-transcript">
+            <div
+              ref={scrollRef}
+              onScroll={handleMessagesScroll}
+              className={`nexus-ai-messages flex flex-col gap-3 overflow-y-auto ${
+                messages.length === 0 && streamText === null ? 'nexus-ai-messages--empty' : ''
+              }`}
+            >
             {messages.length === 0 && !streamText && (
               <div className="nexus-ai-welcome mr-auto max-w-[85%] rounded-2xl border border-ink/10 bg-ink px-4 py-3 text-sm leading-relaxed text-white shadow-lift">
                 <div className="mb-1 flex items-center gap-1.5 font-medium">
@@ -523,6 +558,18 @@ export function NexusAI() {
               <div className="mr-auto rounded-2xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-mute">
                 Searching your Nexus knowledge…
               </div>
+            )}
+            </div>
+            {showJumpToLatest && (
+              <button
+                type="button"
+                className="nexus-ai-jump-latest"
+                onClick={jumpToLatest}
+                aria-label="Jump to the latest message"
+              >
+                <ArrowDown size={14} aria-hidden="true" />
+                Latest message
+              </button>
             )}
           </div>
 

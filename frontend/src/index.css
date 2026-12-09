@@ -1028,13 +1028,47 @@ select {
     background: #fff;
   }
 
+  .nexus-ai-transcript {
+    position: relative;
+    min-height: 0;
+    flex: 0 0 auto;
+  }
+
   .nexus-ai-messages {
     height: 32.5rem;
     min-height: 28rem;
     padding: 1.5rem;
+    overscroll-behavior: contain;
     background:
       radial-gradient(circle at 92% 6%, rgb(255 245 70 / 24%), transparent 22rem),
       linear-gradient(180deg, #ffffff 0%, #fdfbf8 100%);
+  }
+
+  .nexus-ai-jump-latest {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 1.25rem;
+    bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    padding: 0.55rem 0.8rem;
+    background: var(--color-ink);
+    color: #fff;
+    box-shadow: var(--shadow-panel);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .nexus-ai-jump-latest:hover {
+    background: #343434;
+  }
+
+  .nexus-ai-jump-latest:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
   }
 
   .nexus-ai-welcome {
