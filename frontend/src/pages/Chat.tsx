@@ -368,7 +368,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="chat-page flex h-[calc(100vh-4rem)] min-h-[480px] flex-col px-4 py-4 sm:px-6 lg:px-10">
+    <div className="chat-page">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">Team chat</div>
@@ -397,7 +397,7 @@ export function ChatPage() {
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
+      <div className="chat-page__layout">
         {/* sidebar */}
         <aside className="chat-page__sidebar flex min-h-0 flex-col rounded-xl panel p-3">
           <div className="relative mb-2">
@@ -541,7 +541,7 @@ export function ChatPage() {
                 )}
               </header>
 
-              <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-3">
+              <div className="chat-page__messages min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-3">
                 {messages.length === 0 && <p className="py-8 text-center text-sm text-mute">No messages yet — say hello 👋</p>}
                 {messages.map((m, i) => {
                   const mine = m.authorId === currentUser?.id
@@ -552,7 +552,7 @@ export function ChatPage() {
                     <div
                       key={m.id}
                       id={`chat-message-${m.id}`}
-                      className={`group flex gap-2.5 rounded-md ${grouped ? 'mt-0.5' : 'mt-3'} ${
+                      className={`chat-page__message group flex gap-2.5 rounded-md ${grouped ? 'mt-0.5' : 'mt-3'} ${
                         visibleHighlightId === m.id ? 'bg-accent/10 ring-1 ring-accent/40' : ''
                       }`}
                     >
@@ -582,7 +582,7 @@ export function ChatPage() {
                             <button onClick={() => setEditingId(null)} className="text-xs text-mute">cancel</button>
                           </div>
                         ) : (
-                          <p className="whitespace-pre-wrap break-words text-sm text-ink/90">
+                          <p className="chat-page__message-text whitespace-pre-wrap break-words text-sm text-ink/90">
                             {m.body}
                             {m.edited && <span className="ml-1 text-[10px] text-mute">(edited)</span>}
                           </p>
@@ -626,12 +626,12 @@ export function ChatPage() {
                 <div ref={bottomRef} />
               </div>
 
-              <div className="border-t border-line px-4 py-3">
+              <div className="chat-page__composer border-t border-line px-4 py-3">
                 {typingIn && typingIn.channelId === active.id && (
                   <p className="mb-1 text-xs text-mute">{typingIn.name} is typing…</p>
                 )}
                 {canWrite ? (
-                <div className="flex items-end gap-2">
+                <div className="chat-page__composer-form flex items-end gap-2">
                   <textarea
                     value={draft}
                     onChange={(e) => composerValue(e.target.value)}
@@ -643,12 +643,12 @@ export function ChatPage() {
                     }}
                     rows={1}
                     placeholder={`Message ${channelTitle(active)}`}
-                    className="max-h-32 min-h-[38px] flex-1 resize-none rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-ink"
+                    className="chat-page__composer-input max-h-32 min-h-[38px] flex-1 resize-none rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-ink"
                   />
                   <button
                     onClick={() => void send()}
                     disabled={!draft.trim()}
-                    className="inline-flex h-[38px] items-center gap-1.5 rounded-lg bg-ink px-3 text-sm font-medium text-white disabled:opacity-40"
+                    className="chat-page__send inline-flex h-[38px] items-center gap-1.5 rounded-lg bg-ink px-3 text-sm font-medium text-white disabled:opacity-40"
                   >
                     <Send size={14} /> Send
                   </button>
@@ -658,7 +658,7 @@ export function ChatPage() {
                     You have read-only access to this conversation.
                   </p>
                 )}
-                <p className="mt-1 text-[11px] text-mute">
+                <p className="chat-page__composer-help mt-1 text-[11px] text-mute">
                   <b>@username</b> mentions notify teammates · Enter sends · Shift+Enter for a new line
                 </p>
               </div>

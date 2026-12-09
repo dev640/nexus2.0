@@ -58,6 +58,9 @@ export function clearStoredTokens() {
  */
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
+  // A dead or sleeping deployment must not leave app bootstrap on the intro
+  // screen indefinitely. This also bounds ordinary API waits on mobile networks.
+  timeout: 15_000,
 })
 
 api.interceptors.request.use(async (config) => {
@@ -95,6 +98,7 @@ api.interceptors.request.use(async (config) => {
  */
 export const authClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
+  timeout: 15_000,
 })
 
 /** Marker so a replayed request is never refreshed a second time. */

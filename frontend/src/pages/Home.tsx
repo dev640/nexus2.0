@@ -302,7 +302,7 @@ export function Home() {
         </aside>
       </header>
 
-      <dl className="home-stat-grid mt-9 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+      <dl className="home-stat-grid mt-9 grid grid-cols-2 sm:grid-cols-4">
         {[
           { label: 'Open tasks', value: myOpen.length, meta: 'Assigned to you', tone: 'ink' },
           {

@@ -82,7 +82,7 @@ export function Inbox() {
   }
 
   return (
-    <div className="page">
+    <div className="page inbox-page">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="mb-1 eyebrow">
@@ -144,11 +144,16 @@ export function Inbox() {
             )}
           </div>
 
-          <div className="tabs mt-4 max-w-full overflow-x-auto">
+          <div
+            className="tabs inbox-category-tabs mt-4"
+            role="group"
+            aria-label="Filter notifications by category"
+          >
             {tabs.map((t) => (
               <button
                 key={t.key}
                 data-active={tab === t.key}
+                aria-pressed={tab === t.key}
                 onClick={() => setTab(t.key)}
                 className="tab shrink-0"
               >
@@ -159,7 +164,7 @@ export function Inbox() {
 
           <div className="mt-4 panel">
             {visible.length === 0 && (
-              <div className="p-8 text-sm text-mute">Nothing here.</div>
+              <div className="inbox-empty-state p-8 text-sm text-mute">Nothing here.</div>
             )}
             {visible.map((n) => (
               <div

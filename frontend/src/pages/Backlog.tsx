@@ -25,7 +25,7 @@ export function Backlog() {
   const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
-    <div className="page">
+    <div className="page backlog-page">
       <div className="mb-1 flex items-center justify-between">
         <div className="eyebrow">
           Delivery
@@ -48,10 +48,10 @@ export function Backlog() {
       </div>
       <h1 className="page-title text-[2.35rem] sm:text-5xl lg:text-[3.5rem]">Backlog</h1>
 
-      <div className="mt-10 overflow-x-auto panel">
-        <div className="min-w-[720px] grid grid-cols-[100px_1fr_120px_100px_100px_140px_80px] border-b border-line bg-paper px-4 py-2 text-xs font-semibold uppercase tracking-wide text-mute">
+      <div className="backlog-list mt-8 panel" aria-label="Backlog tasks">
+        <div className="backlog-list__head text-xs font-semibold uppercase tracking-wide text-mute" aria-hidden="true">
           <span>ID</span>
-          <span>Title</span>
+          <span>Task</span>
           <span>Status</span>
           <span>Priority</span>
           <span>Points</span>
@@ -63,75 +63,87 @@ export function Backlog() {
           return (
             <div
               key={t.id}
-              className="min-w-[720px] grid grid-cols-[100px_1fr_120px_100px_100px_140px_80px] items-center border-b border-line px-4 py-3 text-sm last:border-0 hover:bg-paper/60"
+              className="backlog-list__row text-sm"
             >
-              <span className="font-mono text-xs text-mute">{t.id}</span>
-              {canWrite ? (
-                <button
-                  onClick={() => setEditingId(t.id)}
-                  className="flex min-w-0 flex-col items-start gap-0.5 text-left hover:underline"
-                >
-                  <span className="flex items-center gap-2">
-                    {t.title}
-                    {t.aiGenerated && (
-                      <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-ink">
-                        AI
-                      </span>
-                    )}
-                  </span>
-                  <LabelChips labels={t.labels} max={2} />
-                </button>
-              ) : (
-                <div className="flex min-w-0 flex-col items-start gap-0.5 text-left">
-                  <span className="flex items-center gap-2">
-                    {t.title}
-                    {t.aiGenerated && (
-                      <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-ink">
-                        AI
-                      </span>
-                    )}
-                  </span>
-                  <LabelChips labels={t.labels} max={2} />
-                </div>
-              )}
-
-              {t.description && (
-                <span className="truncate text-xs font-normal text-mute">{t.description}</span>
-              )}
-
-              <span>
-                <LabelChips labels={t.labels} max={2} />
+              <span className="backlog-list__id font-mono text-xs text-mute">
+                <span className="backlog-list__meta-label">ID</span>
+                {t.id}
               </span>
-              <span className="text-xs text-mute">
-                {t.status.replace('_', ' ')}
-                {t.blocked && (
-                  <span className="ml-1.5 font-medium uppercase tracking-wide text-danger">
-                    blocked
-                  </span>
+              <div className="backlog-list__task">
+                {canWrite ? (
+                  <button
+                    onClick={() => setEditingId(t.id)}
+                    className="backlog-list__title text-left hover:underline"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      {t.title}
+                      {t.aiGenerated && (
+                        <span className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+                          AI
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                ) : (
+                  <div className="backlog-list__title">
+                    <span className="flex min-w-0 items-center gap-2">
+                      {t.title}
+                      {t.aiGenerated && (
+                        <span className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+                          AI
+                        </span>
+                      )}
+                    </span>
+                  </div>
                 )}
+                {t.description && (
+                  <span className="backlog-list__description text-xs text-mute">{t.description}</span>
+                )}
+                <LabelChips labels={t.labels} max={2} />
+              </div>
+              <span className="backlog-list__meta backlog-list__status text-xs text-mute">
+                <span className="backlog-list__meta-label">Status</span>
+                <span>
+                  {t.status.replace('_', ' ')}
+                  {t.blocked && (
+                    <span className="ml-1.5 font-medium uppercase tracking-wide text-danger">
+                      blocked
+                    </span>
+                  )}
+                </span>
               </span>
-              <span className={`text-xs font-medium ${priorityColor[t.priority]}`}>
+              <span className={`backlog-list__meta backlog-list__priority text-xs font-medium ${priorityColor[t.priority]}`}>
+                <span className="backlog-list__meta-label">Priority</span>
                 {t.priority}
               </span>
-              <span className="text-xs text-mute">{t.storyPoints}</span>
-              <span className="flex items-center gap-2 text-xs text-mute">
-                {assignee && (
-                  <UserAvatar
-                    memberId={assignee.id}
-                    name={assignee.name}
-                    initials={assignee.initials}
-                    size="xs"
-                  />
-                )}
-                {assignee?.name}
+              <span className="backlog-list__meta backlog-list__points text-xs text-mute">
+                <span className="backlog-list__meta-label">Points</span>
+                {t.storyPoints}
               </span>
-              <span className="flex justify-end">
-                <button
-                  onClick={() => setEditingId(t.id)}
-                  className="rounded-md border border-line px-2.5 py-1 text-xs font-medium hover:bg-white"
-                >
-                  Edit
-                </button>
+              <span className="backlog-list__meta backlog-list__assignee flex items-center gap-2 text-xs text-mute">
+                <span className="backlog-list__meta-label">Assignee</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {assignee && (
+                    <UserAvatar
+                      memberId={assignee.id}
+                      name={assignee.name}
+                      initials={assignee.initials}
+                      size="xs"
+                    />
+                  )}
+                  <span className="truncate">{assignee?.name ?? 'Unassigned'}</span>
+                </span>
+              </span>
+              <span className="backlog-list__actions flex justify-end">
+                {canWrite && (
+                  <button
+                    onClick={() => setEditingId(t.id)}
+                    aria-label={`Edit ${t.title}`}
+                    className="rounded-md border border-line px-2.5 py-1 text-xs font-medium hover:bg-white"
+                  >
+                    Edit
+                  </button>
+                )}
               </span>
             </div>
           )
