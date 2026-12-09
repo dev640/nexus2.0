@@ -64,7 +64,13 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
    */
   const enterWorkspace = async (user: ApiUser): Promise<void> => {
     get().applyCurrentUser(user)
-    if (user.mustChangePassword === true || user.role === 'SUPER_ADMIN') return
+    if (user.mustChangePassword === true || user.role === 'SUPER_ADMIN') {
+      // These sessions intentionally skip tenant workspace sync. Resolve the
+      // app bootstrap here so the global intro loader does not wait for a sync
+      // that must never run for this account.
+      set({ isBootstrapped: true })
+      return
+    }
     await get().loadWorkspace()
   }
 
@@ -213,7 +219,13 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
       } catch {
         // Stale/invalid token: loadWorkspace below surfaces the failure as usual.
       }
-      if (!gated && !superAdmin) await get().loadWorkspace()
+      if (!gated && !superAdmin) {
+        await get().loadWorkspace()
+      } else {
+        // These accounts intentionally bypass tenant data loading, so resolve
+        // startup here instead of leaving the global intro loader at 88%.
+        set({ isBootstrapped: true })
+      }
     },
   }
 }
