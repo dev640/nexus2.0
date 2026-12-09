@@ -22,6 +22,7 @@ export interface AuthSlice {
   // Auth / session state
   isAuthenticated: boolean
   isBootstrapped: boolean
+  profileBootstrapError: 'rate-limited' | 'unavailable' | null
   currentUser: ApiUser | null
   userRole: UserRole
 
@@ -34,6 +35,9 @@ export interface AuthSlice {
 }
 
 export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, get) => {
+  // React Strict Mode and a fast remount can both ask for bootstrap at once.
+  // Share that request so one app start cannot double its profile/workspace load.
+  let bootstrapPromise: Promise<void> | null = null
   // The server refuses every workspace request from an account that still holds
   // an admin-issued password. Its profile carries the flag that draws the
   // forced-change screen, so a refusal means this client's copy was stale: the
@@ -77,6 +81,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
   return {
     isAuthenticated: Boolean(getStoredToken()),
     isBootstrapped: false,
+    profileBootstrapError: null,
     currentUser: null,
     userRole: 'MEMBER',
 
@@ -86,6 +91,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
         isAuthenticated: true,
         currentUser: user,
         userRole: user.role,
+        profileBootstrapError: null,
         settings: { ...get().settings, displayName: user.name, role: user.role },
       })
     },
@@ -161,6 +167,7 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
         // in App.tsx runs once on mount, so an unresolved flag here renders nothing
         // for the rest of the session with no way back.
         isBootstrapped: true,
+        profileBootstrapError: null,
         projects: [],
         tasks: [],
         sprints: [],
@@ -169,63 +176,93 @@ export const createAuthSlice: StateCreator<AppState, [], [], AuthSlice> = (set, 
       })
     },
 
-    bootstrapFromStoredToken: async () => {
-      if (get().isBootstrapped) return
-      if (supabaseEnabled && supabase) {
-        let session = null
-        try {
-          session = await supabaseGetSession()
-        } catch {
-          // A misconfigured or unreachable Supabase project must not trap the
-          // public app behind the intro loader forever.
-          set({ isAuthenticated: false, isBootstrapped: true })
+    bootstrapFromStoredToken: () => {
+      if (bootstrapPromise) return bootstrapPromise
+      if (get().isBootstrapped && !get().profileBootstrapError) return Promise.resolve()
+      // A manual retry after a throttled profile lookup must re-enter bootstrap
+      // even though the app rendered its recovery screen in the meantime.
+      set({ isBootstrapped: false, profileBootstrapError: null })
+      const bootstrap = async () => {
+        if (supabaseEnabled && supabase) {
+          let session = null
+          try {
+            session = await supabaseGetSession()
+          } catch {
+            // A misconfigured or unreachable Supabase project must not trap the
+            // public app behind the intro loader forever.
+            set({ isAuthenticated: false, isBootstrapped: true })
+            return
+          }
+          if (!session) {
+            // No session is a valid answer, and the answer is final: mark it
+            // resolved so App.tsx renders the public routes. Leaving the flag unset
+            // made every browser without a stored session render a blank page.
+            set({ isAuthenticated: false, isBootstrapped: true })
+            return
+          }
+          try {
+            const me = await api.get<ApiUser>('/users/me')
+            await enterWorkspace(me.data)
+          } catch (err) {
+            const status = (err as { response?: { status?: number } })?.response?.status
+            if (status === 429) {
+              // Keep the valid Supabase session. The profile endpoint is throttled,
+              // so the role is unknown until the user retries; never downgrade it.
+              set({ isAuthenticated: true, isBootstrapped: true, profileBootstrapError: 'rate-limited' })
+              return
+            }
+            // Token not accepted (backend Supabase not configured, user deleted…):
+            // sign out so the login screen shows.
+            await supabaseSignOut()
+            set({ isAuthenticated: false, isBootstrapped: true })
+          }
           return
         }
-        if (!session) {
-          // No session is a valid answer, and the answer is final: mark it
-          // resolved so App.tsx renders the public routes. Leaving the flag unset
-          // made every browser without a stored session render a blank page.
-          set({ isAuthenticated: false, isBootstrapped: true })
+        if (!getStoredToken()) {
+          // Same reasoning as above, for the built-in auth path.
+          set({ isBootstrapped: true })
           return
         }
+        // A gated account reloads straight onto the forced-change screen: every
+        // workspace endpoint would refuse it, so the workspace is not asked for.
+        let gated = false
+        let superAdmin = false
         try {
+          // Restore the session profile on reload — loadWorkspace only fills the
+          // workspace collections, leaving currentUser null (used by the sidebar,
+          // profile page and unread badge).
           const me = await api.get<ApiUser>('/users/me')
-          await enterWorkspace(me.data)
-        } catch {
-          // Token not accepted (backend Supabase not configured, user deleted…):
-          // sign out so the login screen shows.
-          await supabaseSignOut()
-          set({ isAuthenticated: false, isBootstrapped: true })
+          get().applyCurrentUser(me.data)
+          gated = me.data.mustChangePassword === true
+          superAdmin = me.data.role === 'SUPER_ADMIN'
+        } catch (err) {
+          const status = (err as { response?: { status?: number } })?.response?.status
+          if (status === 401) {
+            // A stale credential cannot be recovered by retrying the profile.
+            get().logout()
+            return
+          }
+          // Until the server verifies a role, don't load tenant data or let the
+          // MEMBER default redirect an admin away from /admin.
+          set({
+            isAuthenticated: true,
+            isBootstrapped: true,
+            profileBootstrapError: status === 429 ? 'rate-limited' : 'unavailable',
+          })
+          return
         }
-        return
+        if (!gated && !superAdmin) {
+          await get().loadWorkspace()
+        } else {
+          // These accounts intentionally bypass tenant data loading, so resolve
+          // startup here instead of leaving the global intro loader at 88%.
+          set({ isBootstrapped: true })
+        }
       }
-      if (!getStoredToken()) {
-        // Same reasoning as above, for the built-in auth path.
-        set({ isBootstrapped: true })
-        return
-      }
-      // A gated account reloads straight onto the forced-change screen: every
-      // workspace endpoint would refuse it, so the workspace is not asked for.
-      let gated = false
-      let superAdmin = false
-      try {
-        // Restore the session profile on reload — loadWorkspace only fills the
-        // workspace collections, leaving currentUser null (used by the sidebar,
-        // profile page and unread badge).
-        const me = await api.get<ApiUser>('/users/me')
-        get().applyCurrentUser(me.data)
-        gated = me.data.mustChangePassword === true
-        superAdmin = me.data.role === 'SUPER_ADMIN'
-      } catch {
-        // Stale/invalid token: loadWorkspace below surfaces the failure as usual.
-      }
-      if (!gated && !superAdmin) {
-        await get().loadWorkspace()
-      } else {
-        // These accounts intentionally bypass tenant data loading, so resolve
-        // startup here instead of leaving the global intro loader at 88%.
-        set({ isBootstrapped: true })
-      }
+      bootstrapPromise = bootstrap().finally(() => {
+        bootstrapPromise = null
+      })
+      return bootstrapPromise
     },
   }
 }

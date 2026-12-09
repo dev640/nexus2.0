@@ -153,6 +153,7 @@ function AppRoutes({
 function App() {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated)
   const isBootstrapped = useAppStore((s) => s.isBootstrapped)
+  const profileBootstrapError = useAppStore((s) => s.profileBootstrapError)
   const userRole = useAppStore((s) => s.userRole)
   // Read as `=== true` rather than truthy: the flag is absent from a profile
   // served by an older server, and "unknown" must not mean "gated".
@@ -166,7 +167,27 @@ function App() {
   return (
     <>
       <IntroLoader visible={!isBootstrapped} />
-      {isBootstrapped ? (
+      {isBootstrapped && profileBootstrapError ? (
+        <main className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
+          <section className="panel w-full max-w-lg p-8 sm:p-10" role="alert">
+            <p className="eyebrow">Access check delayed</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight">Your session is still active.</h1>
+            <p className="mt-3 text-mute">
+              {profileBootstrapError === 'rate-limited'
+                ? 'We couldn’t verify your workspace role because the server is handling too many requests. Your access hasn’t changed. Wait a moment, then try again.'
+                : 'We couldn’t reach the server to verify your workspace role. Your session is still active. Check the connection, then retry.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => void bootstrapFromStoredToken()}
+              className="btn-ink mt-6"
+            >
+              Retry access check
+            </button>
+          </section>
+        </main>
+      ) : null}
+      {isBootstrapped && !profileBootstrapError ? (
         <AppRoutes
           isAuthenticated={isAuthenticated}
           mustChangePassword={mustChangePassword}
