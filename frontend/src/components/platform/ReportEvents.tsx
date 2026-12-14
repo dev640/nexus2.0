@@ -3,8 +3,8 @@ import { apiErrorMessage, type ApiAdminCompany } from '../../lib/api'
 import { downloadAudit, fetchEvents, type EventFeed, type ReportEvent, type ReportFilters } from '../../lib/platformReports'
 import { ReportResult } from './ReportResult'
 
-const button = 'rounded border border-line px-3 py-1.5 text-sm hover:bg-paper disabled:opacity-50'
-const field = 'block w-full rounded border border-line bg-white px-2 py-1.5 text-sm'
+const button = 'min-h-11 rounded-md border border-line bg-white px-3 py-2 text-sm hover:bg-paper disabled:opacity-50'
+const field = 'mt-1 block min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-sm'
 const actionLabel = (action: string) => action.toLowerCase().replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
 const companyLabel = (e: ReportEvent) => e.companyName ?? (e.companyId == null ? 'Platform' : `Company #${e.companyId}`)
 const actorLabel = (e: ReportEvent) => e.actorEmail ?? (e.actorUserId == null ? 'Unrecorded actor' : `User #${e.actorUserId}`)
@@ -28,7 +28,7 @@ export function EventList({ events, empty }: { events: ReportEvent[]; empty: str
 
 function AuditTable({ events }: { events: ReportEvent[] }) {
   if (!events.length) return <p className="py-2 text-sm text-mute">No matching audit events.</p>
-  return <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+  return <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
     <caption className="sr-only">Filtered audit events, newest first</caption>
     <thead><tr>{['Time', 'Action', 'Actor', 'Company', 'Target'].map(name =>
       <th scope="col" className="px-2 py-2" key={name}>{name}</th>)}</tr></thead>
@@ -100,7 +100,7 @@ function EventBrowser({ feed, companies }: { feed: EventFeed; companies: ApiAdmi
         <label>Start date<input className={field} type="date" name="from" /></label>
         <label>End date<input className={field} type="date" name="to" /></label>
       </div>
-      <div className="flex gap-2"><button className={button} type="submit">Apply filters</button>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"><button className={button} type="submit">Apply filters</button>
         <button className={button} type="reset">Clear filters</button></div>
     </form>
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
@@ -122,8 +122,8 @@ function EventBrowser({ feed, companies }: { feed: EventFeed; companies: ApiAdmi
 
 export function ReportEvents({ companies }: { companies: ApiAdminCompany[] }) {
   const [feed, setFeed] = useState<EventFeed>('activities')
-  return <section className="panel space-y-4 p-4" aria-label="Administrative events">
-    <nav className="tabs" aria-label="Event views">
+  return <section className="panel space-y-4 p-3 sm:p-5" aria-label="Administrative events">
+    <nav className="platform-report-tabs" aria-label="Event views">
       {(['activities', 'audit-logs'] as const).map(value =>
         <button type="button" key={value} className="tab" data-active={feed === value}
           aria-pressed={feed === value} onClick={() => setFeed(value)}>

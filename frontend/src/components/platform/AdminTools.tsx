@@ -3,9 +3,9 @@ import { api, apiErrorMessage, apiListAdminAccounts, type ApiAdminAccount, type 
 
 function OneTimePassword({ value, dismiss }: {value: ApiCreatedUser | null; dismiss: () => void}) {
   if (!value?.password) return null
-  return <div className="my-3 rounded-xl border border-line p-4">
-    <p>One-time password for {value.email}</p><code className="select-all break-all">{value.password}</code>
-    <button className="btn-quiet ml-3" onClick={dismiss}>Dismiss password</button>
+  return <div className="my-3 grid gap-3 rounded-xl border border-line bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <div className="min-w-0"><p className="text-sm">One-time password for {value.email}</p><code className="mt-1 block select-all break-all font-mono text-sm">{value.password}</code></div>
+    <button className="btn-quiet" onClick={dismiss}>Dismiss password</button>
   </div>
 }
 
@@ -121,15 +121,20 @@ export function AdminRequests() {
       setRows(old=>old?.filter(v=>v.id!==row.id) ?? [])
     } catch(e){setError(apiErrorMessage(e,'Could not update request.'))} finally {setBusy(false)}
   }
-  return <section className="panel mt-5 p-5"><h2 className="font-display text-xl">Administrator password requests</h2>
-    <button className="btn-quiet my-3" disabled={busy} onClick={()=>setRetry(v=>v+1)}>Refresh requests</button>
+  return <section aria-label="Administrator password requests" className="platform-password-requests panel mt-5 space-y-4 p-4 sm:p-6">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div><h2 className="font-display text-xl sm:text-2xl">Administrator password requests</h2><p className="mt-1 text-sm text-mute">Review requests and issue a one-time password when appropriate.</p></div>
+      <button className="btn-quiet" disabled={busy} onClick={()=>setRetry(v=>v+1)}>Refresh requests</button>
+    </div>
     {error && <p role="alert">{error}</p>}
     <OneTimePassword value={issued} dismiss={()=>setIssued(null)}/>
     {rows===null ? !error && <p>Loading requests…</p> : rows.length===0 ? <p>No pending requests.</p> : rows.map(row=>
-      <article className="flex flex-wrap items-center gap-3 border-t border-line py-3" key={row.id}>
-        <div className="grow"><p>{row.email}</p><small>{row.companyName} · {new Date(row.requestedAt).toLocaleString()}</small></div>
-        <button className="btn-quiet" disabled={busy} onClick={()=>void answer(row,'dismiss')}>Dismiss request</button>
-        <button className="btn-ink" disabled={busy} onClick={()=>void answer(row,'resolve')}>Issue password</button>
+      <article className="platform-password-request grid min-w-0 gap-3 border-t border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" key={row.id}>
+        <div className="min-w-0"><p className="break-all font-medium">{row.email}</p><small className="block break-words text-mute">{row.companyName} · {new Date(row.requestedAt).toLocaleString()}</small></div>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <button className="btn-quiet" disabled={busy} onClick={()=>void answer(row,'dismiss')}>Dismiss request</button>
+          <button className="btn-ink" disabled={busy} onClick={()=>void answer(row,'resolve')}>Issue password</button>
+        </div>
       </article>)}
   </section>
 }
