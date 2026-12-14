@@ -203,7 +203,7 @@ export function Login() {
           <div className="mt-2 rounded-xl bg-paper px-4 py-4">
             <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-mute">Contact</h2>
             <p className="text-sm text-mute">
-              Need help? Contact the team at <a href="mailto:support@nexus.app" className="text-ink hover:text-black">support@nexus.app</a>.
+              Need help? Contact the team at <a href="mailto:nexusbuild468@gmail.com" className="text-ink hover:text-black">nexusbuild468@gmail.com</a>.
             </p>
             <p className="mt-2 text-xs text-mute">
               For admin access, ask an existing admin to invite you, or raise a support ticket through the platform.
