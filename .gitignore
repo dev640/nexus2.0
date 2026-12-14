@@ -33,3 +33,6 @@ secrets/
 *.artifact
 report.html
 report.json
+
+# Graphify atomic-write backups duplicate the committed cache files.
+graphify-out/cache/**/.gfy-replace-bak-*.tmp

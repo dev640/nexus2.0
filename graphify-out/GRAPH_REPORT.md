@@ -1,451 +1,600 @@
-# Graph Report - lexus  (2026-10-09)
+# Graph Report - lexus  (2026-12-08)
 
 ## Corpus Check
-- 332 files · ~126,795 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: (none) 6, .properties 2, .example 1)
+- Large corpus: 532 files · ~240,397 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
 
 ## Summary
-- 2962 nodes · 9483 edges · 118 communities (67 shown, 51 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 1074 edges (avg confidence: 0.85)
+- 4784 nodes · 16443 edges · 189 communities (94 shown, 95 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2456 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Markdown Rendering & Badges
-- Internal Mail Modals
-- Avatar Cache & UI Tests
-- Frontend API Client
-- JPA Entity Base & Auditing
-- Project & Sprint Edit Modals
-- Platform Environment Adapter
-- Password Reset Schema
-- AI Rate Limiting
-- Device Alert Toasts
-- Error Handling Layer
-- Task Entity
-- Wiki Page Entity
-- Chat & Copilot DTOs
-- Chat Socket Handler
-- Chat Handshake Auth
-- Notification Categories
-- Test Mocking Utilities
-- Chat Channel Entity
-- Avatar Storage
-- Status Validation Tests
-- Sprint Entity
-- REST Controllers
-- Chat Broadcast & Membership
-- Sprint DTOs & Errors
-- User Entity Mutators
-- Task Request & Role Policy
-- Compose Message Flow
-- App Routing & Navigation
-- Knowledge Chunk Entity
-- Grounded Copilot Service
-- Chat Delivery Path
-- Supabase Configuration
-- User Admin & Supabase Linking
-- Knowledge Retrieval Queries
-- Whiteboard DTOs
-- Datasource Properties
-- Workspace Activity Feed
-- Knowledge Source Types
-- Project Entity
-- Whiteboard Note Entity
-- Frontend Dependencies Manifest
-- Password Reset Status
-- Workspace Write & Manage Annotations
-- Security Configuration
-- AI Message Entity
-- Chat Message Entity
-- Internal Mail Service
-- AI Response DTOs
-- Knowledge Chunk Fields
-- Mail Message Entity
-- Project CRUD DTOs
-- RAG Prompt Builder
-- Body Size Filter Tests
-- Docs & CI Graph
-- Task Enums & User Response
-- AI Engine Interface
-- Frontend TS Config (app)
-- Password Reset Entity
-- Task Responses & Queries
-- Security Test Harness
-- User Validation Tests
-- AI Conversation Entity
-- Knowledge Chunk Mutators
-- Mail Repository & Response
-- AI Request DTOs
-- Analytics DTOs
-- Wiki DTOs & Knowledge Events
-- Activity Event Wiring
-- LLM Client & Providers
-- Frontend Dev Dependencies
-- Frontend TS Config (node)
-- Knowledge Source Labels
-- User Role Enum
-- LLM Failure Classification
-- Platform Environment Internals
-- Whiteboard Broadcast
-- Admin Reset API Client
-- OpenAI Engine
-- Frontend Runtime Dependencies
-- Calendar Page
-- Security Audit Graph
-- Base Entity Accessors
-- Chat Unread Counts
-- Avatar Endpoint Tests
-- PRD Graph
-- User Controller & Requests
-- Knowledge Access Scope
-- Source Document Loading
-- Knowledge Chunking
-- Application Bootstrap
-- AI Conversation DTOs
-- Message Broadcast
-- SPA Shell & Assets
-- Task Type Enum
-- Admin Reset Controller
-- Config Guard Tests
-- Oxlint Configuration
-- Frontend npm Scripts
-- Vercel Deployment Config
-- Store Test Suite
-- Frontend Vercel Config
-- Whiteboard Notes Schema
-- Root TS Config
-- Backend Project Coordinates
+- Frontend API client
+- Test scaffolding and mocks
+- Nexus AI chat UI
+- Frontend modals and dialogs
+- Superadmin console UI
+- Backend domain enums and errors
+- Spring security configuration
+- App routing and shell
+- Device alerts and notifications
+- AI engine and shared utilities
+- Session principal and JWT
+- JPA domain entities
+- Messaging domain
+- Database migrations
+- HTTP rate-limit filters
+- Chat and unread-count hooks
+- Audit actions and platform environment
+- Platform reports UI
+- Platform reporting backend
+- Tenant scoping
+- Knowledge index entities
+- Security and validation tests
+- Admin accounts and password resets
+- Chat channels domain
+- Community 24
+- Community 25
+- Community 26
+- Community 27
+- Community 28
+- Community 29
+- Community 30
+- Community 31
+- Community 32
+- Community 33
+- Community 34
+- Community 35
+- Community 36
+- Community 37
+- Community 38
+- Community 39
+- Community 40
+- Community 41
+- Community 42
+- Community 43
+- Community 44
+- Community 45
+- Community 46
+- Community 47
+- Community 48
+- Community 49
+- Community 50
+- Community 51
+- Community 52
+- Community 53
+- Community 54
+- Community 55
+- Community 56
+- Community 57
+- Community 58
+- Community 59
+- Community 60
+- Community 61
+- Community 62
+- Community 63
+- Community 64
+- Community 65
+- Community 66
+- Community 67
+- Community 68
+- Community 69
+- Community 70
+- Community 71
+- Community 72
+- Community 73
+- Community 74
+- Community 75
+- Community 76
+- Community 77
+- Community 78
+- Community 79
+- Community 80
+- Community 81
+- Community 82
+- Community 83
+- Community 84
+- Community 85
+- Community 86
+- Community 87
+- Community 88
+- Community 89
+- Community 90
+- Community 91
+- Community 93
+- Community 94
+- Community 95
+- Community 96
+- Community 97
+- Community 98
+- Community 99
+- Community 100
+- Community 101
+- Community 102
+- Community 103
+- Community 104
+- Community 106
+- Community 107
+- Community 109
+- Community 110
+- Community 111
+- Community 112
+- Community 114
+- Community 115
+- Community 116
+- Community 117
+- Community 118
+- Community 122
+- Community 123
+- Community 125
+- Community 126
+- Community 127
+- Community 129
+- Community 130
+- Community 132
+- Community 133
+- Community 134
+- Community 135
+- Community 137
+- Community 138
+- Community 139
+- Community 140
+- Community 141
+- Community 142
+- Community 143
+- Community 144
+- Community 145
+- Community 146
+- Community 147
+- Community 148
+- Community 149
+- Community 150
+- Community 151
+- Community 152
+- Community 153
+- Community 154
+- Community 155
+- Community 157
+- Community 158
+- Community 159
+- Community 161
+- Community 180
 
 ## God Nodes (most connected - your core abstractions)
-1. `User` - 179 edges
-2. `useAppStore` - 85 edges
-3. `Project` - 78 edges
-4. `UserRepository` - 75 edges
-5. `ResourceNotFoundException` - 70 edges
-6. `Task` - 62 edges
-7. `ChatChannel` - 60 edges
-8. `KnowledgeChunk` - 56 edges
-9. `apiErrorMessage()` - 53 edges
-10. `Sprint` - 52 edges
+1. `User` - 261 edges
+2. `UserRepository` - 142 edges
+3. `useAppStore` - 98 edges
+4. `Project` - 91 edges
+5. `UserRole` - 91 edges
+6. `CurrentTenant` - 89 edges
+7. `apiErrorMessage()` - 88 edges
+8. `Company` - 77 edges
+9. `Task` - 73 edges
+10. `ChatChannel` - 68 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Delivery phase history` --references--> `PlatformEnvironment`  [EXTRACTED]
-  PRD.md → backend/src/main/java/com/nexus/backend/config/PlatformEnvironment.java
-- `VIEWER read-only enforcement` --references--> `WorkspaceWrite`  [EXTRACTED]
-  PRD.md → backend/src/main/java/com/nexus/backend/security/WorkspaceWrite.java
-- `Redis whiteboard fan-out` --references--> `WhiteboardBroadcaster`  [EXTRACTED]
-  PRD.md → backend/src/main/java/com/nexus/backend/whiteboard/WhiteboardBroadcaster.java
-- `Release and verify flow` --references--> `PlatformEnvironment`  [EXTRACTED]
-  OPERATIONS.md → backend/src/main/java/com/nexus/backend/config/PlatformEnvironment.java
-- `Grounded Copilot answers` --references--> `CopilotService`  [EXTRACTED]
-  PRD.md → backend/src/main/java/com/nexus/backend/service/CopilotService.java
+- `Railway backend deployment` --references--> `SecurityConfig`  [INFERRED]
+  frontend/README.md → backend/src/main/java/com/nexus/backend/config/SecurityConfig.java
+- `Operations troubleshooting table` --references--> `SecurityConfig`  [INFERRED]
+  OPERATIONS.md → backend/src/main/java/com/nexus/backend/config/SecurityConfig.java
+- `Admin-provisioned accounts` --references--> `JwtAuthenticationFilter`  [INFERRED]
+  frontend/README.md → backend/src/main/java/com/nexus/backend/security/JwtAuthenticationFilter.java
+- `Web Push notification setup` --conceptually_related_to--> `JwtAuthenticationFilter`  [INFERRED]
+  OPERATIONS.md → backend/src/main/java/com/nexus/backend/security/JwtAuthenticationFilter.java
+- `Cross-tenant super admin surface` --conceptually_related_to--> `PlatformBulkService`  [INFERRED]
+  docs/MULTI_TENANCY.md → backend/src/main/java/com/nexus/backend/service/PlatformBulkService.java
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Security hardening pass** — backend_security_audit_decision_defaults, backend_security_audit_jwt_failfast, backend_security_audit_headers, backend_security_audit_cors, backend_security_audit_rate_limits, backend_security_audit_body_cap, backend_security_audit_ws_bounds, backend_security_audit_error_generic [EXTRACTED 1.00]
-- **Nexus live deployment stack** — readme_nexus_platform, prd_whiteboard_fanout, operations_release_flow, docker_compose_local_stack, _github_workflows_ci [INFERRED 0.75]
-- **Deployment environment contract** — operations_config_map, operations_secrets_rules, _env_example, readme_deployment_railway, readme_deployment_vercel [INFERRED 0.85]
+- **Nexus live deployment stack** — frontend_readme_nexus_platform, docker_compose_local_stack, _github_workflows_ci [INFERRED 0.75]
 
-## Communities (118 total, 51 thin omitted)
+## Communities (189 total, 95 thin omitted)
 
-### Community 0 - "Markdown Rendering & Badges"
-Cohesion: 0.04
-Nodes (108): Markdown(), MarkdownProps, useUnreadCount(), onEvent(), onStatus(), refresh(), AiConversation, AiConversationDetail (+100 more)
-
-### Community 1 - "Internal Mail Modals"
+### Community 0 - "Frontend API client"
 Cohesion: 0.05
-Nodes (50): MessageModal(), EditProjectModal(), NewProjectModal(), EditSprintModal(), Props, statuses, NewSprintModal(), EditTaskModal() (+42 more)
+Nodes (112): apiArchiveNotification(), apiBroadcastMessage(), apiCreateProject(), apiCreateSprint(), apiCreateTask(), apiCreateWhiteboardNote(), apiCreateWikiPage(), apiDeleteMessage() (+104 more)
 
-### Community 2 - "Avatar Cache & UI Tests"
-Cohesion: 0.05
-Nodes (56): cache, CacheEntry, clearAvatarCache(), flushPendingRevoke(), forgetAvatar(), getVersion(), invalidateAvatar(), listeners (+48 more)
+### Community 1 - "Test scaffolding and mocks"
+Cohesion: 0.03
+Nodes (95): App(), AdminRequests(), answer(), CompanyAdminTools(), submit(), fields, OneTimePassword(), Reissue() (+87 more)
 
-### Community 3 - "Frontend API Client"
-Cohesion: 0.07
-Nodes (65): apiArchiveNotification(), apiCreateWhiteboardNote(), apiCreateWikiPage(), apiDeleteWhiteboardNote(), apiDeleteWikiPage(), apiListNotifications(), apiListWhiteboardNotes(), apiListWikiPages() (+57 more)
+### Community 2 - "Nexus AI chat UI"
+Cohesion: 0.03
+Nodes (3): AiKnowledgeStatusResponse, DuplicateEmailException, ValidationException
 
-### Community 4 - "JPA Entity Base & Auditing"
+### Community 3 - "Frontend modals and dialogs"
+Cohesion: 0.03
+Nodes (100): AiConversation, AiConversationDetail, AiKnowledgeStatus, AiMessage, AiReindexResult, AiSource, AiStreamHandlers, apiAiKnowledgeStatus() (+92 more)
+
+### Community 4 - "Superadmin console UI"
 Cohesion: 0.04
-Nodes (5): Organization, Project, Workspace, OrganizationRepository, WorkspaceRepository
+Nodes (9): Message, User, AuthResponse, LoginRequest, UserResponse, Identity, ProvisionedUser, SocketPrincipalResolverSuspensionTest (+1 more)
 
-### Community 5 - "Project & Sprint Edit Modals"
+### Community 5 - "Backend domain enums and errors"
+Cohesion: 0.05
+Nodes (62): ComposeMessageModal(), handleClose(), handleSubmit(), reset(), created, MessageModal(), EditProjectModal(), Props (+54 more)
+
+### Community 6 - "Spring security configuration"
+Cohesion: 0.06
+Nodes (6): StatusRequestValidationTest, MustChangePasswordFilterTest, SuspendedCompanyFilterTest, ChatServiceTest, CompanySuspensionServiceTest, SuperAdminBootstrapTest
+
+### Community 7 - "App routing and shell"
+Cohesion: 0.09
+Nodes (10): UserRole, ADMIN, DEVELOPER, MANAGER, MEMBER, SUPER_ADMIN, VIEWER, UserRepository (+2 more)
+
+### Community 8 - "Device alerts and notifications"
+Cohesion: 0.05
+Nodes (64): emitAlert(), onNotification(), ApiNotificationish, FakeAudio, FakeNotification, instances, plays, popups (+56 more)
+
+### Community 9 - "AI engine and shared utilities"
+Cohesion: 0.09
+Nodes (23): SecurityConfig, SupabaseProperties, JwtAuthenticationFilter, SessionAuthenticator, SupabaseTokenVerifier, AdminAccountService, AuditService, AvatarService (+15 more)
+
+### Community 10 - "Session principal and JWT"
+Cohesion: 0.06
+Nodes (7): ProjectRequest, ProjectResponse, AiActionService, Outcome, AdminSession, TwoCompanyIsolationTest, PlatformBulkTest
+
+### Community 11 - "JPA domain entities"
+Cohesion: 0.06
+Nodes (12): ChatSocketHandler, JsonSerializer<>, Client, MessageWindow, ChatEvent, ChatChannelMemberRepository, ChatChannelRepository, CompanySocketCloser (+4 more)
+
+### Community 12 - "Messaging domain"
 Cohesion: 0.07
-Nodes (58): Props, statuses, apiCreateProject(), apiCreateSprint(), apiCreateTask(), apiDeleteProject(), apiDeleteSprint(), apiDeleteTask() (+50 more)
+Nodes (11): AiRateLimitFilter, Window, ApiBodySizeFilter, AuthRateLimitFilter, Window, GlobalRateLimitFilter, Window, SecurityHeadersFilter (+3 more)
 
-### Community 7 - "Password Reset Schema"
+### Community 13 - "Database migrations"
+Cohesion: 0.06
+Nodes (53): Admin, Analytics, AppRoutes(), AppShell, Backlog, Board, ChatPage, Help (+45 more)
+
+### Community 14 - "HTTP rate-limit filters"
+Cohesion: 0.06
+Nodes (12): Category, AI, MENTIONS, PROJECTS, SYSTEM, TASKS, Notification, NotificationResponse (+4 more)
+
+### Community 15 - "Chat and unread-count hooks"
+Cohesion: 0.04
+Nodes (22): Task, TaskPriority, HIGH, LOW, MEDIUM, URGENT, TaskStatus, BACKLOG (+14 more)
+
+### Community 16 - "Audit actions and platform environment"
 Cohesion: 0.05
 Nodes (57): idx_password_reset_requests_status, password_reset_requests, uq_password_reset_requests_pending, user_avatars, ux_users_employee_code, idx_tasks_blocked, ai_conversations, ai_messages (+49 more)
 
-### Community 8 - "AI Rate Limiting"
-Cohesion: 0.10
-Nodes (9): AiRateLimitFilter, Window, ApiBodySizeFilter, AuthRateLimitFilter, Window, GlobalRateLimitFilter, Window, SecurityHeadersFilter (+1 more)
-
-### Community 9 - "Device Alert Toasts"
-Cohesion: 0.07
-Nodes (32): AlertToast(), AlertToasts(), renderToasts(), AppShell(), adminNavItem, iconByPath, NavRow(), Sidebar() (+24 more)
-
-### Community 10 - "Error Handling Layer"
-Cohesion: 0.07
-Nodes (16): ErrorResponse, GlobalExceptionHandler, AiEngineException, Kind, AUTH, INVALID_REQUEST, NOT_CONFIGURED, RATE_LIMIT (+8 more)
-
-### Community 11 - "Task Entity"
-Cohesion: 0.05
-Nodes (14): Task, TaskPriority, HIGH, LOW, MEDIUM, URGENT, TaskStatus, BACKLOG (+6 more)
-
-### Community 12 - "Wiki Page Entity"
+### Community 17 - "Platform reports UI"
 Cohesion: 0.08
-Nodes (6): WikiPage, ProjectRepository, SprintRepository, TaskRepository, WikiPageRepository, AnalyticsService
+Nodes (5): PushSubscription, Keys, PushSubscriptionRequest, PushSubscriptionService, PushSubscriptionServiceTest
 
-### Community 13 - "Chat & Copilot DTOs"
-Cohesion: 0.10
-Nodes (9): ChatMessageRequest, ChatReactionRequest, CopilotAskRequest, ChatController, PresenceResponse, UpdateTopicRequest, HealthController, MessageController (+1 more)
-
-### Community 14 - "Chat Socket Handler"
-Cohesion: 0.10
-Nodes (5): ChatSocketHandler, JsonSerializer<>, MessageWindow, WhiteboardSocketHandler, ChatSocketRateLimitTest
-
-### Community 15 - "Chat Handshake Auth"
-Cohesion: 0.11
-Nodes (8): ChatHandshakeInterceptor, ChatSocketConfig, JpaAuditingConfig, JwtUtil, KnowledgeSyncListener, SupabaseUserService, JwtHandshakeInterceptor, WhiteboardSocketConfig
-
-### Community 16 - "Notification Categories"
+### Community 18 - "Platform reporting backend"
 Cohesion: 0.06
-Nodes (9): Category, AI, MENTIONS, PROJECTS, SYSTEM, TASKS, Notification, User (+1 more)
+Nodes (57): AcceptInvitation, useUnreadCount(), onEvent(), onStatus(), refresh(), apiChatChannels(), apiChatCreateChannel(), apiChatDeleteChannel() (+49 more)
 
-### Community 18 - "Chat Channel Entity"
-Cohesion: 0.11
-Nodes (8): ChatChannel, Type, DM, PRIVATE, PUBLIC, ChatChannelRequest, ChatChannelResponse, ChatChannelRepository
+### Community 19 - "Tenant scoping"
+Cohesion: 0.06
+Nodes (15): KnowledgeSourceType, PROJECT, SPRINT, TASK, WHITEBOARD_NOTE, WIKI_PAGE, WhiteboardNoteRepository, Chunker (+7 more)
 
-### Community 19 - "Avatar Storage"
-Cohesion: 0.12
-Nodes (4): UserAvatar, UserAvatarRepository, AvatarService, AvatarServiceTest
-
-### Community 21 - "Sprint Entity"
-Cohesion: 0.05
-Nodes (6): Sprint, SprintStatus, ACTIVE, COMPLETED, PLANNED, SprintStatusRequest
-
-### Community 23 - "Chat Broadcast & Membership"
-Cohesion: 0.12
-Nodes (3): ChatChannelMember, ChatChannelMemberRepository, ChatServiceTest
-
-### Community 24 - "Sprint DTOs & Errors"
-Cohesion: 0.13
-Nodes (5): SprintRequest, SprintResponse, ResourceNotFoundException, SprintService, UserSprintServiceTest
-
-### Community 25 - "User Entity Mutators"
-Cohesion: 0.13
-Nodes (8): AuthResponse, LoginRequest, RegisterRequest, UserResponse, UserService, AuthController, PasswordResetRequestBody, RefreshRequest
-
-### Community 27 - "Task Request & Role Policy"
-Cohesion: 0.16
-Nodes (4): TaskRequest, RolePolicy, TaskAssignmentPolicyTest, ProjectTaskServiceTest
-
-### Community 28 - "Compose Message Flow"
-Cohesion: 0.09
-Nodes (27): ComposeMessageModal(), handleClose(), handleSubmit(), reset(), created, apiBroadcastMessage(), apiDeleteMessage(), apiListMessages() (+19 more)
-
-### Community 29 - "App Routing & Navigation"
-Cohesion: 0.11
-Nodes (31): Admin, AICopilot, Analytics, App(), AppShell, Backlog, Board, ChatPage (+23 more)
-
-### Community 30 - "Knowledge Chunk Entity"
-Cohesion: 0.08
-Nodes (4): AiKnowledgeStatusResponse, Chunker, KnowledgeIndexService, ReindexResult
-
-### Community 31 - "Grounded Copilot Service"
-Cohesion: 0.14
-Nodes (4): CopilotService, LlmClient, LlmResult, CopilotServiceTest
-
-### Community 32 - "Chat Delivery Path"
-Cohesion: 0.22
-Nodes (7): ChatBroadcaster, ChatEvent, ReactionEvent, ChatMessageResponse, ValidationException, ChatService, com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, List<Long>>>
-
-### Community 34 - "User Admin & Supabase Linking"
-Cohesion: 0.16
-Nodes (3): CreateUserRequest, SupabaseAdminClient, AdminAccountServiceTest
-
-### Community 35 - "Knowledge Retrieval Queries"
-Cohesion: 0.12
-Nodes (5): KnowledgeChunkRepository, PermissionService, Candidate, RetrievalService, RetrievalServiceTest
-
-### Community 36 - "Whiteboard DTOs"
-Cohesion: 0.08
-Nodes (7): WhiteboardNoteRequest, WhiteboardNoteResponse, WhiteboardNoteUpdateRequest, ChatSocketFacade, TaskController, WhiteboardController, ViewerReadOnlySecurityTest
-
-### Community 38 - "Workspace Activity Feed"
-Cohesion: 0.16
-Nodes (4): NotificationResponse, WorkspaceActivityListener, NotificationService, NotificationServiceTest
-
-### Community 39 - "Knowledge Source Types"
-Cohesion: 0.18
-Nodes (5): WhiteboardNoteRepository, ActivityEvents, KnowledgeEvents, ProjectService, WhiteboardService
-
-### Community 40 - "Project Entity"
-Cohesion: 0.09
-Nodes (10): ProjectHealth, AT_RISK, OFF_TRACK, ON_TRACK, ProjectStatus, ACTIVE, ARCHIVED, COMPLETED (+2 more)
-
-### Community 42 - "Frontend Dependencies Manifest"
-Cohesion: 0.08
-Nodes (21): name, private, type, version, autoprefixer, clsx, @fontsource/inter, jsdom (+13 more)
-
-### Community 43 - "Password Reset Status"
-Cohesion: 0.14
-Nodes (7): ResetRequestStatus, DISMISSED, PENDING, RESOLVED, PasswordResetResponse, PasswordResetRequestRepository, AdminAccountService
-
-### Community 44 - "Workspace Write & Manage Annotations"
-Cohesion: 0.14
-Nodes (3): WorkspaceManage, WorkspaceWrite, SprintController
-
-### Community 46 - "AI Message Entity"
+### Community 20 - "Knowledge index entities"
 Cohesion: 0.10
+Nodes (15): ResourceNotFoundException, ProjectRepository, SprintRepository, TaskRepository, WikiPageRepository, ActivityEvents, CompanySnapshot, AnalyticsService (+7 more)
+
+### Community 21 - "Security and validation tests"
+Cohesion: 0.06
+Nodes (10): AuditEntryResponse, ChatMessageRequest, MessageResponse, ChatController, PresenceResponse, UpdateTopicRequest, HealthController, MessageController (+2 more)
+
+### Community 22 - "Admin accounts and password resets"
+Cohesion: 0.11
+Nodes (5): TaskRequest, TaskResponse, RolePolicy, TaskAssignmentPolicyTest, ProjectTaskServiceTest
+
+### Community 23 - "Chat channels domain"
+Cohesion: 0.05
+Nodes (7): Sprint, SprintStatus, ACTIVE, COMPLETED, PLANNED, SprintResponse, SprintStatusRequest
+
+### Community 24 - "Community 24"
+Cohesion: 0.07
+Nodes (17): CompanyStatistics, CountPoint, Event, EventPage, Filters, PlatformReports, PlatformStatistics, RoleCount (+9 more)
+
+### Community 25 - "Community 25"
+Cohesion: 0.08
+Nodes (6): PasswordResetRequest, ResetRequestStatus, DISMISSED, PENDING, RESOLVED, PasswordResetResponse
+
+### Community 26 - "Community 26"
+Cohesion: 0.09
+Nodes (41): DirectoryExport(), run(), downloadRows(), CompanyStatistics(), PlatformReports(), get, ActivityHeatmap(), ChartFrame() (+33 more)
+
+### Community 27 - "Community 27"
+Cohesion: 0.07
+Nodes (9): ChatSocketConfig, ActivityTrackingConfig, HandlerInterceptor, WebMvcConfigurer, CompanySuspensionConfig, JpaAuditingConfig, MaintenanceConfig, SessionHandshake (+1 more)
+
+### Community 28 - "Community 28"
+Cohesion: 0.11
+Nodes (10): AddCompanyAdminRequest, CompanyDetailResponse, CreatedCompanyResponse, CreatedUserResponse, CreateUserRequest, UpdateCompanyRequest, AdminPasswordResetController, AnalyticsController (+2 more)
+
+### Community 29 - "Community 29"
+Cohesion: 0.09
+Nodes (6): Perspective, PlatformSessionService, Preview, SessionRow, PlatformSessionController, SessionRevocationTest
+
+### Community 30 - "Community 30"
+Cohesion: 0.07
+Nodes (17): CodedErrorResponse, ErrorResponse, GlobalExceptionHandler, AiEngineException, Kind, AUTH, INVALID_REQUEST, NOT_CONFIGURED (+9 more)
+
+### Community 31 - "Community 31"
+Cohesion: 0.08
+Nodes (10): Accept, Claim, CompanyInvitationRepository, CompanyRepository, CustomUserDetailsService, EmployeeCodeService, InvitationAcceptanceService, OperatorInvitationService (+2 more)
+
+### Community 32 - "Community 32"
+Cohesion: 0.05
+Nodes (11): Project, ProjectHealth, AT_RISK, OFF_TRACK, ON_TRACK, ProjectStatus, ACTIVE, ARCHIVED (+3 more)
+
+### Community 33 - "Community 33"
+Cohesion: 0.08
+Nodes (7): AccessScope, ADMIN, PRIVATE, WORKSPACE, KnowledgeChunk, Entry, Scored
+
+### Community 34 - "Community 34"
+Cohesion: 0.16
+Nodes (5): MessageBroadcastRequest, MessageRequest, MessageRepository, MessageService, MessageServiceTest
+
+### Community 36 - "Community 36"
+Cohesion: 0.12
+Nodes (3): AiMessageRepository, KnowledgeChunkRepository, SocketPrincipalResolver
+
+### Community 38 - "Community 38"
+Cohesion: 0.07
+Nodes (6): WikiPageResponse, WorkspaceManage, WorkspaceWrite, SprintController, TaskController, WikiPageController
+
+### Community 39 - "Community 39"
+Cohesion: 0.12
+Nodes (6): PasswordVerification, MATCH, NO_MATCH, UNAVAILABLE, SupabaseAdminClient, SupabaseAdminClientTest
+
+### Community 40 - "Community 40"
+Cohesion: 0.13
+Nodes (5): JwtUtil, SessionService, JwtAuthenticationFilterTokenVersionTest, JwtUtilTokenVersionTest, CompatSpikeTest
+
+### Community 41 - "Community 41"
+Cohesion: 0.09
+Nodes (4): NexusUserPrincipal, Access, Outcome, SocketHandshakeGateTest
+
+### Community 43 - "Community 43"
+Cohesion: 0.14
+Nodes (3): ChatMessage, ChatMessageResponse, com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, List<Long>>>
+
+### Community 45 - "Community 45"
+Cohesion: 0.11
+Nodes (5): ApiAuthenticationEntryPoint, ApiBodySizeFilterTest, GlobalRateLimitFilterTest, SecurityHeadersFilterTest, ApiAuthenticationEntryPointTest
+
+### Community 46 - "Community 46"
+Cohesion: 0.09
+Nodes (6): ChatBroadcaster, AuditLogResponse, InvitationMailer, KnowledgeChangeEvent, KnowledgeSyncListener, SuperAdminBootstrap
+
+### Community 47 - "Community 47"
+Cohesion: 0.15
+Nodes (4): WhiteboardEvent, WhiteboardBroadcaster, Client, TenantFanOutIsolationTest
+
+### Community 48 - "Community 48"
+Cohesion: 0.08
+Nodes (27): name, private, type, version, autoprefixer, chart.js, clsx, @fontsource/inter (+19 more)
+
+### Community 50 - "Community 50"
+Cohesion: 0.14
+Nodes (6): AdminAccountResponse, CompanyAdminResponse, Page, PlatformDirectoryService, Summary, PlatformDirectoryController
+
+### Community 55 - "Community 55"
+Cohesion: 0.14
+Nodes (20): AlertToast(), AlertToasts(), renderToasts(), AppShell(), pageLabel(), adminNavItem, iconByPath, allItems (+12 more)
+
+### Community 56 - "Community 56"
+Cohesion: 0.11
+Nodes (7): Authentication and session handling, Optional integrations gated by configuration, Tenant isolation model, TenantArchitectureTest, Row-level tenant isolation, Tenant-aware schema migrations, Cross-tenant super admin surface
+
+### Community 57 - "Community 57"
+Cohesion: 0.13
+Nodes (6): ChatChannel, Type, DM, PRIVATE, PUBLIC, ChatChannelRequest
+
+### Community 60 - "Community 60"
+Cohesion: 0.08
+Nodes (25): AuditAction, ADMIN_CREDENTIALS_REISSUED, COMPANY_CREATED, COMPANY_DELETED, COMPANY_INVITATION_CREATED, COMPANY_INVITATION_DELIVERY_FAILED, COMPANY_INVITATION_REVOKED, COMPANY_LOGOUT (+17 more)
+
+### Community 61 - "Community 61"
+Cohesion: 0.14
+Nodes (6): AiConversationDetailResponse, AiConversationResponse, AiMessageResponse, AiSourceResponse, ConversationService, RegeneratePlan
+
+### Community 62 - "Community 62"
+Cohesion: 0.11
+Nodes (4): LastAttempt, PushSelfCheckResponse, UserAvatarRepository, UserAvatarEndpointTest
+
+### Community 63 - "Community 63"
+Cohesion: 0.13
+Nodes (8): Mode, IMMEDIATE, OFF, SCHEDULED, PlatformSettingsService, Settings, StaleSettingsException, PlatformSettingsController
+
+### Community 64 - "Community 64"
+Cohesion: 0.09
 Nodes (4): AiMessage, AiRole, ASSISTANT, USER
 
-### Community 49 - "AI Response DTOs"
+### Community 68 - "Community 68"
+Cohesion: 0.26
+Nodes (3): ChatChannelResponse, ReactionEvent, ChatService
+
+### Community 69 - "Community 69"
 Cohesion: 0.17
-Nodes (5): AiMessageResponse, AiSourceResponse, AiMessageRepository, ConversationService, RegeneratePlan
+Nodes (4): AiAskRequest, AiReindexResponse, PermissionService, AiController
 
-### Community 52 - "Project CRUD DTOs"
+### Community 71 - "Community 71"
+Cohesion: 0.09
+Nodes (22): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+14 more)
+
+### Community 76 - "Community 76"
+Cohesion: 0.19
+Nodes (6): PlatformBulkService, RoleChange, CompanyDeletion, CompanySelection, PlatformBulkController, RoleChanges
+
+### Community 77 - "Community 77"
+Cohesion: 0.09
+Nodes (22): dependencies, axios, chart.js, class-variance-authority, clsx, cn, @fontsource/inter, @fontsource-variable/dm-sans (+14 more)
+
+### Community 78 - "Community 78"
 Cohesion: 0.16
-Nodes (3): ProjectRequest, ProjectResponse, ProjectController
+Nodes (17): Props, Size, sizeClass, cache, CacheEntry, clearAvatarCache(), flushPendingRevoke(), forgetAvatar() (+9 more)
 
-### Community 53 - "RAG Prompt Builder"
-Cohesion: 0.21
+### Community 79 - "Community 79"
+Cohesion: 0.22
 Nodes (3): PromptBuilder, RetrievedContext, PromptBuilderTest
 
-### Community 54 - "Body Size Filter Tests"
-Cohesion: 0.17
-Nodes (3): ApiBodySizeFilterTest, GlobalRateLimitFilterTest, SecurityHeadersFilterTest
-
-### Community 55 - "Docs & CI Graph"
-Cohesion: 0.12
-Nodes (14): .env.example, Backend CI job, Frontend CI job, Supabase service-role key committed in docker-compose.yml, Local Postgres + Redis + API stack, Configuration platform map, Incident response checklist, Documented configuration inconsistencies (+6 more)
-
-### Community 58 - "AI Engine Interface"
-Cohesion: 0.21
-Nodes (5): AiEngine, Message, AiAnswer, AiService, AiServiceTest
-
-### Community 59 - "Frontend TS Config (app)"
+### Community 80 - "Community 80"
 Cohesion: 0.10
-Nodes (19): compilerOptions, allowArbitraryExtensions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection (+11 more)
+Nodes (20): compilerOptions, allowArbitraryExtensions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection (+12 more)
 
-### Community 67 - "Mail Repository & Response"
-Cohesion: 0.20
-Nodes (3): MessageResponse, MessageRepository, MessageService
+### Community 81 - "Community 81"
+Cohesion: 0.22
+Nodes (18): check_backup_and_migration(), check_identity_hygiene(), check_seed_accounts(), checksum_of(), die(), load_config(), main(), note() (+10 more)
 
-### Community 68 - "AI Request DTOs"
-Cohesion: 0.25
-Nodes (3): AiAskRequest, AiReindexResponse, AiController
+### Community 83 - "Community 83"
+Cohesion: 0.19
+Nodes (3): Candidate, RetrievalService, RetrievalServiceTest
 
-### Community 69 - "Analytics DTOs"
-Cohesion: 0.20
-Nodes (8): AnalyticsResponse, MemberLoad, PriorityCount, RiskItem, SprintVelocity, StatusCount, Summary, VelocityData
+### Community 84 - "Community 84"
+Cohesion: 0.14
+Nodes (6): PushUnsubscribeRequest, WhiteboardNoteRequest, WhiteboardNoteResponse, WhiteboardNoteUpdateRequest, PushController, WhiteboardController
 
-### Community 70 - "Wiki DTOs & Knowledge Events"
-Cohesion: 0.27
-Nodes (4): WikiPageRequest, WikiPageResponse, WikiPageService, WikiPageController
+### Community 85 - "Community 85"
+Cohesion: 0.19
+Nodes (3): AiEngine, AiAnswer, AiService
 
-### Community 72 - "LLM Client & Providers"
-Cohesion: 0.15
-Nodes (6): Auth, API_KEY_HEADER, BEARER, LlmProvider, GEMINI, OPENAI
+### Community 86 - "Community 86"
+Cohesion: 0.11
+Nodes (14): SPA shell, Railway backend deployment, Nexus AI assistant (RAG at /ai), Nexus workspace platform, Admin-provisioned accounts, Nexus technology stack, Vite React template notes, Turning on Nexus AI (OPENAI_API_KEY) (+6 more)
 
-### Community 73 - "Frontend Dev Dependencies"
+### Community 91 - "Community 91"
+Cohesion: 0.16
+Nodes (9): Button(), buttonVariants, DialogContent(), DialogFooter(), DialogOverlay(), DialogPortal(), class-variance-authority, cn (+1 more)
+
+### Community 93 - "Community 93"
+Cohesion: 0.17
+Nodes (4): CompanyInvitation, Create, Issued, OperatorInvitationController
+
+### Community 94 - "Community 94"
 Cohesion: 0.12
 Nodes (17): devDependencies, autoprefixer, jsdom, oxlint, postcss, tailwindcss, @tailwindcss/postcss, @testing-library/dom (+9 more)
 
-### Community 74 - "Frontend TS Config (node)"
+### Community 95 - "Community 95"
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
-### Community 75 - "Knowledge Source Labels"
-Cohesion: 0.15
-Nodes (8): KnowledgeSourceType, PROJECT, SPRINT, TASK, WHITEBOARD_NOTE, WIKI_PAGE, KnowledgeChangeEvent, KnowledgeRemoveEvent
+### Community 96 - "Community 96"
+Cohesion: 0.20
+Nodes (13): bcryptjs, ws, client, [directory, databaseUrl, migrations], java, mismatches, checkSchema(), configurePgTypes() (+5 more)
 
-### Community 76 - "User Role Enum"
-Cohesion: 0.15
-Nodes (6): UserRole, ADMIN, DEVELOPER, MANAGER, MEMBER, VIEWER
+### Community 99 - "Community 99"
+Cohesion: 0.20
+Nodes (12): CookieConsent(), analyticsConfigured, ConsentValue, DOMAIN, getAnalyticsConsent(), initAnalytics(), loadAnalytics(), SCRIPT_SRC (+4 more)
 
-### Community 77 - "LLM Failure Classification"
-Cohesion: 0.12
-Nodes (12): LlmFailure, BAD_REQUEST, INVALID_API_KEY, MALFORMED_RESPONSE, MODEL_NOT_CONFIGURED, MODEL_NOT_FOUND, NETWORK, NOT_CONFIGURED (+4 more)
+### Community 100 - "Community 100"
+Cohesion: 0.21
+Nodes (3): PushSubscriptionRepository, KeyPairState, WebPushSender
 
-### Community 81 - "Admin Reset API Client"
+### Community 101 - "Community 101"
+Cohesion: 0.19
+Nodes (10): AccountPreview(), Fields(), Item, Preview, Profile, sections, SupportWorkspace(), text() (+2 more)
+
+### Community 102 - "Community 102"
 Cohesion: 0.22
-Nodes (11): apiCreateUser(), apiDismissPasswordReset(), apiListPasswordResets(), ApiPasswordResetRequest, apiResolvePasswordReset(), ApiUserRole, Admin(), handleCreateUser() (+3 more)
+Nodes (13): Task, buildPersonalBrief(), buildWorkspaceBrief(), FocusRow(), greetingForHour(), Home(), isInFlight(), plural() (+5 more)
 
-### Community 83 - "Frontend Runtime Dependencies"
-Cohesion: 0.17
-Nodes (12): dependencies, axios, clsx, @fontsource/inter, lucide-react, react, react-dom, react-markdown (+4 more)
+### Community 103 - "Community 103"
+Cohesion: 0.13
+Nodes (11): file, fingerprint, fs, { generateKeyPairSync }, jwk, path, privateB64, { privateKey, publicKey } (+3 more)
 
-### Community 84 - "Calendar Page"
+### Community 109 - "Community 109"
+Cohesion: 0.14
+Nodes (9): APP, CONFIGS, FE_CONFIG, FRONTEND, REACT_404, Rewrite, ROOT_CONFIG, STATIC_404 (+1 more)
+
+### Community 111 - "Community 111"
+Cohesion: 0.36
+Nodes (9): LegalPage(), Section(), CONTACT_EMAIL, EFFECTIVE_DATE, GOVERNING_LAW, OPERATOR, SITE_ORIGIN, Privacy() (+1 more)
+
+### Community 115 - "Community 115"
 Cohesion: 0.21
 Nodes (8): Calendar, buildMonthGrid(), Calendar(), monthNames, pad(), projectColors, toISODate(), weekdayLabels
 
-### Community 90 - "PRD Graph"
-Cohesion: 0.22
-Nodes (9): REST, SSE and WebSocket API surface, Delivery phase history, Hybrid retrieval with rank fusion, Knowledge chunk index, Nexus AI retrieval-augmented chat, Workspace role model, VIEWER read-only enforcement, Redis whiteboard fan-out (+1 more)
+### Community 117 - "Community 117"
+Cohesion: 0.18
+Nodes (9): Outcome, ACCEPTED, GONE, NOT_SENT, REFUSED, UNREACHABLE, UNSENDABLE, PushAttempt (+1 more)
 
-### Community 92 - "User Controller & Requests"
+### Community 123 - "Community 123"
 Cohesion: 0.40
-Nodes (3): UpdateMeRequest, UpdateRoleRequest, UserController
+Nodes (4): AuditLogRepository, PasswordResetRequestRepository, OperatorService, OperatorServiceTest
 
-### Community 93 - "Knowledge Access Scope"
-Cohesion: 0.22
-Nodes (6): AccessScope, ADMIN, PRIVATE, WORKSPACE, Entry, Scored
+### Community 127 - "Community 127"
+Cohesion: 0.33
+Nodes (3): AuthController, PasswordResetRequestBody, RefreshRequest
 
-### Community 101 - "Task Type Enum"
+### Community 129 - "Community 129"
+Cohesion: 0.25
+Nodes (6): Role, ADMIN, DEVELOPER, MANAGER, MEMBER, VIEWER
+
+### Community 132 - "Community 132"
+Cohesion: 0.25
+Nodes (7): jsonwebtoken, pg, engines, node, name, private, type
+
+### Community 133 - "Community 133"
+Cohesion: 0.29
+Nodes (7): scripts, build, build:analyze, dev, lint, preview, test
+
+### Community 134 - "Community 134"
+Cohesion: 0.29
+Nodes (6): buildCommand, headers, installCommand, outputDirectory, rewrites, version
+
+### Community 135 - "Community 135"
 Cohesion: 0.33
 Nodes (5): TaskType, EPIC, STORY, SUBTASK, TASK
 
-### Community 104 - "Oxlint Configuration"
+### Community 140 - "Community 140"
 Cohesion: 0.33
 Nodes (5): plugins, rules, react/only-export-components, react/rules-of-hooks, $schema
 
-### Community 105 - "Frontend npm Scripts"
-Cohesion: 0.33
-Nodes (6): scripts, build, dev, lint, preview, test
-
-### Community 106 - "Vercel Deployment Config"
-Cohesion: 0.33
-Nodes (5): buildCommand, installCommand, outputDirectory, rewrites, version
-
-### Community 107 - "Store Test Suite"
+### Community 146 - "Community 146"
 Cohesion: 0.40
-Nodes (4): ActionKeys, actions, initialSessionFlags, State
+Nodes (4): Markdown(), MarkdownProps, react-markdown, remark-gfm
 
-### Community 108 - "Frontend Vercel Config"
+### Community 147 - "Community 147"
 Cohesion: 0.40
-Nodes (4): buildCommand, outputDirectory, rewrites, Vercel frontend deployment
+Nodes (4): compilerOptions, paths, files, references
+
+### Community 148 - "Community 148"
+Cohesion: 0.40
+Nodes (4): buildCommand, headers, outputDirectory, rewrites
+
+### Community 149 - "Community 149"
+Cohesion: 0.40
+Nodes (4): Postgres backup and restore, Vercel frontend and Railway backend topology, Web Push notification setup, Operations troubleshooting table
+
+### Community 150 - "Community 150"
+Cohesion: 0.40
+Nodes (5): dependencies, bcryptjs, jsonwebtoken, pg, ws
 
 ## Ambiguous Edges - Review These
-- `frontend/README.md` → `icons.svg`  [AMBIGUOUS]
+- `README.md` → `icons.svg`  [AMBIGUOUS]
   frontend/public/icons.svg · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **100 isolated node(s):** `com.nexus:backend`, `USER`, `ASSISTANT`, `PUBLIC`, `PRIVATE` (+95 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 708 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **51 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **128 isolated node(s):** `com.nexus:backend`, `USER`, `ASSISTANT`, `USER_CREATED`, `USER_DELETED` (+123 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1047 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **95 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SupabaseUserService` connect `Chat Handshake Auth` to `Avatar Service & Tests`, `Supabase Configuration`, `User Admin & Supabase Linking`, `Whiteboard DTOs`, `Datasource Properties`, `Knowledge Source Types`, `AI Rate Limiting`, `Project Entity`, `User Role Enum`, `JWT Token Utilities`, `Test Mocking Utilities`, `Docs & CI Graph`, `Avatar Endpoint Tests`, `Security Test Harness`?**
-  _High betweenness centrality (0.141) - this node is a cross-community bridge._
-- **What connects `com.nexus:backend`, `USER`, `ASSISTANT` to the rest of the system?**
-  _100 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Markdown Rendering & Badges` be split into smaller, more focused modules?**
-  _Cohesion score 0.03627450980392157 - nodes in this community are weakly interconnected._
-- **Why does `User` connect `Notification Categories` to `JPA Entity Base & Auditing`, `Platform Environment Adapter`, `AI Rate Limiting`, `Task Entity`, `Wiki Page Entity`, `Chat Socket Handler`, `Chat Handshake Auth`, `Test Mocking Utilities`, `Chat Channel Entity`, `Avatar Storage`, `REST Controllers`, `Chat Broadcast & Membership`, `User Entity Mutators`, `AI Conversation Persistence`, `Task Request & Role Policy`, `Chat Delivery Path`, `User Admin & Supabase Linking`, `Knowledge Retrieval Queries`, `Datasource Properties`, `Workspace Activity Feed`, `Knowledge Source Types`, `Password Reset Status`, `AI Message Entity`, `Chat Message Entity`, `Internal Mail Service`, `AI Response DTOs`, `Mail Message Entity`, `Task Enums & User Response`, `Password Reset Entity`, `Task Responses & Queries`, `Security Test Harness`, `User Validation Tests`, `Avatar Service & Tests`, `AI Conversation Entity`, `Knowledge Chunk Mutators`, `Mail Repository & Response`, `AI Request DTOs`, `Activity Event Wiring`, `User Role Enum`, `Chat Unread Counts`, `User Controller & Requests`, `Admin Account Guards`, `AI Conversation DTOs`, `Message Broadcast`, `Admin Reset Controller`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
-- **Should `Internal Mail Modals` be split into smaller, more focused modules?**
-  _Cohesion score 0.054464703132304816 - nodes in this community are weakly interconnected._
-- **Why does `ChatSocketHandler` connect `Chat Socket Handler` to `Chat Delivery Path`, `Whiteboard DTOs`, `Platform Environment Adapter`, `AI Rate Limiting`, `Wiki Page Entity`, `Chat Handshake Auth`, `Test Mocking Utilities`, `Chat Channel Entity`, `Security Audit Graph`, `Docs & CI Graph`, `Chat Broadcast & Membership`?**
+- **Why does `User` connect `Superadmin console UI` to `Nexus AI chat UI`, `Spring security configuration`, `App routing and shell`, `Community 136`, `AI engine and shared utilities`, `Session principal and JWT`, `JPA domain entities`, `HTTP rate-limit filters`, `Chat and unread-count hooks`, `Community 142`, `Platform reports UI`, `Community 144`, `Knowledge index entities`, `Security and validation tests`, `Admin accounts and password resets`, `Community 25`, `Community 27`, `Community 28`, `Community 29`, `Community 31`, `Community 34`, `Community 35`, `Community 36`, `Community 40`, `Community 43`, `Community 44`, `Community 46`, `Community 52`, `Community 57`, `Community 58`, `Community 59`, `Community 61`, `Community 62`, `Community 65`, `Community 66`, `Community 68`, `Community 69`, `Community 73`, `Community 82`, `Community 83`, `Community 87`, `Community 97`, `Community 98`, `Community 106`, `Community 112`, `Community 114`, `Community 118`, `Community 121`?**
   _High betweenness centrality (0.079) - this node is a cross-community bridge._
+- **What connects `com.nexus:backend`, `USER`, `ASSISTANT` to the rest of the system?**
+  _128 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Frontend API client` be split into smaller, more focused modules?**
+  _Cohesion score 0.04583512237011593 - nodes in this community are weakly interconnected._
+- **Why does `UserRepository` connect `App routing and shell` to `Nexus AI chat UI`, `Superadmin console UI`, `Spring security configuration`, `AI engine and shared utilities`, `Session principal and JWT`, `JPA domain entities`, `Community 142`, `HTTP rate-limit filters`, `Community 144`, `Platform reports UI`, `Knowledge index entities`, `Admin accounts and password resets`, `Community 27`, `Community 28`, `Community 31`, `Community 34`, `Community 35`, `Community 36`, `Community 46`, `Community 52`, `Community 58`, `Community 61`, `Community 62`, `Community 66`, `Community 68`, `Community 69`, `Community 73`, `Community 76`, `Community 82`, `Community 83`, `Community 100`, `Community 106`, `Community 114`, `Community 116`, `Community 121`, `Community 123`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Should `Test scaffolding and mocks` be split into smaller, more focused modules?**
+  _Cohesion score 0.03428571428571429 - nodes in this community are weakly interconnected._
+- **Why does `Task` connect `Chat and unread-count hooks` to `Community 32`, `Nexus AI chat UI`, `Superadmin console UI`, `Community 36`, `App routing and shell`, `Session principal and JWT`, `HTTP rate-limit filters`, `Tenant scoping`, `Knowledge index entities`, `Community 87`, `Chat channels domain`, `Admin accounts and password resets`, `Community 59`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
-- **What is the exact relationship between `frontend/README.md` and `icons.svg`?**
+- **What is the exact relationship between `README.md` and `icons.svg`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
